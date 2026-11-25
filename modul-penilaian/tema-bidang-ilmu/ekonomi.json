@@ -1,0 +1,7 @@
+{
+  "id": "ekonomi", "label": "Ekonomi", "status": "aktif", "version": "2026-11-v1",
+  "description": "Rumpun ekonomi, manajemen, akuntansi, bisnis, kewirausahaan.",
+  "key_terms": ["regresi", "variabel independen", "variabel dependen", "signifikansi", "R-squared", "laporan keuangan", "ROI", "BEP", "pangsa pasar", "TAM SAM SOM", "unit economics", "uji asumsi klasik", "elastisitas"],
+  "evidence_standards": ["sumber data dan periode yang jelas", "uji statistik dan asumsinya", "perhitungan finansial yang bisa ditelusuri", "pembanding pasar/kompetitor"],
+  "common_examiner_concerns": ["asal angka proyeksi", "kelayakan finansial", "kausalitas vs korelasi", "risiko pasar"]
+}

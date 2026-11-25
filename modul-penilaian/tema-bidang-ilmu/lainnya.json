@@ -1,0 +1,7 @@
+{
+  "id": "lainnya", "label": "Lainnya", "status": "aktif", "version": "2026-11-v1",
+  "description": "Tema umum di luar rumpun yang tersedia. Penguji fokus pada logika, bukti, dan kejelasan.",
+  "key_terms": [],
+  "evidence_standards": ["data atau sumber yang jelas", "argumen sebab-akibat yang runtut"],
+  "common_examiner_concerns": ["apa masalah utamanya", "bukti bahwa solusi bekerja", "keterbatasan"]
+}

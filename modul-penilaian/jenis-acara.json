@@ -1,0 +1,10 @@
+{
+  "version": "2026-11-v1",
+  "event_types": [
+    { "id": "sidang_akhir", "label": "Sidang akhir / skripsi / TA", "default_duration_sec": 900, "expected_sections": ["latar belakang", "rumusan masalah", "tujuan", "metode", "hasil", "pembahasan", "kesimpulan", "saran"] },
+    { "id": "seminar_proposal", "label": "Seminar proposal", "default_duration_sec": 600, "expected_sections": ["latar belakang", "rumusan masalah", "tujuan", "tinjauan pustaka", "metode", "jadwal"] },
+    { "id": "lomba", "label": "Lomba / kompetisi", "default_duration_sec": 420, "expected_sections": ["masalah", "solusi", "inovasi", "demo atau bukti", "dampak", "keberlanjutan"] },
+    { "id": "kelas", "label": "Presentasi kelas", "default_duration_sec": 600, "expected_sections": ["pendahuluan", "isi", "kesimpulan"] },
+    { "id": "lainnya", "label": "Lainnya", "default_duration_sec": 600, "expected_sections": ["pembukaan", "isi", "penutup"] }
+  ]
+}

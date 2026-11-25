@@ -1,0 +1,8 @@
+{
+  "version": "2026-11-v1",
+  "note": "Daftar awal; perlu dikalibrasi (dokumen-proyek/07-pengujian/rencana-pengujian.md §8). Frasa dicocokkan setelah normalisasi huruf kecil & tanda baca. Kata seperti 'kayak' dan 'gitu' hanya dihitung bila tidak diikuti/diawali kata benda (heuristik di speech-metrics).",
+  "single": ["eee", "ee", "eh", "emm", "em", "hmm", "hm", "anu", "apa", "kayak", "gitu", "gini", "nah", "terus", "jadi", "sih", "ya"],
+  "phrases": ["apa namanya", "apa ya", "gimana ya", "kayak gitu", "apa sih", "jadi gini", "terus terus"],
+  "strict_single": ["eee", "ee", "eh", "emm", "em", "hmm", "hm", "anu"],
+  "contextual_single": ["apa", "kayak", "gitu", "gini", "nah", "terus", "jadi", "sih", "ya"]
+}

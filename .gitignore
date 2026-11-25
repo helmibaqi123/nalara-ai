@@ -1,0 +1,36 @@
+# deps & build
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+
+# env & secrets (repo publik!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# supabase lokal
+supabase/.branches/
+supabase/.temp/
+
+# test artefak
+playwright-report/
+test-results/
+tests/eval/results/*.json
+!tests/eval/results/.gitkeep
+
+# rekaman kalibrasi & data nyata tidak boleh masuk repo
+calibration-data/
+*.webm
+*.m4a
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.vercel

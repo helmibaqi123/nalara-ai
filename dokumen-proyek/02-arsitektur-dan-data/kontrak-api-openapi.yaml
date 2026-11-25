@@ -1,0 +1,858 @@
+openapi: 3.1.0
+info:
+  title: AI Penguji API
+  version: 0.1.0
+  description: |
+    Kontrak API MVP AI Penguji (Phase 3B). Semua endpoint di bawah prefix /api/v1.
+    Auth: cookie sesi Supabase (httpOnly) yang dibaca @supabase/ssr di route handler.
+    Semua resource sesi hanya bisa diakses pemiliknya; resource milik user lain → 404 (bukan 403) agar keberadaannya tidak bocor.
+    Format error konsisten: komponen `Error`.
+    Operasi mahal (STT/LLM) wajib header `Idempotency-Key` (UUID v4). Key sama + body sama → respons tersimpan dikembalikan; key sama + body beda → 422.
+    Rate limit ditulis di `x-rate-limit` per operasi; respons 429 menyertakan header `Retry-After`.
+servers:
+  - url: /api/v1
+tags:
+  - name: system
+  - name: me
+  - name: modules
+  - name: sessions
+  - name: deck
+  - name: recording
+  - name: qa
+  - name: report
+
+security:
+  - supabaseCookie: []
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      summary: Health check (DB + konfigurasi provider, tanpa memanggil provider berbayar)
+      security: []
+      x-rate-limit: 60/menit/IP
+      responses:
+        '200':
+          description: Sehat
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, db, version]
+                properties:
+                  status: { type: string, enum: [ok, degraded] }
+                  db: { type: string, enum: [ok, error] }
+                  version: { type: string }
+        '503': { $ref: '#/components/responses/Error' }
+
+  /modules:
+    get:
+      tags: [modules]
+      summary: Daftar tema, role, dan jenis acara untuk form latihan
+      security: []
+      x-rate-limit: 60/menit/IP
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Modules' }
+
+  /me:
+    get:
+      tags: [me]
+      summary: Profil user saat ini beserta status persetujuan dan sisa kuota
+      x-rate-limit: 60/menit/user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [me]
+      summary: Ubah profil (hanya field yang diizinkan)
+      x-rate-limit: 20/menit/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileUpdate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [me]
+      summary: Hapus akun beserta semua sesi, transkrip, dan file (tidak bisa dibatalkan)
+      description: '[RISIKO] Body wajib berisi konfirmasi "HAPUS". Menghapus objek Storage dulu, lalu auth user (cascade ke semua tabel).'
+      x-rate-limit: 3/jam/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              properties:
+                confirm: { type: string, const: HAPUS }
+      responses:
+        '204': { description: Terhapus }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /me/consents:
+    post:
+      tags: [me]
+      summary: Catat konfirmasi usia 18+ dan persetujuan pemrosesan data
+      x-rate-limit: 10/menit/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [age_18, data_processing, version]
+              properties:
+                age_18: { type: boolean, const: true }
+                data_processing: { type: boolean, const: true }
+                version: { type: string, examples: ['2026-11-v1'] }
+      responses:
+        '200':
+          description: Tercatat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /me/stats:
+    get:
+      tags: [me]
+      summary: Riwayat skor per aspek untuk grafik profil
+      x-rate-limit: 30/menit/user
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /sessions:
+    post:
+      tags: [sessions]
+      summary: Buat sesi latihan dari form (cek persetujuan dan kuota harian)
+      x-rate-limit: kuota harian per akun (default 3, demo 30) + 10/menit/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionCreate' }
+      responses:
+        '201':
+          description: Dibuat (status draft)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403':
+          description: Persetujuan 18+/pemrosesan data belum diberikan (code CONSENT_REQUIRED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+    get:
+      tags: [sessions]
+      summary: Daftar sesi milik user (cursor pagination, terbaru dulu)
+      x-rate-limit: 60/menit/user
+      parameters:
+        - name: cursor
+          in: query
+          description: nilai next_cursor dari halaman sebelumnya (opaque)
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/SessionSummary' }
+                  next_cursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [sessions]
+      summary: Detail sesi (status, konfigurasi, hasil cek deck bila ada)
+      x-rate-limit: 120/menit/user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [sessions]
+      summary: Hapus sesi beserta seluruh data turunannya dan file audio yang tersisa
+      x-rate-limit: 20/menit/user
+      responses:
+        '204': { description: Terhapus }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/deck:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [deck]
+      summary: Kirim hasil ekstraksi pdf.js; server menghitung metrik deck dan menjalankan gerbang relevansi + review alur/istilah (LLM)
+      description: |
+        Status sesi harus draft atau deck_checked (ganti deck menimpa slide sebelumnya).
+        [RISIKO] Teks slide adalah data tidak tepercaya (prompt injection) dan materi rahasia.
+      x-rate-limit: 5/sesi, 20/jam/user
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeckSubmit' }
+      responses:
+        '200':
+          description: Hasil pemeriksaan deck
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeckReview' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/deck/override:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [deck]
+      summary: User memilih tetap lanjut walau relevansi deck "tidak"
+      x-rate-limit: 10/menit/user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/recordings:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [recording]
+      summary: Daftarkan rekaman dan dapatkan signed upload URL (upload langsung ke Supabase Storage)
+      description: Path storage ditentukan server. URL berlaku 10 menit, hanya untuk satu objek.
+      x-rate-limit: 30/jam/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecordingCreate' }
+      responses:
+        '201':
+          description: Dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recording_id, upload_url, token, expires_at]
+                properties:
+                  recording_id: { type: string, format: uuid }
+                  upload_url: { type: string, format: uri }
+                  token: { type: string }
+                  expires_at: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/presentation:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [recording]
+      summary: Selesaikan presentasi - transkripsi, metrik lisan, review bahasa, dan siapkan pertanyaan
+      description: |
+        Status harus deck_checked (atau failed dengan failed_stage=presentation untuk retry).
+        Server: verifikasi objek audio ada → STT → hapus audio → metrik kode → LLM bahasa/sikap → LLM pertanyaan → status qa_in_progress.
+      x-rate-limit: 3/sesi
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PresentationSubmit' }
+      responses:
+        '200':
+          description: Analisis presentasi selesai, pertanyaan pertama siap
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PresentationResult' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '502':
+          description: Provider STT/LLM gagal setelah retry (code UPSTREAM_FAILED); sesi failed, bisa diulang
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /sessions/{sessionId}/qa:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      tags: [qa]
+      summary: Status tanya jawab saat ini (untuk melanjutkan setelah refresh)
+      x-rate-limit: 120/menit/user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QaState' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/qa/turns/{turnId}/answer:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+      - name: turnId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [qa]
+      summary: Kirim jawaban lisan untuk satu giliran; server mentranskripsi, menilai, lalu mengembalikan giliran berikutnya atau menandai selesai
+      description: Turn harus berstatus asked dan milik sesi ini. Evaluasi detail tidak dikirim ke client sampai laporan.
+      x-rate-limit: 1 jawaban per giliran; 60/jam/user
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [recording_id, pre_record_delay_ms]
+              properties:
+                recording_id: { type: string, format: uuid }
+                pre_record_delay_ms:
+                  type: integer
+                  minimum: 0
+                  maximum: 600000
+                  description: Jeda dari pertanyaan selesai dibacakan sampai user menekan "Mulai jawab"
+      responses:
+        '200':
+          description: Giliran dinilai
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QaState' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/qa/end:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [qa]
+      summary: User mengakhiri tanya jawab lebih awal (minimal 1 giliran dijawab)
+      x-rate-limit: 10/menit/user
+      responses:
+        '200':
+          description: Status menjadi scoring
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QaState' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /sessions/{sessionId}/report:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      tags: [report]
+      summary: Hitung skor (kode, bobot per role), tulis saran (LLM), simpan laporan, hapus teks deck
+      x-rate-limit: 3/sesi
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Laporan selesai
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+    get:
+      tags: [report]
+      summary: Ambil laporan sesi yang sudah completed
+      x-rate-limit: 60/menit/user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /internal/cleanup:
+    post:
+      tags: [system]
+      summary: Dipanggil Vercel Cron harian - hapus audio yatim > 24 jam, tandai sesi abandoned, null-kan teks deck, hapus idempotency key lama
+      security:
+        - cronSecret: []
+      responses:
+        '200':
+          description: Ringkasan pembersihan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  audio_deleted: { type: integer }
+                  sessions_abandoned: { type: integer }
+                  deck_text_purged: { type: integer }
+        '401': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    supabaseCookie:
+      type: apiKey
+      in: cookie
+      name: sb-access-token
+      description: Cookie sesi Supabase (nama sebenarnya diatur @supabase/ssr), httpOnly, Secure, SameSite=Lax
+    cronSecret:
+      type: http
+      scheme: bearer
+      description: Authorization Bearer CRON_SECRET (hanya server/cron)
+
+  parameters:
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    Error:
+      description: Error dengan format konsisten
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, UNAUTHENTICATED, CONSENT_REQUIRED, NOT_FOUND, INVALID_STATE, IDEMPOTENCY_CONFLICT, QUOTA_EXCEEDED, RATE_LIMITED, AUDIO_MISSING, DECK_NO_TEXT, UPSTREAM_FAILED, INTERNAL]
+            message: { type: string, description: Pesan bahasa Indonesia untuk user, tanpa detail internal }
+            details: { type: object, additionalProperties: true }
+            request_id: { type: string }
+
+    Modules:
+      type: object
+      required: [content_version, themes, roles, event_types]
+      properties:
+        content_version: { type: string }
+        themes:
+          type: array
+          items:
+            type: object
+            required: [id, label]
+            properties:
+              id: { type: string, enum: [pendidikan, sosial, ekonomi, teknik, kesehatan, lainnya] }
+              label: { type: string }
+              status: { type: string, enum: [aktif, beta] }
+        roles:
+          type: array
+          items:
+            type: object
+            required: [id, label, description]
+            properties:
+              id: { type: string, enum: [dosen, juri, profesional, teman_sebaya] }
+              label: { type: string }
+              description: { type: string }
+        event_types:
+          type: array
+          items:
+            type: object
+            required: [id, label]
+            properties:
+              id: { type: string }
+              label: { type: string }
+              default_duration_sec: { type: integer }
+
+    Me:
+      type: object
+      required: [id, email, consent_complete, is_demo, quota]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        display_name: { type: [string, 'null'] }
+        institution: { type: [string, 'null'] }
+        study_program: { type: [string, 'null'] }
+        consent_complete: { type: boolean }
+        consent_version: { type: [string, 'null'] }
+        is_demo: { type: boolean }
+        quota:
+          type: object
+          required: [daily_limit, used_last_24h]
+          properties:
+            daily_limit: { type: integer }
+            used_last_24h: { type: integer }
+            resets_at: { type: [string, 'null'], format: date-time }
+
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 60 }
+        institution: { type: [string, 'null'], maxLength: 120 }
+        study_program: { type: [string, 'null'], maxLength: 120 }
+
+    Stats:
+      type: object
+      required: [sessions_completed, series]
+      properties:
+        sessions_completed: { type: integer }
+        series:
+          type: array
+          items:
+            type: object
+            required: [aspect_id, points]
+            properties:
+              aspect_id: { type: string }
+              label: { type: string }
+              points:
+                type: array
+                items:
+                  type: object
+                  required: [session_id, date, score]
+                  properties:
+                    session_id: { type: string, format: uuid }
+                    date: { type: string, format: date-time }
+                    score: { type: number }
+
+    SessionCreate:
+      type: object
+      additionalProperties: false
+      required: [theme_id, role_id, event_type_id, target_duration_sec]
+      properties:
+        theme_id: { type: string, enum: [pendidikan, sosial, ekonomi, teknik, kesehatan, lainnya] }
+        role_id: { type: string, enum: [dosen, juri, profesional, teman_sebaya] }
+        event_type_id: { type: string, maxLength: 40 }
+        target_duration_sec: { type: integer, minimum: 60, maximum: 1200 }
+        notes: { type: [string, 'null'], maxLength: 1000 }
+        custom_rubric: { type: [string, 'null'], maxLength: 1000 }
+
+    SessionStatus:
+      type: string
+      enum: [draft, deck_checked, analyzing_presentation, qa_in_progress, scoring, completed, failed, abandoned]
+
+    SessionSummary:
+      type: object
+      required: [id, status, theme_id, role_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/SessionStatus' }
+        theme_id: { type: string }
+        role_id: { type: string }
+        event_type_id: { type: string }
+        total_score: { type: [number, 'null'] }
+        created_at: { type: string, format: date-time }
+
+    Session:
+      allOf:
+        - $ref: '#/components/schemas/SessionSummary'
+        - type: object
+          properties:
+            target_duration_sec: { type: integer }
+            notes: { type: [string, 'null'] }
+            custom_rubric: { type: [string, 'null'] }
+            failed_stage: { type: [string, 'null'] }
+            deck_file_hash: { type: [string, 'null'] }
+            deck_slide_count: { type: [integer, 'null'] }
+            deck_override: { type: boolean }
+            deck_review:
+              oneOf:
+                - $ref: '#/components/schemas/DeckReview'
+                - type: 'null'
+
+    DeckSubmit:
+      type: object
+      additionalProperties: false
+      required: [file_hash, slide_count, slides]
+      properties:
+        file_hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        slide_count: { type: integer, minimum: 1, maximum: 40 }
+        slides:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items:
+            type: object
+            additionalProperties: false
+            required: [slide_no, text, line_count]
+            properties:
+              slide_no: { type: integer, minimum: 1, maximum: 40 }
+              title: { type: [string, 'null'], maxLength: 300 }
+              text: { type: string, maxLength: 5000 }
+              line_count: { type: integer, minimum: 0, maximum: 200 }
+              min_font_size_pt: { type: [number, 'null'], minimum: 1, maximum: 200 }
+
+    DeckReview:
+      type: object
+      required: [status, slides]
+      properties:
+        status: { type: string, enum: [pending, done, failed] }
+        relevance: { type: [string, 'null'], enum: [sesuai, sebagian, tidak, null] }
+        relevance_reason: { type: [string, 'null'] }
+        slides:
+          type: array
+          items:
+            type: object
+            required: [slide_no, word_count, flags]
+            properties:
+              slide_no: { type: integer }
+              title: { type: [string, 'null'] }
+              word_count: { type: integer }
+              max_sentence_words: { type: integer }
+              min_font_size_pt: { type: [number, 'null'] }
+              flags:
+                type: object
+                properties:
+                  dense: { type: boolean }
+                  small_font: { type: boolean }
+                  long_paragraph: { type: boolean }
+        flow_feedback:
+          type: [object, 'null']
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  label: { type: string }
+                  pass: { type: boolean }
+                  slide_no: { type: [integer, 'null'] }
+                  note: { type: string }
+        term_feedback:
+          type: array
+          items:
+            type: object
+            properties:
+              term: { type: string }
+              slide_no: { type: integer }
+              suggestion: { type: string }
+
+    RecordingCreate:
+      type: object
+      additionalProperties: false
+      required: [kind, mime_type, size_bytes, duration_ms]
+      properties:
+        kind: { type: string, enum: [presentation, answer] }
+        qa_turn_id: { type: [string, 'null'], format: uuid, description: Wajib jika kind=answer }
+        mime_type: { type: string, enum: [audio/webm, audio/mp4, audio/ogg, audio/wav] }
+        size_bytes: { type: integer, minimum: 1, maximum: 26214400 }
+        duration_ms: { type: integer, minimum: 1000, maximum: 1380000 }
+
+    SlideEvent:
+      type: object
+      additionalProperties: false
+      required: [slide_no, offset_ms]
+      properties:
+        slide_no: { type: integer, minimum: 1, maximum: 40 }
+        offset_ms: { type: integer, minimum: 0 }
+
+    PresentationSubmit:
+      type: object
+      additionalProperties: false
+      required: [recording_id, slide_events]
+      properties:
+        recording_id: { type: string, format: uuid }
+        slide_events:
+          type: array
+          minItems: 1
+          maxItems: 400
+          description: Event pertama harus slide 1 pada offset 0; offset monoton naik
+          items: { $ref: '#/components/schemas/SlideEvent' }
+
+    PresentationResult:
+      type: object
+      required: [session_id, status, transcript, metrics_preview, qa]
+      properties:
+        session_id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/SessionStatus' }
+        transcript:
+          type: object
+          properties:
+            text: { type: string }
+            duration_ms: { type: integer }
+        metrics_preview:
+          type: object
+          description: Angka ringkas untuk ditampilkan sebelum tanya jawab
+          properties:
+            wpm: { type: number }
+            filler_per_min: { type: number }
+            duration_ms: { type: integer }
+            target_duration_ms: { type: integer }
+        qa: { $ref: '#/components/schemas/QaState' }
+
+    QaTurn:
+      type: object
+      required: [id, seq, question_text, is_followup, status]
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        question_text: { type: string }
+        is_followup: { type: boolean }
+        status: { type: string, enum: [asked, answered, evaluated, failed] }
+
+    QaState:
+      type: object
+      required: [session_status, answered_count, target_count, current_turn]
+      properties:
+        session_status: { $ref: '#/components/schemas/SessionStatus' }
+        answered_count: { type: integer }
+        target_count: { type: integer }
+        current_turn:
+          oneOf:
+            - $ref: '#/components/schemas/QaTurn'
+            - type: 'null'
+
+    Evidence:
+      type: object
+      required: [type, text]
+      properties:
+        type: { type: string, enum: [quote, slide, metric] }
+        text: { type: string }
+        at_ms: { type: [integer, 'null'] }
+        slide_no: { type: [integer, 'null'] }
+
+    AspectScore:
+      type: object
+      required: [aspect_id, label, category, score, weight, is_estimate, evidence]
+      properties:
+        aspect_id: { type: string }
+        label: { type: string }
+        category: { type: string, enum: [deck, delivery, qa] }
+        score: { type: number, minimum: 0, maximum: 100 }
+        weight: { type: number, minimum: 0, maximum: 1 }
+        is_estimate: { type: boolean }
+        evidence:
+          type: array
+          items: { $ref: '#/components/schemas/Evidence' }
+
+    Report:
+      type: object
+      required: [session_id, total_score, aspects, advice, transcript, qa_turns, disclaimer]
+      properties:
+        session_id: { type: string, format: uuid }
+        total_score: { type: number }
+        summary: { type: string }
+        aspects:
+          type: array
+          items: { $ref: '#/components/schemas/AspectScore' }
+        advice:
+          type: array
+          items:
+            type: object
+            properties:
+              aspect_id: { type: string }
+              advice: { type: string }
+              example_from_user: { type: [string, 'null'] }
+        transcript:
+          type: object
+          properties:
+            presentation: { type: string }
+        qa_turns:
+          type: array
+          items:
+            type: object
+            properties:
+              seq: { type: integer }
+              question_text: { type: string }
+              answer_text: { type: [string, 'null'] }
+              is_followup: { type: boolean }
+        previous_session_comparison:
+          type: [object, 'null']
+          additionalProperties: { type: number }
+          description: Selisih skor per aspek dibanding sesi completed sebelumnya
+        disclaimer: { type: string }
+
+# Pemetaan user story -> endpoint
+# US-01: POST /me/consents, GET /me
+# US-02: GET /modules, POST /sessions
+# US-03: POST /sessions/{id}/deck, POST /sessions/{id}/deck/override
+# US-04: POST /sessions/{id}/recordings, POST /sessions/{id}/presentation
+# US-05: GET /sessions/{id}/qa, POST /sessions/{id}/qa/turns/{turnId}/answer, POST /sessions/{id}/qa/end
+# US-06: POST|GET /sessions/{id}/report
+# US-07: GET /me/stats, GET /sessions
+# US-08: DELETE /sessions/{id}, DELETE /me
+# US-09: GET /me (is_demo, quota) + seed akun demo
+# Semua user story terlayani.

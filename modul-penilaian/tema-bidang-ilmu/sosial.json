@@ -1,0 +1,7 @@
+{
+  "id": "sosial", "label": "Sosial", "status": "aktif", "version": "2026-11-v1",
+  "description": "Rumpun ilmu sosial dan humaniora: sosiologi, komunikasi, psikologi sosial, hukum, administrasi publik.",
+  "key_terms": ["fenomena", "informan", "triangulasi", "kualitatif", "kuantitatif", "wawancara mendalam", "observasi partisipan", "teori", "konstruksi sosial", "kebijakan publik", "purposive sampling", "reduksi data"],
+  "evidence_standards": ["kutipan informan dan konteksnya", "triangulasi sumber/metode", "kerangka teori yang jelas", "data sekunder resmi (BPS, laporan lembaga)"],
+  "common_examiner_concerns": ["mengapa memilih informan tersebut", "bagaimana menjaga objektivitas peneliti", "keterbatasan generalisasi", "etika penelitian"]
+}

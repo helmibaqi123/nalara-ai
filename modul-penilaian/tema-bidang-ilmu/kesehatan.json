@@ -1,0 +1,7 @@
+{
+  "id": "kesehatan", "label": "Kesehatan", "status": "beta", "version": "2026-11-v1",
+  "description": "Rumpun kesehatan: kesehatan masyarakat, keperawatan, gizi, farmasi. BETA: belum divalidasi dosen; pertanyaan tidak menilai kebenaran klinis.",
+  "key_terms": ["prevalensi", "insidensi", "faktor risiko", "intervensi", "kelompok kontrol", "etik penelitian", "informed consent", "cross-sectional", "kohort", "odds ratio", "status gizi"],
+  "evidence_standards": ["persetujuan etik", "desain studi yang sesuai", "data prevalensi dari sumber resmi", "uji statistik"],
+  "common_examiner_concerns": ["izin etik", "bias seleksi", "keamanan intervensi", "generalisasi ke populasi"]
+}

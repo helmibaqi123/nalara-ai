@@ -1,0 +1,7 @@
+{
+  "id": "teknik", "label": "Teknik", "status": "aktif", "version": "2026-11-v1",
+  "description": "Rumpun teknik dan ilmu komputer: informatika, sipil, elektro, mesin, industri.",
+  "key_terms": ["arsitektur sistem", "spesifikasi", "pengujian", "black box", "akurasi", "presisi", "recall", "dataset", "prototipe", "skalabilitas", "latensi", "beban", "efisiensi", "SNI", "simulasi"],
+  "evidence_standards": ["hasil pengujian terukur dengan metode jelas", "perbandingan dengan baseline/kompetitor", "spesifikasi teknis", "dataset dan pembagian data"],
+  "common_examiner_concerns": ["mengapa teknologi ini dipilih", "bagaimana mengukur keberhasilan", "keterbatasan dan kasus gagal", "biaya dan skalabilitas"]
+}
