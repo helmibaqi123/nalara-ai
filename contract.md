@@ -2,15 +2,19 @@
 
 Brief tampilan, diperbarui **27 November 2026**. Tenggat submit lomba: **30 November 2026**.
 
-Alur dan logika aplikasi sudah jadi di `main` dengan tampilan sederhana. **Tugasmu: desain tampilannya.** Kirim PR bertahap (satu atau beberapa komponen), jangan tunggu semuanya selesai.
+Alur dan logika aplikasi sudah **final** di `main` dengan tampilan sederhana. **Tugasmu hanya desain tampilannya.** Kirim PR bertahap (satu atau beberapa komponen), jangan tunggu semuanya selesai.
 
 ## 0. Aturan emas
-1. Kamu membuat **komponen tampilan**; data, login, PDF, rekaman, dan AI sudah ditangani backend.
-2. Komponen menerima **props** dan memanggil **callback**. Tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
-3. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
-4. Jangan menyentuh file terlarang (§3) dan jangan menambah library tanpa persetujuan.
-5. Jangan membuat fitur, alur, atau rute baru. Tidak ada login email, akun demo, dashboard, atau profil. Tautan hanya ke rute di §7 (komponen lamamu masih ada yang menuju `/dashboard`).
-6. Jangan menampilkan data karangan (skor, langkah proses, grafik) di aplikasi asli.
+1. **Yang boleh berubah hanya desain:** tata letak, warna, huruf, jarak, ikon pendamping, ilustrasi, dan animasi ringan.
+2. **Isi tetap sama persis** dengan tampilan sementara sekarang (kolom "Contoh sekarang" di §4): semua teks, label, tombol, isian, pilihan, pesan, urutan langkah, dan apa yang terjadi saat tombol ditekan. Tidak boleh ditambah, dihapus, diganti kata-katanya, atau dipindah ke langkah lain. Pengecualian hanya landing page (§6).
+3. Jangan menambah dialog, konfirmasi, langkah, atau layar baru. Konfirmasi yang sudah ada ("Akhiri tanya jawab?", "Hapus latihan ...?") memakai dialog browser dan ditangani logika.
+4. Kamu membuat **komponen tampilan**; data, login, PDF, rekaman, dan AI sudah ditangani backend. Komponen menerima **props** dan memanggil **callback**; tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
+5. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
+6. Jangan menyentuh file terlarang (§3) dan jangan menambah library tanpa persetujuan.
+7. Tidak ada fitur atau rute baru: tidak ada login email, akun demo, dashboard, atau profil. Tautan hanya ke rute di §7 (komponen lamamu masih ada yang menuju `/dashboard`).
+8. Jangan menampilkan data karangan (skor, langkah proses, grafik) di aplikasi asli.
+
+Ragu apakah sesuatu termasuk desain? Tanyakan ke backend dulu.
 
 ## 1. Memindahkan desain yang sudah kamu buat
 Branch `frontend` lama berbasis `main` yang sudah jauh berbeda. **Jangan di-merge.** Ambil file tampilannya saja:
@@ -90,17 +94,24 @@ Satu file per komponen di `src/components/`, nama file dan named export **persis
 | `app-shell-view.tsx` | `AppShellView` | isi pendek, isi panjang | `features/nav/app-nav.tsx` + `<main>` di `app/(app)/*/page.tsx` | 2 |
 | `practice-header-view.tsx` | `PracticeHeaderView` | kuota ada, kuota 0, nama panjang | `app/(app)/latihan/page.tsx` | 2 |
 | `session-header-view.tsx` | `SessionHeaderView` | nama pendek, nama panjang | `app/(app)/sesi/[sessionId]/page.tsx` | 2 |
-| `status-view.tsx` | `StatusView` | status, memuat, gagal + tombol, dengan tautan | `features/report/report-loader.tsx`, `features/session/session-screen.tsx` | 2 |
+| `status-view.tsx` | `StatusView` | status, memuat, gagal + tombol, dengan tautan | `features/report/report-loader.tsx`, `features/qa/qa-session.tsx`, `features/session/session-screen.tsx`, `features/history/practice-screen.tsx` | 2 |
+
+Halaman milikmu juga mengikuti aturan isi yang sama: `not-found.tsx`, `error.tsx`, dan `kebijakan-privasi` (teks dan tombolnya tetap, hanya tampilannya). Untuk teks di luar `features/`: header sesi di `app/(app)/sesi/[sessionId]/page.tsx`, kuota habis di `app/(app)/latihan/page.tsx`, judul halaman masuk dan persetujuan di `app/(public)/masuk/page.tsx` dan `app/(app)/persetujuan/page.tsx`.
 | `history-view.tsx` | `HistoryView` | memuat, kosong, tidak ada yang cocok, berisi, error | `features/history/history-view.tsx` | 3 |
 | `practice-view.tsx` | `PracticeView` | 1 percobaan, banyak percobaan, ubah nama, error | `features/history/practice-view.tsx` | 3 |
 | `finish-view.tsx` | `FinishView` | pilihan, memberi nama, menyimpan, error | `features/session/finish-view.tsx` | 3 |
 | `repeat-notice-view.tsx` | `RepeatNoticeView` | ada saran, tanpa saran, belum ada laporan | `features/practice/practice-flow.tsx` | 3 |
 | `account-view.tsx` | `AccountView` | normal, teks konfirmasi benar, menghapus, error | `features/account/account-view.tsx` | 3 |
 
-### Props tambahan di komponenmu
-Boleh, asal **opsional** dan tampilan tetap benar tanpa prop itu. Backend hanya menjamin isi `types.ts`. Elemen yang datanya tidak ada (langkah analisis, jumlah pertanyaan, bentuk gelombang, metrik) harus **tersembunyi**, bukan diisi contoh. Khususnya:
-- Tidak ada layar "analisis selesai, mulai tanya jawab": setelah analisis, aplikasi langsung pindah ke tanya jawab.
-- Dialog konfirmasi "selesai presentasi" boleh, tetapi keadaannya disimpan di dalam komponen (`useState`).
+### Props di luar `types.ts`
+Backend hanya mengisi props di `types.ts`. Komponen lamamu punya props tambahan; **hapus props itu beserta elemen yang memakainya**, karena menambah informasi, tombol, atau langkah yang tidak ada di aplikasi. Contohnya:
+- **AnalyzingView:** langkah analisis, metrik presentasi, layar "analisis selesai, mulai tanya jawab". Setelah analisis, aplikasi langsung pindah ke tanya jawab.
+- **MicTestView:** ringkasan sesi (durasi, role, jumlah slide), "Tes ulang", "Muat ulang". Kategori level boleh tetap ada asal dihitung dari `level`.
+- **PresenterView:** dialog konfirmasi selesai, indikator mikrofon, pesan slide atau rekaman gagal. "Selesai presentasi" langsung menghentikan rekaman.
+- **QaView:** label role, nomor slide, kartu proses penilaian, "Coba lagi".
+- **DeckReviewView:** temuan istilah.
+
+Bentuk gelombang atau animasi suara boleh, asal hanya hiasan dan tidak menyiratkan data yang tidak ada.
 
 ## 5. Aturan isi per komponen
 **AppShellView** — kerangka semua halaman setelah login: navigasi lalu `children` di dalam `<main>`. Navigasi: logo (`/logo.png`) ke `/`, "Latihan baru" (`/latihan`), "Riwayat" (`/riwayat`), "Akun" (`/akun`). Di HP menu boleh dilipat, tetapi keempatnya tetap bisa dicapai. Tombol keluar ada di halaman Akun.
@@ -169,7 +180,8 @@ Boleh, asal **opsional** dan tampilan tetap benar tanpa prop itu. Backend hanya 
 dan hapus akun: isian "HAPUS"; tombol mati kecuali `confirmText === "HAPUS"` dan tidak `deleting`.
 
 ## 6. Landing page (digabung paling akhir)
-- Tombol hanya menuju halaman yang ada: `/latihan`, `/masuk`, `/kebijakan-privasi`, atau anchor di halaman itu sendiri.
+Satu-satunya halaman yang isinya boleh ditulis ulang, karena fungsinya menjelaskan aplikasi. Fungsinya tetap sama:
+- Tombol hanya menuju halaman yang ada: `/latihan`, `/masuk`, `/kebijakan-privasi`, atau anchor di halaman itu sendiri. Tidak ada isian atau fitur yang menyimpan apa pun.
 - Hapus "Coba akun demo" (tidak ada akun demo; deck contoh sudah ada di `/latihan`) dan "Syarat layanan" (dokumennya tidak ada).
 - Bagian "Yang diukur" harus memakai nama aspek asli:
   - dihitung sistem: Kesigapan menjawab, Waktu dan proporsi, Terpaku pada slide, Kata penambal (perkiraan), Keterbacaan dan keringkasan slide;
