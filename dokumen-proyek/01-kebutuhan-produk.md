@@ -1,0 +1,94 @@
+# Kebutuhan Produk (PRD) — AI Penguji
+
+> Versi 0.2 · 26 Nov 2026. Dasar penilaian: [02-landasan-penilaian.md](02-landasan-penilaian.md).
+
+## 1. Ringkasan
+Simulator penguji berbasis AI untuk mahasiswa S1/D4/D3 usia 18+. Pengguna mengunggah deck, mempresentasikannya dengan suara, menjawab pertanyaan lisan dari penguji AI, lalu menerima skor per aspek beserta bukti dan saran.
+
+- Lomba: Software Development SEVENT X, kategori **website**. Subtema SDG 4 Quality Education (pendukung SDG 8).
+- Tenggat submit: **30 November 2026**.
+- Prinsip: **kode menghitung angka, LLM memahami makna**.
+
+## 2. Alur pengguna
+1. Masuk dengan Google.
+2. Setujui usia 18+ dan pemrosesan data (sekali per versi).
+3. Isi form berurutan: **jenis acara → role → tema → durasi → deck PDF**.
+4. Deck diperiksa; umpan balik ditampilkan.
+5. Tes mikrofon.
+6. Presentasi sambil direkam, pindah slide dengan tombol.
+7. Tanya jawab lisan.
+8. Laporan. Sesi tersimpan di riwayat.
+
+## 3. Form
+| Isian | Aturan |
+|---|---|
+| Jenis acara | Dropdown: seminar proposal, sidang skripsi/TA, presentasi proyek (termasuk proyek magang), lomba, presentasi kelas, lainnya |
+| Role | Dropdown, hanya yang cocok dengan jenis acara (`modul-penilaian/jenis-acara.json`) |
+| Tema | Pendidikan, sosial, ekonomi, teknik, kesehatan (beta), lainnya |
+| Durasi | **Angka menit bulat diisi pengguna**, 1–15, tanpa nilai terisi otomatis |
+| Deck | PDF saja, ≤ 20 MB, ≤ 40 slide, harus berisi teks |
+
+Tidak ada kolom catatan atau rubrik khusus.
+
+Kalimat persetujuan:
+> "Rekaman suaramu ditranskripsi oleh Groq; teks slide dan transkripmu dinilai oleh Google Gemini. Pada layanan gratis, Google dapat memakai data tersebut untuk mengembangkan produknya, dan peninjau manusia dapat membacanya. Jangan unggah atau ucapkan materi rahasia maupun data pribadi."
+
+## 4. Fitur MVP
+- **F1 Masuk dan persetujuan** — Google saja.
+- **F2 Form sesi** — §3; kuota 3 sesi per akun per 24 jam.
+- **F3 Cek deck** — pdf.js di browser (PDF tidak diunggah); metrik kode; LLM: relevansi (`sesuai`/`sebagian`/`tidak`) dan susunan.
+- **F4 Tes mikrofon** — indikator level, peringatan suara pelan, pesan jika izin ditolak atau browser tidak didukung.
+- **F5 Presentasi** — slide tampil, timer, waktu pindah slide dicatat, berhenti paksa di target + 3 menit.
+- **F6 Analisis presentasi** — transkripsi dengan waktu per kata, audio dihapus, metrik kode, tinjauan LLM, penyusunan pertanyaan.
+- **F7 Tanya jawab** — 3–4 pertanyaan utama sesuai role, dibacakan dan ditulis, maks. 1 lanjutan per pertanyaan.
+- **F8 Laporan** — skor total dan 11 aspek, bobot dan dasarnya, bukti (kutipan, menit, nomor slide), saran, transkrip; tempo sebagai info.
+- **F9 Riwayat** — daftar sesi.
+- **F10 Hapus data** — hapus sesi, hapus akun.
+- **F11 Deck contoh** — agar juri bisa langsung mencoba.
+
+Tampilan harus nyaman di **HP dan desktop**.
+
+## 5. Tidak dibangun
+PPTX langsung, animasi/video slide, kamera/gestur, intonasi, percakapan real-time, kolom rubrik khusus, grafik statistik, profil yang bisa diedit, akun demo bersandi, login selain Google, provider cadangan, pembayaran, aplikasi native, bahasa selain Indonesia.
+
+Jenis acara magang/KP tidak disediakan (pakai "presentasi proyek" atau "lainnya").
+
+## 6. Kriteria penerimaan
+**Masuk**
+- AC-1 Halaman selain beranda, masuk, dan kebijakan privasi tidak bisa dibuka tanpa login.
+- AC-2 Tanpa persetujuan tidak bisa membuat sesi (API menolak 403).
+
+**Form**
+- AC-3 Role yang tidak diizinkan untuk jenis acara ditolak server.
+- AC-4 Durasi kosong, bukan bilangan bulat, atau di luar 1–15 ditolak.
+- AC-5 File bukan PDF, > 20 MB, > 40 halaman, atau tanpa teks ditolak dengan pesan jelas.
+- AC-6 Sesi ke-4 dalam 24 jam ditolak (429).
+
+**Deck**
+- AC-7 Tiap slide punya jumlah kata dan ukuran huruf terkecil (dinormalkan).
+- AC-8 Relevansi `tidak` memberi pilihan ganti deck atau tetap lanjut.
+- AC-9 Instruksi tersembunyi di deck diperlakukan sebagai data.
+
+**Presentasi**
+- AC-10 Izin mikrofon ditolak → presentasi tidak dimulai.
+- AC-11 Setiap pindah slide tercatat dalam ms dari awal rekaman.
+- AC-12 Unggah gagal bisa diulang tanpa merekam ulang.
+- AC-13 Audio tidak tersisa di storage setelah ditranskripsi.
+
+**Tanya jawab**
+- AC-14 Lanjutan hanya bila inti tak terjawab, menebak, atau dangkal, maksimal sekali.
+- AC-15 Kutipan bukti yang tidak ada di transkrip dibuang (dicek kode).
+- AC-16 Klik ganda "Selesai jawab" menghasilkan satu penilaian.
+
+**Laporan**
+- AC-17 Skor dihitung kode sesuai `rubrik-dan-bobot.json`; hasil sama untuk input sama.
+- AC-18 Bobot tiap aspek dan dasarnya tampil.
+- AC-19 Aspek yang gagal diukur ditandai dan bobotnya dibagi ulang.
+
+**Keamanan**
+- AC-20 Pengguna A tidak bisa membaca sesi pengguna B (404).
+
+## 7. Batas dan risiko
+- Kuota gratis dibagi semua pengguna: perkiraan sekitar 30 sesi per hari (belum dicek di akun).
+- Akurasi transkripsi bahasa Indonesia dan penangkapan kata penambal belum diuji.
+- Ambang belum dikalibrasi.

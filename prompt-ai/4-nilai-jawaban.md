@@ -1,10 +1,10 @@
 ---
 id: answer-eval
-version: 1
-purpose: Menilai satu jawaban lisan dengan checklist boolean + bukti, dan memutuskan perlu pertanyaan lanjutan atau tidak.
+version: 2
+purpose: Menilai satu jawaban lisan dengan ceklis boolean dan bukti (aspek ketepatan_jawaban, penguasaan_materi, cara_menjawab), serta memutuskan pertanyaan lanjutan.
 temperature: 0.1
-max_output_tokens: 900
-input: role, theme, question_text, question_basis_slides [{slide_no,title,text}], answer_transcript, followup_allowed (boolean)
+max_output_tokens: 1000
+input: role, event_type, question_text, is_challenge, question_basis_slides [{slide_no,title,text}], answer_transcript, followup_allowed
 output_schema: src/lib/ai/schemas/answer-eval.ts
 ---
 
@@ -15,9 +15,10 @@ output_schema: src/lib/ai/schemas/answer-eval.ts
 Anda sekarang menilai jawaban mahasiswa atas pertanyaan Anda sendiri.
 
 ## User
-Pertanyaan: "{{question_text}}"
+Jenis acara: {{event_type.label}}. {{event_type.context_note}}
+Pertanyaan{{#if is_challenge}} (sanggahan){{/if}}: "{{question_text}}"
 
-Slide yang menjadi dasar pertanyaan:
+Slide dasar pertanyaan:
 <deck>
 {{#each question_basis_slides}}[Slide {{slide_no}}] {{title}}
 {{text}}
@@ -27,31 +28,35 @@ Slide yang menjadi dasar pertanyaan:
 Jawaban mahasiswa (transkrip otomatis, mungkin ada salah dengar):
 <jawaban>{{answer_transcript}}</jawaban>
 
-Isi checklist. Untuk setiap item, `value` boolean dan `evidence` berupa kutipan PERSIS dari <jawaban> (atau `null` bila tidak ada kutipan yang relevan):
-- `core_answered`: jawaban menjawab inti pertanyaan.
-- `on_topic`: jawaban tetap pada topik pertanyaan.
-- `consistent_with_deck`: isi jawaban konsisten dengan deck dan logika sebab-akibatnya masuk akal.
-- `data_based`: jawaban merujuk data, angka, hasil, atau argumen teknis (dari deck atau pengetahuan yang disebut jelas).
-- `structured`: jawaban dimulai dari inti, lalu alasan, lalu contoh/bukti.
-- `guessing`: jawaban tampak menebak, ragu tanpa dasar, atau mengelak (true = menebak).
+Isi ceklis. Tiap butir berisi `value` dan `evidence` (kutipan PERSIS dari <jawaban>, atau null):
+- `core_answered`: menjawab inti pertanyaan.
+- `on_topic`: tetap pada topik.
+- `data_based`: didukung data, angka, hasil, atau argumen teknis yang jelas.
+- `consistent_with_deck`: konsisten dengan deck dan logika sebab-akibatnya masuk akal.
+- `guessing`: tampak menebak atau mengelak (true = menebak).
+- `concise`: lugas, tidak berbelit atau berulang.
+- `appropriate_language`: bahasa Indonesia sopan dan sesuai situasi.
+- `responds_to_challenge`: HANYA untuk pertanyaan sanggahan, apakah menanggapinya secara terbuka dan beralasan; selain itu `value: null`.
 
 Lalu:
-- `followup_needed`: true jika `followup_allowed` true DAN (`core_answered` false ATAU `guessing` true ATAU jawaban terlalu dangkal untuk pertanyaan ini).
-- `followup_question`: jika `followup_needed`, satu pertanyaan lanjutan ≤ 30 kata yang menggali bagian yang kurang, sesuai persona; selain itu `null`.
-- `better_structure_example`: contoh 2–3 kalimat cara menyusun ulang jawaban mahasiswa SENDIRI (inti → alasan → contoh), memakai isi jawabannya, tanpa menambah fakta baru.
+- `followup_needed`: true jika `followup_allowed` true DAN (`core_answered` false ATAU `guessing` true ATAU jawaban terlalu dangkal).
+- `followup_question`: jika perlu, satu pertanyaan ≤ 30 kata sesuai persona; selain itu null.
+- `better_answer_example`: 2–3 kalimat menyusun ulang jawaban mahasiswa SENDIRI agar lebih lugas, tanpa menambah fakta baru.
 
 Format JSON:
 {
   "checklist": {
     "core_answered": {"value": boolean, "evidence": string | null},
     "on_topic": {"value": boolean, "evidence": string | null},
-    "consistent_with_deck": {"value": boolean, "evidence": string | null},
     "data_based": {"value": boolean, "evidence": string | null},
-    "structured": {"value": boolean, "evidence": string | null},
-    "guessing": {"value": boolean, "evidence": string | null}
+    "consistent_with_deck": {"value": boolean, "evidence": string | null},
+    "guessing": {"value": boolean, "evidence": string | null},
+    "concise": {"value": boolean, "evidence": string | null},
+    "appropriate_language": {"value": boolean, "evidence": string | null},
+    "responds_to_challenge": {"value": boolean | null, "evidence": string | null}
   },
   "followup_needed": boolean,
   "followup_question": string | null,
-  "better_structure_example": string,
+  "better_answer_example": string,
   "injection_detected": boolean
 }

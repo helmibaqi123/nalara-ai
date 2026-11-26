@@ -1,0 +1,80 @@
+# Rencana Pengerjaan — AI Penguji
+
+> Enam langkah. Satu langkah selesai dan dilaporkan dulu sebelum lanjut. Bagian manual: [08-panduan-manual.md](08-panduan-manual.md).
+
+| # | Langkah | Target |
+|---|---|---|
+| 1 | Perbarui draf | 26 Nov |
+| 2 | Fondasi Next.js + deploy | 26 Nov |
+| 3 | Database + login | 27 Nov |
+| 4 | Deck + presentasi | 27–28 Nov |
+| 5 | Tanya jawab + laporan | 28–29 Nov |
+| 6 | Rapikan + submit | 29–30 Nov |
+
+## Langkah 1 — Perbarui draf
+- [x] Dokumen, konfigurasi penilaian, prompt, `CLAUDE.md` sesuai keputusan 26 Nov
+- [x] File yang tidak relevan dihapus
+
+## Langkah 2 — Fondasi Next.js + deploy
+- [ ] Next.js 16, TypeScript strict, Tailwind, ESLint, Vitest
+- [ ] `lib/env`, `lib/errors`, `lib/logger`
+- [ ] Loader `modul-penilaian/` dengan validasi zod + test (bobot berjumlah 1)
+- [ ] `GET /api/v1/health`, `GET /api/v1/modules`, halaman beranda sederhana
+- [ ] Deploy Vercel
+
+Selesai jika lint, typecheck, test, build hijau dan link publik bisa dibuka.
+
+## Langkah 3 — Database + login
+- [ ] Migration 0001–0005 ([04-database.md](04-database.md)) + tipe TypeScript
+- [ ] Client Supabase server/browser/admin, `proxy.ts`
+- [ ] Login Google, halaman persetujuan, `GET /me`, `POST /me/consents`
+- [ ] Test kepemilikan: pengguna A tidak bisa membaca data B
+
+Selesai jika login di link publik berhasil (AC-1, 2, 20).
+
+## Langkah 4 — Deck + presentasi
+- [ ] Form sesi, `POST /sessions` + kuota
+- [ ] Ekstraksi pdf.js, metrik slide (fungsi murni + test), cek deck LLM
+- [ ] Tes mikrofon, perekam, `slide_events`, timer
+- [ ] Signed upload, STT Groq, hapus audio
+- [ ] Metrik lisan (fungsi murni + test), `presentation-review`, `question-plan`
+
+Selesai jika satu presentasi menghasilkan analisis dan pertanyaan pertama (AC-3 s.d. 13).
+
+## Langkah 5 — Tanya jawab + laporan
+- [ ] UI tanya jawab (TTS, rekam jawaban, lanjut setelah refresh)
+- [ ] `answer-eval` + cek bukti + pertanyaan lanjutan
+- [ ] Skor (fungsi murni + test), `advice`
+- [ ] Halaman laporan (bobot dan dasarnya) dan riwayat
+
+Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
+
+## Langkah 6 — Rapikan + submit
+- [ ] Tampilan nyaman di HP dan desktop
+- [ ] Hapus sesi dan akun, cron cleanup, deck contoh
+- [ ] Halaman kebijakan privasi
+- [ ] Security headers
+- [ ] README final
+
+## Definition of Done (tiap langkah)
+lint, typecheck, test hijau · test untuk perilaku baru · tidak ada `console.log` atau secret · dokumen diperbarui bila kontrak berubah.
+
+## Pengujian setelah MVP
+| Uji | Cara |
+|---|---|
+| Transkripsi Indonesia dan kata penambal | Rekam beberapa klip, bandingkan dengan transkrip tulisan tangan |
+| Konsistensi LLM | Nilai jawaban yang sama 3 kali |
+| Waktu tunggu tanya jawab | Target ≤ 6 detik per giliran |
+| Kalibrasi ambang | Sesuaikan `rubrik-dan-bobot.json`, naikkan `version` |
+
+Saran: coba transkripsi singkat begitu key Groq tersedia, karena sebagian besar aspek bergantung padanya.
+
+## Checklist sebelum submit
+- [ ] Link website aktif, dicoba di HP dan laptop
+- [ ] Satu sesi utuh berhasil dengan akun Google yang belum pernah dipakai
+- [ ] Repo publik, tanpa secret
+- [ ] Proyek Supabase tidak dalam status dijeda
+- [ ] Proposal, surat orisinalitas, video demo siap
+
+Kembali ke versi sebelumnya bila deploy rusak: Vercel → Deployments → pilih yang sehat → *Promote to Production*.
+Key bocor: cabut di dashboard penyedia, buat baru, perbarui Vercel, redeploy.

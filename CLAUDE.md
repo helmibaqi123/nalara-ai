@@ -1,54 +1,51 @@
 # CLAUDE.md — AI Penguji
 
 ## Proyek
-Simulator penguji berbasis AI untuk mahasiswa S1/D4 (18+): unggah deck PDF, presentasi dengan suara, tanya jawab lisan dengan AI ber-role (dosen/juri/profesional/teman sebaya), laporan skor per aspek beserta bukti. **Kode menghitung semua angka; LLM hanya untuk makna** (relevansi, alur, istilah, pertanyaan, checklist boolean + bukti, saran).
-Dokumen: [PRD](dokumen-proyek/01-perencanaan-produk/kebutuhan-produk-prd.md) · [Arsitektur](dokumen-proyek/02-arsitektur-dan-data/arsitektur-dan-tech-stack.md) · [Data model](dokumen-proyek/02-arsitektur-dan-data/struktur-database.md) · [API](dokumen-proyek/02-arsitektur-dan-data/kontrak-api-openapi.yaml) · [Security](dokumen-proyek/03-keamanan-dan-privasi/keamanan-dan-privasi-data.md) · [Tasks](dokumen-proyek/05-persiapan-pengembangan/daftar-tugas-pengerjaan.md) · [Test plan](dokumen-proyek/07-pengujian/rencana-pengujian.md) · Desain UI: file Figma tim (link: ____)
+Simulator penguji berbasis AI untuk mahasiswa (18+): unggah deck PDF, presentasi dengan suara, tanya jawab lisan dengan penguji AI, laporan skor per aspek beserta bukti. **Kode menghitung semua angka; LLM hanya untuk makna.** Lomba SEVENT X, kategori website, tenggat submit 30 November 2026.
+
+Dokumen: [PRD](dokumen-proyek/01-kebutuhan-produk.md) · [Landasan penilaian](dokumen-proyek/02-landasan-penilaian.md) · [Arsitektur](dokumen-proyek/03-arsitektur.md) · [Database](dokumen-proyek/04-database.md) · [API](dokumen-proyek/05-kontrak-api.yaml) · [Keamanan](dokumen-proyek/06-keamanan-dan-privasi.md) · [Rencana](dokumen-proyek/07-rencana-pengerjaan.md) · [Panduan manual](dokumen-proyek/08-panduan-manual.md)
 
 ## Stack
-Next.js 15 App Router · TypeScript strict · Tailwind · Supabase (Postgres+RLS, Auth, Storage) via `supabase-js` + `@supabase/ssr` · zod · pdfjs-dist (browser) · MediaRecorder/Web Audio · Whisper (Groq) · LLM (Gemini, abstraksi `LlmClient`) · Web Speech API · Vitest · Playwright · Sentry. Versi pasti: `package.json`.
+Next.js 16 App Router (`proxy.ts`, bukan `middleware.ts`) · TypeScript strict · Tailwind · Supabase cloud (Postgres+RLS, Auth Google, Storage) via `supabase-js` + `@supabase/ssr` · zod · pdfjs-dist (browser) · MediaRecorder/Web Audio · Groq `whisper-large-v3` · Gemini `gemini-3.5-flash-lite` · speechSynthesis · Vitest. Versi pasti: `package.json`.
 
 ## Struktur
-- `src/app/(public|app)/` halaman; `src/app/api/v1/**/route.ts` API (tipis)
-- `src/features/<fitur>/` komponen + hook client
-- `src/lib/analysis/` **fungsi murni** metrik & skor (tanpa I/O)
-- `src/lib/ai/` klien LLM/STT, prompt loader, skema output, cek bukti
-- `src/lib/supabase/` `server.ts`, `browser.ts`, `admin.ts` (service role, `server-only`)
-- `modul-penilaian/` modul tema/role/rubrik (JSON terversi) · `prompt-ai/` prompt LLM terversi
-- `supabase/migrations/` SQL · `tests/{unit,integration,e2e,eval,fixtures}`
-
-## Command
-```
-npm run dev          npm run build        npm run lint         npm run typecheck
-npm run test         npm run test:int     npm run test:e2e     npm run eval
-npm run db:start     npm run db:reset     npm run db:migrate   npm run db:types
-```
+- `src/app/(public|app)/` halaman; `src/app/api/v1/**/route.ts` API tipis
+- `src/features/<fitur>/` komponen + hook
+- `src/lib/analysis/` fungsi murni metrik dan skor (tanpa I/O)
+- `src/lib/ai/` klien LLM/STT, pemuat prompt, skema, cek bukti
+- `src/lib/supabase/` `server.ts`, `browser.ts`, `admin.ts` (secret key, `server-only`)
+- `modul-penilaian/` bobot, ambang, jenis acara, tema, role · `prompt-ai/` prompt terversi
+- `supabase/migrations/` SQL
 
 ## Konvensi
 - File `kebab-case.ts`, komponen `PascalCase.tsx`, fungsi `camelCase`, kolom DB `snake_case`.
-- Route handler: `parse (zod .strict()) → requireUser() → getOwnedSession() → panggil lib → json()`. Tidak ada logika bisnis di route.
-- Error: lempar `AppError(code, status, messageId)`; `handleRoute()` memformat `{error:{code,message,request_id}}` sesuai `02-arsitektur-dan-data/kontrak-api-openapi.yaml`. Pesan user bahasa Indonesia.
-- DB: tulis data sesi/hasil **hanya** via `admin.ts` dan **selalu** filter `user_id`. Baca dari client boleh via RLS.
-- LLM: hanya lewat `llm.generateJson(promptId, input, schema)`; input user dibungkus `wrapData()`; kutipan dicek `verifyEvidence()`; LLM tidak pernah menghasilkan skor angka.
-- Ambang & bobot dibaca dari `modul-penilaian/rubrik-dan-bobot-per-role.json`, jangan hardcode.
-- Endpoint mahal wajib `withIdempotency()`.
-- UI: ikuti desain di Figma (baca lewat Figma MCP bila tersedia); teks bahasa Indonesia; setiap audio punya alternatif teks; skor tidak hanya dibedakan warna.
+- Route handler: `parse (zod .strict()) → requireUser() → getOwnedSession() → lib → json()`. Tanpa logika bisnis di route.
+- Verifikasi pengguna di server dengan `getUser()`, bukan `getSession()`.
+- Error: `AppError(code, status, pesan)`; format sesuai `05-kontrak-api.yaml`. Pesan pengguna bahasa Indonesia.
+- DB: tulis hanya via `admin.ts` dan **selalu** filter `user_id`.
+- LLM hanya lewat `llm.generateJson(promptId, input, schema)`; input pengguna dibungkus tag; kutipan dicek `verifyEvidence()`; LLM tidak memberi skor angka.
+- Bobot dan ambang dibaca dari `modul-penilaian/rubrik-dan-bobot.json`, jangan hardcode.
+- Operasi AI memakai `Idempotency-Key`.
+- UI: nyaman di HP dan desktop; teks bahasa Indonesia; audio punya alternatif teks; skor tidak hanya dibedakan warna.
 
 ## Definition of Done
-lint, typecheck, test hijau · test baru untuk perilaku baru (dari acceptance criteria) · tidak ada `console.log` · `02-arsitektur-dan-data/kontrak-api-openapi.yaml`/`02-arsitektur-dan-data/struktur-database.md` diperbarui bila kontrak berubah · endpoint baru ikut test otorisasi · prompt berubah → `npm run eval` dijalankan & hasil dicatat.
+lint, typecheck, test hijau · test untuk perilaku baru · tidak ada `console.log` · dokumen diperbarui bila kontrak berubah.
 
 ## ATURAN KERAS
-- Jangan menambah dependency tanpa izin.
-- Jangan mengubah skema DB tanpa migration baru dan persetujuanku; jangan mengedit migration lama.
-- Jangan membaca, mencetak, atau commit `.env*` dan secret. Repo ini **publik**.
-- Jangan menonaktifkan/skip test, lint, atau typecheck agar lolos.
-- Jangan mengubah file di luar scope task. Jangan refactor besar tanpa diminta.
-- Jangan menghapus data (DB/Storage) kecuali dalam kode fitur hapus yang sudah disetujui.
-- Jangan memanggil provider AI asli di test CI; pakai `AI_MOCK=1`.
+- Jangan menambah dependency tanpa izin. Sudah disetujui (beserta paket pendukungnya): `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `eslint`, `zod`, `vitest`, `@supabase/supabase-js`, `@supabase/ssr`, CLI `supabase`, `pdfjs-dist`, `groq-sdk`, `@google/genai`.
+- Jangan mengubah skema DB tanpa migration baru dan persetujuan; jangan mengedit migration lama.
+- Jangan membaca, mencetak, atau commit `.env*` (kecuali `.env.example`) dan secret. Repo ini **publik**.
+- Jangan menonaktifkan test, lint, atau typecheck agar lolos.
+- Jangan mengubah file di luar scope langkah. Jangan refactor besar tanpa diminta.
+- Jangan memanggil provider AI asli di test (`AI_MOCK=1`).
 - Jangan log teks deck, transkrip, email, atau nama.
 - Jangan render output LLM sebagai HTML.
+- Commit dan push hanya bila diminta.
 
 ## Cara bekerja
-1. Baca `dokumen-proyek/05-persiapan-pengembangan/daftar-tugas-pengerjaan.md`, ambil **satu** task. 2. Tulis rencana (Prompt 8A) dan tunggu persetujuan. 3. Test dulu, lalu implementasi minimal. 4. Jalankan lint/typecheck/test per langkah. 5. Commit kecil (Conventional Commits) setelah disetujui. 6. Spesifikasi ambigu → berhenti dan tanya. 7. Sesi panjang → tulis `dokumen-proyek/06-pengembangan/catatan-serah-terima-sesi-ai.md`.
+1. Kerjakan satu langkah di `07-rencana-pengerjaan.md`, laporkan, tunggu sebelum lanjut.
+2. Untuk setiap hal yang hanya bisa dilakukan pemilik, berikan langkah detail (perbarui `08-panduan-manual.md`).
+3. Jawab sebatas yang diminta. Spesifikasi ambigu → tanya.
 
 ## Wajib review manusia
-Auth & middleware, `src/lib/supabase/admin.ts`, `getOwnedSession`, migration & RLS, `DELETE /me`, `internal/cleanup`, `src/lib/ai/*` + `prompt-ai/*`, security headers, kebijakan privasi.
+Auth dan `proxy.ts`, `lib/supabase/admin.ts`, `getOwnedSession`, migration dan RLS, hapus akun, `internal/cleanup`, `lib/ai/*` dan `prompt-ai/*`, security headers, kebijakan privasi.

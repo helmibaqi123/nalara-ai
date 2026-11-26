@@ -1,10 +1,10 @@
 ---
 id: question-plan
-version: 1
-purpose: Menyusun daftar pertanyaan utama untuk sesi tanya jawab dari deck, transkrip presentasi, tema, role, dan catatan.
+version: 2
+purpose: Menyusun pertanyaan utama tanya jawab dari deck, transkrip, temuan, tema, role, dan jenis acara.
 temperature: 0.4
 max_output_tokens: 1200
-input: theme, role, event_type, slides [{slide_no,title,text}], presentation_transcript (ringkas per slide), metrics_hints (slide dibaca, angka berbeda, slide dilewati), notes, custom_rubric, target_count
+input: theme, role, event_type, slides [{slide_no,title,text}], transcript_by_slide, findings (slide yang dibaca, angka berbeda, poin terlewat), target_count
 output_schema: src/lib/ai/schemas/question-plan.ts
 ---
 
@@ -15,31 +15,29 @@ output_schema: src/lib/ai/schemas/question-plan.ts
 
 ## User
 Tema: {{theme.label}}. Kekhawatiran umum penguji di bidang ini: {{theme.common_examiner_concerns | join "; "}}.
-Jenis acara: {{event_type.label}}. Fokus pertanyaan role Anda: {{role.question_focus | join ", "}}.
-{{#if role.gives_critique}}Sertakan tepat 1 pertanyaan yang menantang keterbatasan atau kelemahan karya secara sopan.{{/if}}
+Jenis acara: {{event_type.label}}. {{event_type.context_note}}
+Fokus pertanyaan role Anda: {{role.question_focus | join ", "}}.
+{{#if role.gives_critique}}Sertakan tepat 1 pertanyaan sanggahan yang menantang keterbatasan atau kelemahan karya secara sopan (`is_challenge: true`).{{/if}}
 
-Temuan sistem dari presentasi (gunakan sebagai bahan, jangan disebut sebagai "sistem"):
-{{metrics_hints}}
+Temuan dari presentasi (prioritaskan sebagai bahan pertanyaan, jangan menyebut kata "sistem"):
+{{findings}}
 
-<catatan_user>{{notes}}</catatan_user>
-<rubrik_user>{{custom_rubric}}</rubrik_user>
 <deck>
 {{#each slides}}[Slide {{slide_no}}] {{title}}
 {{text}}
 {{/each}}
 </deck>
-<transkrip>{{presentation_transcript}}</transkrip>
+<transkrip>{{transcript_by_slide}}</transkrip>
 
-Buat tepat {{target_count}} pertanyaan utama, diurutkan dari pembuka ke yang paling menantang. Aturan:
-- Setiap pertanyaan merujuk isi deck atau ucapan presentasi yang spesifik (sebut slide_no sumbernya).
-- Satu pertanyaan = satu hal yang ditanyakan; maksimal 35 kata; cocok dibacakan lisan.
-- Gaya bahasa sesuai persona role.
-- Variasikan fokus (`aspect_focus`): `ketepatan_jawaban`, `penguasaan_konsep`, `jawaban_berbasis_data`, `struktur_jawaban`.
-- Jangan menanyakan hal yang jawabannya hanya ya/tidak.
+Buat tepat {{target_count}} pertanyaan utama, dari pembuka ke yang paling menantang. Aturan:
+- Setiap pertanyaan merujuk isi deck atau ucapan yang spesifik (sebut `slide_nos`).
+- Satu pertanyaan satu hal; maksimal 35 kata; enak dibacakan lisan.
+- Gaya bahasa sesuai persona.
+- Tidak boleh pertanyaan ya/tidak.
 
 Format JSON:
 {
   "questions": [
-    {"question_text": string, "slide_nos": number[], "aspect_focus": string, "intent": string}
+    {"question_text": string, "slide_nos": number[], "is_challenge": boolean, "intent": string}
   ]
 }

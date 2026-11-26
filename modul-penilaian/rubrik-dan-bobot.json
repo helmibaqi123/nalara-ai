@@ -1,0 +1,135 @@
+{
+  "id": "default",
+  "version": "2026-11-v2",
+  "calibrated": false,
+  "note": "Sumber kebenaran bobot dan ambang. Skor dihitung kode; LLM tidak menghasilkan angka. Ambang belum dikalibrasi. Dasar tiap angka: dokumen-proyek/02-landasan-penilaian.md.",
+  "scoring_methods": {
+    "linear": "100 pada nilai <= full (atau >= full bila higher_is_better), 0 pada nilai >= zero (atau <= zero), turun merata di antaranya",
+    "linear_per_slide": "linear dihitung per slide lalu dirata-rata; bila ada beberapa metrik, skor slide = rata-rata skor metrik",
+    "checklist_ratio": "persentase butir terpenuhi; butir di negative_items dihitung terbalik (false = baik); butir bernilai null atau tanpa bukti valid diabaikan",
+    "penalty_per_item": "100 dikurangi penalty per temuan berbukti, minimum 0"
+  },
+  "pdf_font_normalization_height_pt": 540,
+  "info_metrics": ["wpm"],
+  "groups": [
+    { "id": "tanya_jawab", "label": "Tanya jawab" },
+    { "id": "penyampaian", "label": "Penyampaian" },
+    { "id": "slide", "label": "Slide" }
+  ],
+  "aspects": [
+    {
+      "id": "ketepatan_jawaban",
+      "label": "Ketepatan jawaban",
+      "group": "tanya_jawab",
+      "weight_in_group": 0.35,
+      "measured_by": "stt+llm",
+      "is_estimate": false,
+      "scoring": { "method": "checklist_ratio", "items": ["core_answered", "on_topic", "data_based"] }
+    },
+    {
+      "id": "penguasaan_materi",
+      "label": "Penguasaan materi",
+      "group": "tanya_jawab",
+      "weight_in_group": 0.3,
+      "measured_by": "stt+llm",
+      "is_estimate": false,
+      "scoring": { "method": "checklist_ratio", "items": ["consistent_with_deck", "guessing"], "negative_items": ["guessing"] }
+    },
+    {
+      "id": "cara_menjawab",
+      "label": "Cara menjawab",
+      "group": "tanya_jawab",
+      "weight_in_group": 0.25,
+      "measured_by": "stt+llm",
+      "is_estimate": false,
+      "scoring": { "method": "checklist_ratio", "items": ["concise", "appropriate_language", "responds_to_challenge"] }
+    },
+    {
+      "id": "kesigapan",
+      "label": "Kesigapan menjawab",
+      "group": "tanya_jawab",
+      "weight_in_group": 0.1,
+      "measured_by": "code",
+      "is_estimate": false,
+      "scoring": { "method": "linear", "metric": "silence_before_ms", "full": 5000, "zero": 15000 }
+    },
+    {
+      "id": "struktur_alur",
+      "label": "Struktur dan alur",
+      "group": "penyampaian",
+      "weight_in_group": 0.3,
+      "measured_by": "llm",
+      "is_estimate": false,
+      "scoring": { "method": "checklist_ratio", "sources": ["deck_reviews.structure_items", "presentation_analyses.speech_structure"] }
+    },
+    {
+      "id": "bahasa_sikap",
+      "label": "Bahasa dan sikap",
+      "group": "penyampaian",
+      "weight_in_group": 0.2,
+      "measured_by": "stt+llm",
+      "is_estimate": false,
+      "scoring": { "method": "penalty_per_item", "source": "presentation_analyses.language_findings", "penalty": 6 }
+    },
+    {
+      "id": "waktu_proporsi",
+      "label": "Waktu dan proporsi",
+      "group": "penyampaian",
+      "weight_in_group": 0.15,
+      "measured_by": "code",
+      "is_estimate": false,
+      "scoring": { "method": "linear", "metric": "duration_deviation_ratio", "full": 0.1, "zero": 0.5 }
+    },
+    {
+      "id": "cakupan_materi",
+      "label": "Cakupan materi dan angka",
+      "group": "penyampaian",
+      "weight_in_group": 0.15,
+      "measured_by": "code+llm",
+      "is_estimate": false,
+      "scoring": { "method": "penalty_per_item", "source": "presentation_analyses.coverage_findings", "penalty": 10 }
+    },
+    {
+      "id": "terpaku_slide",
+      "label": "Terpaku pada slide",
+      "group": "penyampaian",
+      "weight_in_group": 0.1,
+      "measured_by": "stt+code",
+      "is_estimate": false,
+      "scoring": { "method": "linear_per_slide", "metrics": [{ "metric": "speech_from_slide_ratio", "full": 0.6, "zero": 0.95 }], "flag_at": 0.9 }
+    },
+    {
+      "id": "kata_penambal",
+      "label": "Kata penambal (perkiraan)",
+      "group": "penyampaian",
+      "weight_in_group": 0.1,
+      "measured_by": "stt+code",
+      "is_estimate": true,
+      "scoring": { "method": "linear", "metric": "filler_per_min", "full": 5, "zero": 12 }
+    },
+    {
+      "id": "keterbacaan_slide",
+      "label": "Keterbacaan dan keringkasan slide",
+      "group": "slide",
+      "weight_in_group": 1,
+      "measured_by": "code",
+      "is_estimate": false,
+      "scoring": {
+        "method": "linear_per_slide",
+        "metrics": [
+          { "metric": "min_font_size_pt", "full": 18, "zero": 10, "higher_is_better": true },
+          { "metric": "word_count", "full": 40, "zero": 90 }
+        ]
+      }
+    }
+  ],
+  "within_group_basis": "Penalaran tim, mengacu proporsi rubrik presentasi Pilmapres 2026",
+  "weights_by_event": {
+    "sidang": { "tanya_jawab": 0.6, "penyampaian": 0.3, "slide": 0.1, "basis": "rubrik", "source": "SK skripsi UNAS dan lembar penilaian sidang Trunojoyo" },
+    "lomba": { "tanya_jawab": 0.4, "penyampaian": 0.45, "slide": 0.15, "basis": "rubrik", "source": "Pilmapres 2026, PIMNAS 2026, final SEVENT X" },
+    "seminar_proposal": { "tanya_jawab": 0.3, "penyampaian": 0.55, "slide": 0.15, "basis": "rubrik", "source": "Panduan seminar proposal IBI Kesatuan" },
+    "proyek": { "tanya_jawab": 0.3, "penyampaian": 0.5, "slide": 0.2, "basis": "penalaran", "source": "Acuan PIMNAS karsa cipta dan final SEVENT X" },
+    "kelas": { "tanya_jawab": 0.2, "penyampaian": 0.6, "slide": 0.2, "basis": "penalaran", "source": "Tidak ada rubrik berangka" },
+    "lainnya": { "tanya_jawab": 0.35, "penyampaian": 0.5, "slide": 0.15, "basis": "penalaran", "source": "Rata-rata lima jenis acara" }
+  }
+}

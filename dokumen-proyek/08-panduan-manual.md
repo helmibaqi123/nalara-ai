@@ -1,0 +1,114 @@
+# Panduan Manual — Hanya Bisa Dilakukan Pemilik Proyek
+
+> Disusun 26 Nov 2026. Nama menu di dashboard penyedia bisa sedikit berbeda.
+> **Jangan pernah menempel key, secret, atau password di chat, issue, atau commit.**
+
+## Segera (tidak menunggu coding)
+
+### A. Daftar lomba (batas 30 November)
+1. Buat akun di https://sevent.zetech.id (tiap anggota).
+2. Gabung server Discord SEVENT X.
+3. Lengkapi data, termasuk username Discord, dan unggah berkas tiap anggota: bukti identitas (KTM), bukti post Twibbon, bukti share poster di Instagram Story, bukti follow `sevent.tup`.
+4. Ketua: pilih lomba Software Development, buat tim, isi data, bagikan Team Code.
+5. Anggota: gabung tim dengan Team Code (tim 3–5 orang, satu institusi).
+6. Bayar Rp80.000 per tim, unggah bukti di halaman data tim.
+7. Unduh template proposal dan surat orisinalitas: https://drive.google.com/drive/folders/1o53aIbEjoNmFIEcPOp-G_ncghdqOWBpq
+
+### B. Repo GitHub
+1. Buka repo → **Settings → General → Danger Zone → Change repository visibility** → pastikan **Public**.
+2. **Settings → Advanced Security** (atau *Code security*) → aktifkan **Secret scanning** dan **Push protection**.
+
+## Langkah 1 — Perbarui draf
+1. Di terminal folder `PitchLab-AI`: `git status` untuk melihat file berubah dan terhapus (di VS Code: panel **Source Control**).
+2. Baca `dokumen-proyek/01-kebutuhan-produk.md` dan `02-landasan-penilaian.md`.
+3. Beri tahu bila ada yang tidak sesuai. File terhapus masih bisa dipulihkan: `git restore <path>`.
+
+## Langkah 2 — Deploy ke Vercel
+Dikerjakan setelah kode fondasi di-push ke GitHub.
+1. Buka https://vercel.com → **Sign up / Log in** dengan GitHub (paket Hobby).
+2. **Add New… → Project** → cari `PitchLab-AI` → **Import**. Bila repo tidak muncul: **Adjust GitHub App Permissions** dan beri akses ke repo itu.
+3. Biarkan **Framework Preset: Next.js** dan Root Directory `./`.
+4. Environment Variables: belum perlu di langkah ini.
+5. Klik **Deploy**, tunggu sampai selesai.
+6. Salin alamat `https://….vercel.app` dan kirim ke asisten.
+7. Buka `<alamat>/api/v1/health` untuk memastikan hidup.
+
+Bila build gagal: buka **Deployments → klik yang gagal → Build Logs**, salin pesan errornya (periksa tidak ada secret di dalamnya).
+
+## Langkah 3 — Supabase dan login Google
+
+### 3.1 Proyek Supabase
+Asisten dapat membuatnya lewat konektor Supabase (sudah diizinkan), setelah Anda menyebut organisasi dan menyetujui region Singapura. Bila membuat sendiri:
+1. https://supabase.com → **New project** → region **Southeast Asia (Singapore)** → buat password database dan simpan di tempat aman.
+
+### 3.2 OAuth client di Google Cloud
+Siapkan dulu **Project URL** Supabase (`https://<ref>.supabase.co`).
+1. Buka https://console.cloud.google.com → buat project baru (mis. "AI Penguji").
+2. Buka **Google Auth Platform** → **Branding**: isi nama aplikasi dan email dukungan.
+3. **Audience**: pilih **External**, lalu **Publish app** (status *In production*).
+4. **Data Access**: pastikan hanya `openid`, `userinfo.email`, `userinfo.profile`.
+5. **Clients → Create client** → tipe **Web application**.
+6. **Authorized JavaScript origins**: `http://localhost:3000` dan alamat Vercel Anda.
+7. **Authorized redirect URIs**: `https://<ref>.supabase.co/auth/v1/callback`
+8. **Create**, lalu salin **Client ID** dan **Client Secret**.
+
+### 3.3 Aktifkan di Supabase
+1. Dashboard → **Authentication → Sign In / Providers → Google** → aktifkan, tempel Client ID dan Secret → **Save**.
+2. **Authentication → URL Configuration**: *Site URL* = alamat Vercel; *Redirect URLs* tambahkan `http://localhost:3000/**` dan `https://<alamat-vercel>/**`.
+3. Matikan provider lain, termasuk daftar lewat email.
+
+### 3.4 Environment variable
+1. Dashboard → **Project Settings → API Keys**: ambil **publishable key** dan **secret key**; URL ada di **Data API**.
+2. Di folder proyek, salin `.env.example` menjadi `.env.local`, isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
+3. Vercel → project → **Settings → Environment Variables**: isi variabel yang sama → **Redeploy**.
+
+### 3.5 Uji
+Login di localhost dan di link Vercel. Coba dua akun Google berbeda.
+
+## Langkah 4 — API key AI
+### 4.1 Gemini
+1. https://aistudio.google.com → **Get API key → Create API key**.
+2. Jangan aktifkan billing (kita memakai tier gratis).
+3. Catat batas `gemini-3.5-flash-lite` di https://aistudio.google.com/rate-limit.
+
+### 4.2 Groq
+1. https://console.groq.com → **API Keys → Create API Key** (hanya tampil sekali).
+2. **Settings → Data Controls** → aktifkan **Zero Data Retention**.
+3. Catat batas `whisper-large-v3` di https://console.groq.com/settings/limits.
+
+Tinjau ulang bila batas Groq di bawah sekitar 20.000 detik audio per hari, atau Gemini di bawah sekitar 250 permintaan per hari.
+
+### 4.3 Pasang
+1. Isi `GEMINI_API_KEY` dan `GROQ_API_KEY` di `.env.local`.
+2. Isi juga di Vercel → **Environment Variables** → **Redeploy**.
+
+### 4.4 Uji rekaman
+Di laptop (Chrome) dan HP (Chrome/Safari): izinkan mikrofon, tes level suara, presentasi pendek memakai deck tanpa materi rahasia. Catat perangkat, browser, dan apa yang terjadi bila gagal.
+
+## Langkah 5 — Uji kewajaran
+1. Jalankan 2–3 sesi utuh dengan jenis acara berbeda.
+2. Untuk tiap sesi, catat: pertanyaan masuk akal? skor sesuai penampilan? kutipan bukti benar? transkrip akurat?
+3. Sertakan satu sesi dengan jawaban sengaja buruk, lalu bandingkan skornya.
+
+## Langkah 6 — Submit
+
+### 6.1 Cron
+1. Buat string acak ≥ 32 karakter: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+2. Isi sebagai `CRON_SECRET` di `.env.local` dan Vercel.
+
+### 6.2 Review bagian sensitif
+Baca daftar di `06-keamanan-dan-privasi.md` §6 bersama asisten, terutama kebijakan RLS dan halaman privasi.
+
+### 6.3 Proposal
+1. Pakai template panitia **tanpa mengubah struktur**, maksimal 25 halaman (di luar cover, daftar pustaka, lampiran).
+2. Diagram Use Case dan Activity: `09-diagram.md`. Wireframe/mockup: tangkapan layar aplikasi.
+3. Data masalah dan landasan penilaian: `02-landasan-penilaian.md` (cek sumber sebelum mengutip).
+
+### 6.4 Video
+Maksimal 5 menit, unggah ke YouTube, judul: `Nama Tim | SoftDev - SEVENT X National Competition`. Rekam alur utuh; jangan tampilkan key, email, atau dashboard.
+
+### 6.5 Surat dan submit
+1. Isi surat pernyataan orisinalitas dari template.
+2. Submit di sevent.zetech.id: URL website, link repo GitHub, proposal, surat, link video.
+3. **Submit sedini mungkin** (waktu submit menjadi penentu bila skor sama).
+4. Setelah submit, pastikan website tetap aktif sampai final (10 Desember). Buka minimal sekali tiap beberapa hari agar Supabase tidak dijeda.
