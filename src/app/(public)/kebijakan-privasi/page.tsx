@@ -8,7 +8,7 @@ const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section id={title === "Hak dan kontak" ? "hak-dan-kontak" : undefined} className="flex flex-col gap-2">
       <h2 className="text-xl font-medium">{title}</h2>
       {children}
     </section>

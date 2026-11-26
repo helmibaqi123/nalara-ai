@@ -43,3 +43,29 @@ npm run build
 
 Endpoint saat ini: `GET /api/v1/health`, `GET /api/v1/modules`, `GET /api/v1/me`, `POST /api/v1/me/consents`, `POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../recordings`.
 Login memerlukan `.env.local` (salinan `.env.example`); lihat panduan manual bagian 3.
+
+## Landing page
+
+Halaman `/` menggunakan komponen di `src/components/landing/`. Token warna, tipografi,
+spasi, dan radius ada di `src/app/globals.css`; tata letak landing di `landing.module.css`.
+Loader Tailwind di `next.config.ts` mengecualikan `*.module.css` agar ekspor nama kelas
+CSS Modules tetap ditangani oleh Next.js.
+Font Bricolage Grotesque ExtraBold, Plus Jakarta Sans, dan Fraunces Italic disajikan lokal
+melalui `next/font/local`, dengan lisensi OFL masing-masing di `public/fonts/`.
+
+`ParticleWave` menggunakan Canvas 2D dan menerima props `colors`, `speed` (default `0.65`),
+`density`, dan `amplitude`. Animasi berjalan otomatis, mengikuti `prefers-reduced-motion`,
+mengurangi kepadatan pada layar kecil, serta berhenti saat di luar viewport atau tab
+tersembunyi. `public/wave-fallback.svg` tampil ketika JavaScript atau Canvas tidak tersedia.
+Visual ini dekoratif dan tidak mengakses mikrofon.
+
+Navigasi menggunakan rute `/masuk`, `/latihan`, dan `/kebijakan-privasi` yang sudah ada.
+Pilihan enam jenis acara tetap berasal dari `publicModules()`. Label "Coba akun demo"
+dipertahankan dari desain; tombol memberi tahu bahwa deck contoh belum tersedia,
+sesuai PRD yang tidak menyediakan akun demo bersandi. Syarat layanan juga menampilkan
+pemberitahuan, tanpa membuat rute atau dokumen hukum baru. Tempo bicara ditandai sebagai
+informasi, kata penambal sebagai perkiraan, dan jeda dibatasi pada jeda sebelum menjawab.
+
+Referensi visual lokal: `dokumen-proyek/design/Design System.png` dan
+`dokumen-proyek/design/Desktop 1440@2x.png`. Preview particle-wave yang disebut dalam brief
+belum tersedia sebagai berkas; bentuk gelombang mengikuti spesifikasi tertulis.

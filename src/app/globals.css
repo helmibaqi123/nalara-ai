@@ -1,5 +1,63 @@
 @import "tailwindcss";
 
+:root {
+  /* Token resmi Design System.png; navy deep untuk permukaan hero. */
+  --color-navy: #3b5183;
+  --color-navy-deep: #192640;
+  --color-navy-hover: #30416b;
+  --color-cream: #fbf8f1;
+  --color-butter: #f5e283;
+  --color-rust: #833514;
+  --color-surface: #ffffff;
+  --color-ink: #202534;
+  --color-muted: #626b80;
+  --color-border: #e3ddd0;
+  --color-navy-tint: #e8ecf5;
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
+  --radius-pill: 999px;
+  --space-section: clamp(4rem, 7.5vw, 7rem);
+  --page-gutter: clamp(1.25rem, 4.5vw, 4rem);
+  --content-width: 80rem;
+  --motion-fast: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), Arial, sans-serif;
+  --font-heading: var(--font-bricolage), Arial, sans-serif;
+  --color-brand: var(--color-navy);
+  --color-background: var(--color-cream);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-width: 20rem;
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-jakarta), Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-bricolage), Arial, sans-serif;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+button, input, select, textarea { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), select { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 3px; }
+::selection { color: var(--color-navy-deep); background: var(--color-butter); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
