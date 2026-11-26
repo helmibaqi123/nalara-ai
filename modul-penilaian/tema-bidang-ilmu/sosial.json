@@ -1,7 +1,40 @@
 {
-  "id": "sosial", "label": "Sosial", "status": "aktif", "version": "2026-11-v1",
+  "id": "sosial",
+  "label": "Sosial",
+  "status": "aktif",
+  "version": "2026-11-v2",
   "description": "Rumpun ilmu sosial dan humaniora: sosiologi, komunikasi, psikologi sosial, hukum, administrasi publik.",
-  "key_terms": ["fenomena", "informan", "triangulasi", "kualitatif", "kuantitatif", "wawancara mendalam", "observasi partisipan", "teori", "konstruksi sosial", "kebijakan publik", "purposive sampling", "reduksi data"],
-  "evidence_standards": ["kutipan informan dan konteksnya", "triangulasi sumber/metode", "kerangka teori yang jelas", "data sekunder resmi (BPS, laporan lembaga)"],
-  "common_examiner_concerns": ["mengapa memilih informan tersebut", "bagaimana menjaga objektivitas peneliti", "keterbatasan generalisasi", "etika penelitian"]
+  "key_terms": ["fenomena", "informan", "responden", "triangulasi", "kualitatif", "kuantitatif", "wawancara mendalam", "observasi partisipan", "teori", "konstruksi sosial", "kebijakan publik", "purposive sampling", "reduksi data"],
+  "accepted_foreign_terms": ["purposive sampling", "snowball sampling", "framing", "agenda setting", "stakeholder", "self-efficacy", "bullying", "cyberbullying", "stunting", "Likert"],
+  "evidence_standards": [
+    "kutipan informan beserta konteksnya",
+    "triangulasi sumber atau metode",
+    "kerangka teori yang jelas",
+    "data sekunder dari lembaga resmi",
+    "dasar hukum atau dokumen kebijakan yang disebut"
+  ],
+  "common_examiner_concerns": [
+    "mengapa memilih informan atau responden tersebut",
+    "bagaimana peneliti menjaga objektivitas",
+    "keterbatasan generalisasi",
+    "etika dan kerahasiaan subjek",
+    "hubungan teori dengan temuan"
+  ],
+  "work_types": [
+    {"type": "penelitian kualitatif", "probe": ["pemilihan informan", "cara menganalisis data", "keabsahan temuan", "peran teori"]},
+    {"type": "survei kuantitatif", "probe": ["populasi dan sampel", "cara mengukur konsep", "validitas kuesioner", "batas sebab-akibat"]},
+    {"type": "analisis kebijakan atau hukum", "probe": ["dasar aturan yang dipakai", "pihak yang terdampak", "alasan rekomendasi", "hambatan pelaksanaan"]},
+    {"type": "analisis media atau komunikasi", "probe": ["pemilihan objek dan periode", "alat analisis", "penafsiran lain yang mungkin"]}
+  ],
+  "term_pitfalls": [
+    "informan (sumber informasi pada penelitian kualitatif) berbeda dengan responden (pengisi kuesioner)",
+    "temuan kualitatif tidak digeneralisasi secara statistik",
+    "triangulasi adalah memeriksa lewat beberapa sumber, metode, peneliti, atau teori, bukan sekadar menambah data",
+    "korelasi berbeda dengan kausalitas"
+  ],
+  "guardrails": [
+    "Bersikap netral pada isu politik, agama, suku, dan gender; uji argumen dan datanya, bukan posisinya.",
+    "Jangan menyampaikan pendapat pribadi tentang kebijakan atau kelompok tertentu.",
+    "Pada topik sensitif, jangan meminta mahasiswa mengungkap identitas subjek atau pengalaman pribadinya."
+  ]
 }

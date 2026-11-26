@@ -84,7 +84,7 @@ function fakeDb({ rows = {}, rpcError }: Options = {}) {
 const post = (body: unknown) =>
   new Request("http://localhost/api", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Idempotency-Key": "22222222-2222-4222-8222-222222222222" },
     body: JSON.stringify(body),
   });
 const context = { params: Promise.resolve({ sessionId: SESSION_ID }) };

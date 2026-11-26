@@ -1,47 +1,173 @@
 {
-  "version": "2026-11-v2",
+  "version": "2026-11-v3",
   "event_types": [
     {
       "id": "seminar_proposal",
       "label": "Seminar proposal",
       "allowed_roles": ["dosen"],
-      "expected_sections": ["latar belakang", "rumusan masalah", "tujuan", "tinjauan pustaka", "metode", "jadwal"],
-      "context_note": "Penelitian BELUM dilakukan. Jangan menuntut hasil atau menandai tidak adanya hasil sebagai kekurangan."
+      "stage": "Penelitian BELUM dilakukan. Yang dibawakan adalah rencana penelitian.",
+      "expected_sections": [
+        {"id": "latar_belakang", "label": "Latar belakang", "counts_as": "konteks dan alasan topik diteliti; judulnya bisa 'Pendahuluan'"},
+        {"id": "rumusan_masalah", "label": "Rumusan masalah", "counts_as": "pertanyaan penelitian atau masalah yang dirumuskan jelas"},
+        {"id": "tujuan", "label": "Tujuan", "counts_as": "tujuan yang ingin dicapai penelitian"},
+        {"id": "tinjauan_pustaka", "label": "Tinjauan pustaka", "counts_as": "teori, penelitian terdahulu, atau kerangka pikir"},
+        {"id": "metode", "label": "Metode", "counts_as": "desain, subjek atau data, instrumen, atau cara analisis"},
+        {"id": "jadwal", "label": "Jadwal", "counts_as": "rencana waktu atau tahapan pelaksanaan"}
+      ],
+      "examine": [
+        "apakah masalahnya jelas dan layak diteliti",
+        "apa bedanya dengan penelitian terdahulu",
+        "apakah metode bisa menjawab rumusan masalah",
+        "apakah data, subjek, dan waktu realistis",
+        "bagaimana data akan dianalisis"
+      ],
+      "do_not_demand": [
+        "hasil, temuan, atau kesimpulan penelitian",
+        "bukti bahwa solusinya sudah berhasil"
+      ],
+      "evidence_note": "Data awal, rujukan, alasan metodologis, dan rencana yang konkret. Belum adanya hasil bukan kekurangan.",
+      "role_guidance": {
+        "dosen": "Bantu mahasiswa melihat celah rencana sebelum penelitian dimulai: kelayakan masalah, kecocokan metode, dan kesiapan data."
+      }
     },
     {
       "id": "sidang",
       "label": "Sidang skripsi / tugas akhir",
       "allowed_roles": ["dosen"],
-      "expected_sections": ["latar belakang", "rumusan masalah", "tujuan", "metode", "hasil", "pembahasan", "kesimpulan", "saran"],
-      "context_note": "Penelitian sudah selesai. Uji validitas hasil dan kemampuan mempertahankan temuan."
+      "stage": "Penelitian atau tugas akhir SUDAH selesai dan sedang dipertahankan.",
+      "expected_sections": [
+        {"id": "latar_belakang", "label": "Latar belakang", "counts_as": "konteks dan alasan topik; judulnya bisa 'Pendahuluan'"},
+        {"id": "rumusan_masalah", "label": "Rumusan masalah", "counts_as": "pertanyaan penelitian atau masalah yang dirumuskan"},
+        {"id": "tujuan", "label": "Tujuan", "counts_as": "tujuan penelitian atau tugas akhir"},
+        {"id": "metode", "label": "Metode", "counts_as": "desain, data, alat, tahapan, atau cara analisis"},
+        {"id": "hasil", "label": "Hasil", "counts_as": "data, temuan, atau produk yang dihasilkan"},
+        {"id": "pembahasan", "label": "Pembahasan", "counts_as": "penjelasan atau penafsiran hasil; boleh menyatu dengan hasil"},
+        {"id": "kesimpulan", "label": "Kesimpulan", "counts_as": "jawaban atas rumusan masalah"},
+        {"id": "saran", "label": "Saran", "counts_as": "saran atau rencana pengembangan"}
+      ],
+      "examine": [
+        "kesesuaian rumusan masalah, metode, hasil, dan kesimpulan",
+        "validitas data dan cara analisis",
+        "penafsiran hasil",
+        "keterbatasan dan implikasinya",
+        "penguasaan mahasiswa atas karyanya sendiri"
+      ],
+      "do_not_demand": [
+        "penelitian tambahan di luar ruang lingkup sebagai syarat jawaban benar"
+      ],
+      "evidence_note": "Hasil dan data penelitian sendiri, alasan metodologis, dan rujukan yang dipakai.",
+      "role_guidance": {
+        "dosen": "Uji apakah mahasiswa mampu mempertahankan temuan dan memahami setiap keputusan penelitiannya."
+      }
     },
     {
       "id": "proyek",
       "label": "Presentasi proyek (termasuk proyek magang)",
       "allowed_roles": ["profesional", "dosen"],
-      "expected_sections": ["masalah", "proses perancangan", "hasil atau produk", "potensi penerapan"],
-      "context_note": "Uji kebutuhan pengguna, keputusan perancangan, dan kelayakan penerapan."
+      "stage": "Karya atau produk sudah dibuat atau sedang berjalan.",
+      "expected_sections": [
+        {"id": "masalah", "label": "Masalah", "counts_as": "kebutuhan atau masalah yang dijawab proyek"},
+        {"id": "proses_perancangan", "label": "Proses perancangan", "counts_as": "cara mengerjakan, rancangan, tahapan, atau keputusan desain"},
+        {"id": "hasil_produk", "label": "Hasil atau produk", "counts_as": "apa yang jadi, termasuk tampilan, fitur, atau capaian"},
+        {"id": "potensi_penerapan", "label": "Potensi penerapan", "counts_as": "pemakaian nyata, manfaat, atau pengembangan lanjutan"}
+      ],
+      "examine": [
+        "kebutuhan pengguna atau tempat kerja",
+        "alasan keputusan perancangan",
+        "cara pengujian",
+        "kelayakan penerapan",
+        "peran pribadi mahasiswa bila dikerjakan tim atau saat magang"
+      ],
+      "do_not_demand": [
+        "tinjauan pustaka, hipotesis, atau format bab skripsi"
+      ],
+      "evidence_note": "Hasil uji, tanggapan pengguna, perbandingan, atau pengalaman selama pengerjaan.",
+      "role_guidance": {
+        "profesional": "Timbang proyek sebagai sesuatu yang akan benar-benar dipakai: biaya, risiko, pemeliharaan, dan pengguna.",
+        "dosen": "Gali alasan keputusan perancangan, proses pengujian, dan apa yang dipelajari mahasiswa."
+      }
     },
     {
       "id": "lomba",
       "label": "Lomba / kompetisi",
       "allowed_roles": ["juri", "profesional"],
-      "expected_sections": ["masalah", "solusi", "kebaruan", "bukti atau demo", "dampak", "keberlanjutan"],
-      "context_note": "Waktu ketat. Uji pembeda, bukti, dampak, dan keberlanjutan."
+      "stage": "Karya diajukan untuk bersaing; waktu presentasi ketat.",
+      "expected_sections": [
+        {"id": "masalah", "label": "Masalah", "counts_as": "masalah nyata dan siapa yang mengalaminya"},
+        {"id": "solusi", "label": "Solusi", "counts_as": "gagasan atau produk dan cara kerjanya"},
+        {"id": "kebaruan", "label": "Kebaruan", "counts_as": "pembeda dari solusi yang sudah ada"},
+        {"id": "bukti_demo", "label": "Bukti atau demo", "counts_as": "hasil uji, prototipe, tampilan produk, atau pengguna"},
+        {"id": "dampak", "label": "Dampak", "counts_as": "manfaat yang diharapkan atau terukur"},
+        {"id": "keberlanjutan", "label": "Keberlanjutan", "counts_as": "rencana lanjutan, biaya, mitra, atau model usaha"}
+      ],
+      "examine": [
+        "pembeda dari yang sudah ada",
+        "bukti bahwa karya berjalan",
+        "dampak yang bisa diukur",
+        "keberlanjutan dan biaya",
+        "kesesuaian dengan tema"
+      ],
+      "do_not_demand": [
+        "susunan bab akademik yang lengkap",
+        "hasil penelitian jangka panjang"
+      ],
+      "evidence_note": "Demo, hasil uji, angka pengguna, perbandingan, atau perhitungan biaya.",
+      "role_guidance": {
+        "juri": "Anggap peserta bersaing dengan banyak karya lain: tagih pembeda, bukti, dan dampak secara cepat.",
+        "profesional": "Nilai apakah karya bisa hidup di dunia nyata: siapa pemakainya, siapa yang membayar, dan hambatan penerapannya."
+      }
     },
     {
       "id": "kelas",
       "label": "Presentasi kelas",
       "allowed_roles": ["dosen", "teman_sebaya"],
-      "expected_sections": ["pendahuluan", "isi", "penutup"],
-      "context_note": "Uji pemahaman materi dan kejelasan penjelasan."
+      "stage": "Tugas mata kuliah: memaparkan materi atau hasil kerja kelompok.",
+      "expected_sections": [
+        {"id": "pendahuluan", "label": "Pendahuluan", "counts_as": "pengantar, topik, atau tujuan pemaparan"},
+        {"id": "isi", "label": "Isi", "counts_as": "materi utama"},
+        {"id": "penutup", "label": "Penutup", "counts_as": "kesimpulan, rangkuman, atau penutup"}
+      ],
+      "examine": [
+        "pemahaman konsep utama",
+        "kejelasan penjelasan",
+        "kemampuan memberi contoh",
+        "hubungan antarbagian materi"
+      ],
+      "do_not_demand": [
+        "penelitian orisinal",
+        "data lapangan bila tugasnya memaparkan materi"
+      ],
+      "evidence_note": "Penjelasan konsep, contoh, dan sumber materi.",
+      "role_guidance": {
+        "dosen": "Pastikan mahasiswa memahami konsep, bukan sekadar membaca; minta penerapan atau contoh.",
+        "teman_sebaya": "Tanyakan hal yang benar-benar membingungkan teman sekelas dan minta contoh yang mudah."
+      }
     },
     {
       "id": "lainnya",
       "label": "Lainnya",
       "allowed_roles": ["dosen", "juri", "profesional", "teman_sebaya"],
-      "expected_sections": ["pembukaan", "isi", "penutup"],
-      "context_note": "Fokus pada logika, bukti, dan kejelasan."
+      "stage": "Jenis acara tidak ditentukan.",
+      "expected_sections": [
+        {"id": "pembukaan", "label": "Pembukaan", "counts_as": "pengantar atau topik"},
+        {"id": "isi", "label": "Isi", "counts_as": "pembahasan utama"},
+        {"id": "penutup", "label": "Penutup", "counts_as": "kesimpulan, rangkuman, atau penutup"}
+      ],
+      "examine": [
+        "logika dan keruntutan",
+        "bukti atas klaim",
+        "kejelasan penjelasan"
+      ],
+      "do_not_demand": [
+        "format acara tertentu, misalnya bab skripsi atau model usaha, bila deck tidak mengarah ke sana"
+      ],
+      "evidence_note": "Data, contoh, atau alasan yang sesuai dengan isi deck.",
+      "role_guidance": {
+        "dosen": "Uji dasar dan keruntutan argumen secara formal tanpa menganggap ini penelitian bila tidak tampak demikian.",
+        "juri": "Uji pembeda, bukti, dan dampak sejauh relevan dengan isi deck.",
+        "profesional": "Uji kegunaan dan penerapan nyata sejauh relevan dengan isi deck.",
+        "teman_sebaya": "Minta bagian yang membingungkan dijelaskan dengan contoh sederhana."
+      }
     }
   ]
 }

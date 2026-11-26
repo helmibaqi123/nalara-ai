@@ -133,10 +133,18 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 Tinjau ulang bila batas Groq di bawah sekitar 20.000 detik audio per hari, atau Gemini di bawah sekitar 250 permintaan per hari.
 
 ### 4.3 Pasang dan cek
-1. Di `.env.local` isi `GEMINI_API_KEY=` dan `GROQ_API_KEY=` (tanpa tanda kutip), simpan.
-2. Cek tanpa menampilkan key: `node --env-file=.env.local scripts/cek-kunci-ai.mjs` → harus muncul dua `OK`.
-3. Vercel → **Settings → Environment Variables** → Type **Secret**, Environments **Production, Preview** → tambahkan kedua variabel → **Save**.
+1. Di `.env.local` isi `GEMINI_API_KEY=` dan `GROQ_API_KEY=` (tanpa tanda kutip, tanpa baris ganda), simpan.
+2. Buka terminal di folder **PitchLab-AI**, lalu cek tanpa menampilkan key: `node --env-file=.env.local scripts/cek-kunci-ai.mjs` → harus muncul dua `OK` (artinya key diterima dan model tersedia; belum menguji kuota).
+3. Vercel → **Settings → Environment Variables** → Type **Secret**, Environments **Production, Preview** → tambahkan kedua variabel → **Save**. Tidak perlu redeploy sekarang; berlaku saat kode 4b di-push.
 4. Jangan menempel key di chat, tangkapan layar, atau file lain.
+
+| Pesan saat cek | Tindakan |
+|---|---|
+| `... belum diisi di .env.local` | Periksa nama variabel, simpan file |
+| `key ditolak (HTTP 400/401/403)` | Salin ulang; bila tetap, buat key baru |
+| `gagal (HTTP 429)` | Tunggu beberapa menit |
+| `tidak bisa menghubungi layanan` | Periksa internet/VPN |
+| `.env.local: not found` | Terminal salah folder |
 
 ### 4.4 Uji form, deck, dan rekaman (bisa dilakukan sebelum 4.1)
 Siapkan deck PDF 3–5 slide tanpa materi rahasia.
@@ -148,7 +156,7 @@ Siapkan deck PDF 3–5 slide tanpa materi rahasia.
 6. Harus muncul "Rekaman tersimpan". Di Supabase → **Storage → audio** ada file baru.
 7. Coba juga: file bukan PDF, tolak izin mikrofon, dan biarkan waktu lewat (berhenti paksa di target + 3 menit).
 
-Catat perangkat, browser, dan pesan yang muncul bila gagal. Rekaman uji tetap tersimpan sampai fitur transkripsi jadi; hapus lewat **Storage → audio** bila perlu.
+Catat perangkat, browser, dan pesan yang muncul bila gagal. Rekaman lama dari sebelum 4b masih ada di **Storage → audio**; hapus manual.
 
 ### 4.5 Menambah kuota akun uji
 Kuota bawaan 3 sesi per 24 jam cepat habis saat menguji. Di Supabase → **SQL Editor**, ganti email lalu **Run**:
@@ -157,6 +165,20 @@ update public.profiles set daily_session_quota = 30
 where id = (select id from auth.users where email = 'EMAIL_ANDA');
 ```
 Jangan simpan email asli ke dalam file di repo.
+
+### 4.6 Uji analisis AI (4b)
+Restart `npm run dev` dulu. Siapkan deck PDF tanpa data pribadi (hapus nama dan NIM di slide judul).
+1. Buat sesi dengan durasi 2 menit → **Periksa deck**. Harus muncul "Kesesuaian deck" dan "Susunan deck". Periksa apakah masuk akal.
+2. Presentasikan minimal 1 menit dengan suara asli. Sengaja: sebut satu angka yang beda dari slide, lewati satu poin, dan ucapkan beberapa "eee" atau "gak".
+3. Tunggu analisis → harus muncul pertanyaan pertama.
+4. Supabase → **Table Editor**: `transcripts` (apakah transkripnya benar?), `presentation_analyses` (kolom `metrics`, `language_findings`, `coverage_findings`). **Storage → audio**: rekaman sesi ini harus sudah hilang.
+5. Coba deck yang tidak sesuai tema → muncul "Tidak sesuai" dan tombol **Tetap lanjut**.
+6. Rekam diam beberapa detik → harus diminta rekam ulang.
+
+Yang perlu dilaporkan: transkrip yang salah, kata "eee" yang hilang dari transkrip, temuan yang tidak masuk akal, dan lama analisis.
+
+### 4.7 Mencoba ulang prompt (opsional, memakai kuota)
+`npm run coba-ai` menjalankan prompt asli dengan data karangan; hasil di folder `.coba-ai/` (tidak ikut repo). Pakai setiap kali prompt atau modul diubah.
 
 ## Langkah 5 — Uji kewajaran
 1. Jalankan 2–3 sesi utuh dengan jenis acara berbeda.

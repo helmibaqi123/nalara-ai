@@ -44,12 +44,13 @@ Selesai jika login di link publik berhasil (AC-1, 2, 20).
 - [ ] Uji manual di laptop dan HP (panduan 4.4)
 
 ### 4b — dengan AI
-- [ ] Tinjau dan perbarui prompt bersama pemilik
-- [ ] API key Gemini dan Groq (manual, panduan 4.1–4.3)
-- [ ] Cek deck oleh LLM (`deck-review`), pilihan ganti deck atau tetap lanjut
-- [ ] `POST /presentation`: STT Groq, hapus audio, simpan `slide_events`
-- [ ] Metrik lisan (fungsi murni + test), `presentation-review`, `question-plan`
-- [ ] `Idempotency-Key` untuk operasi AI
+- [x] Tinjau dan perbarui prompt bersama pemilik
+- [x] API key Gemini dan Groq (manual, panduan 4.1–4.3)
+- [x] Cek deck oleh LLM (`deck-review`), pilihan ganti deck atau tetap lanjut
+- [x] `POST /presentation`: STT Groq, hapus audio, simpan `slide_events`
+- [x] Metrik lisan (fungsi murni + test), `presentation-review`, `question-plan`
+- [x] `Idempotency-Key` untuk operasi AI
+- [ ] Uji dengan suara asli (manual, panduan 4.6)
 
 Selesai jika satu presentasi menghasilkan analisis dan pertanyaan pertama (AC-3 s.d. 13).
 
@@ -65,6 +66,7 @@ Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
 ## Langkah 6 — Rapikan + submit
 - [ ] Tampilan nyaman di HP dan desktop
 - [ ] Hapus sesi dan akun, cron cleanup, deck contoh
+- [ ] Cron juga menghapus `idempotency_keys` lebih dari 24 jam (berisi hasil analisis) dan audio yatim
 - [x] Halaman kebijakan privasi (dibuat di langkah 3; **cocokkan lagi dengan perilaku aplikasi sebelum submit**)
 - [ ] Security headers
 - [ ] README final

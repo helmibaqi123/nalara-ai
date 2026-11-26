@@ -1,12 +1,16 @@
 import { z } from "zod";
 
+import { sessionModules } from "@/lib/ai/tasks/context";
+import { runDeckReview, type DeckReviewResult } from "@/lib/ai/tasks/deck-review";
 import { analyzeSlide } from "@/lib/analysis/deck-metrics";
 import { CONSENT_KINDS, CONSENT_VERSION } from "@/lib/consent";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
+import { log } from "@/lib/logger";
 import { content, EVENT_TYPE_IDS, readabilityThresholds, ROLE_IDS, THEME_IDS } from "@/lib/modules";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { SessionRow } from "@/lib/supabase/types";
+import { hasAiBudget, usageRecorder } from "@/lib/usage";
 
 // Klien admin melewati RLS: setiap query di sini WAJIB memfilter user_id.
 
@@ -98,6 +102,30 @@ export async function createSession(db: AdminClient, userId: string, input: z.in
   return publicSession(data as SessionRow);
 }
 
+// Penilaian AI atas deck tidak menghalangi latihan: bila gagal, statusnya "failed" dan pengguna tetap lanjut.
+async function reviewDeck(
+  db: AdminClient,
+  userId: string,
+  session: SessionRow,
+  slides: z.infer<typeof deckSchema>["slides"],
+): Promise<DeckReviewResult | null> {
+  if (!(await hasAiBudget(db, userId, session.id, "deck-review"))) return null;
+  try {
+    return await runDeckReview({
+      modules: sessionModules(session),
+      slides,
+      record: usageRecorder(db, userId, session.id),
+    });
+  } catch (error) {
+    log("warn", "cek deck oleh AI gagal", {
+      session_id: session.id,
+      code: error instanceof AppError ? error.code : "UNKNOWN",
+      error_name: error instanceof Error ? error.name : typeof error,
+    });
+    return null;
+  }
+}
+
 export async function submitDeck(db: AdminClient, userId: string, sessionId: string, input: z.infer<typeof deckSchema>) {
   const session = await getOwnedSession(db, userId, sessionId);
   if (session.status !== "draft" && session.status !== "deck_checked") {
@@ -133,19 +161,67 @@ export async function submitDeck(db: AdminClient, userId: string, sessionId: str
   );
   check(inserted.error);
 
-  // Penilaian relevansi dan susunan oleh LLM menyusul; statusnya "pending".
-  const review = await db.from("deck_reviews").upsert({ session_id: sessionId, user_id: userId, status: "pending" });
-  check(review.error);
-
   const updated = await db
     .from("sessions")
-    .update({ status: "deck_checked", deck_file_hash: input.file_hash, deck_slide_count: input.slide_count })
+    .update({
+      status: "deck_checked",
+      deck_file_hash: input.file_hash,
+      deck_slide_count: input.slide_count,
+      deck_override: false,
+    })
     .eq("id", sessionId)
     .eq("user_id", userId)
     .eq("status", session.status);
   check(updated.error);
 
-  return { status: "pending" as const, relevance: null, relevance_reason: null, slides: metrics, structure_items: [] };
+  const review = await reviewDeck(db, userId, session, input.slides);
+  const saved = await db.from("deck_reviews").upsert({
+    session_id: sessionId,
+    user_id: userId,
+    status: review ? "done" : "failed",
+    relevance: review?.relevance ?? null,
+    relevance_reason: review?.relevance_reason ?? null,
+    structure_items: review?.structure_items ?? null,
+    llm_meta: review?.meta ?? null,
+  });
+  check(saved.error);
+
+  return {
+    status: review ? ("done" as const) : ("failed" as const),
+    relevance: review?.relevance ?? null,
+    relevance_reason: review?.relevance_reason ?? null,
+    slides: metrics,
+    structure_items: (review?.structure_items ?? []).map(({ id, label, pass, slide_no, note }) => ({
+      id,
+      label,
+      pass,
+      slide_no,
+      note,
+    })),
+  };
+}
+
+async function deckRelevance(db: AdminClient, userId: string, sessionId: string) {
+  const review = await db
+    .from("deck_reviews")
+    .select("relevance")
+    .eq("session_id", sessionId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  check(review.error);
+  return review.data?.relevance ?? null;
+}
+
+// "Tetap lanjut" walau deck dinilai tidak sesuai (AC-8).
+export async function overrideDeck(db: AdminClient, userId: string, sessionId: string) {
+  const session = await getOwnedSession(db, userId, sessionId);
+  if (session.status !== "deck_checked" || (await deckRelevance(db, userId, sessionId)) !== "tidak") {
+    throw new AppError("INVALID_STATE", "Konfirmasi ini tidak diperlukan pada tahap sekarang.");
+  }
+
+  const updated = await db.from("sessions").update({ deck_override: true }).eq("id", sessionId).eq("user_id", userId);
+  check(updated.error);
+  return publicSession({ ...session, deck_override: true });
 }
 
 export async function createRecordingUpload(
@@ -155,8 +231,13 @@ export async function createRecordingUpload(
   input: z.infer<typeof recordingSchema>,
 ) {
   const session = await getOwnedSession(db, userId, sessionId);
-  if (session.status !== "deck_checked") {
+  // Setelah analisis gagal, pengguna boleh merekam ulang.
+  const retrying = session.status === "failed" && session.failed_stage === "presentation";
+  if (session.status !== "deck_checked" && !retrying) {
     throw new AppError("INVALID_STATE", "Periksa deck terlebih dahulu sebelum presentasi.");
+  }
+  if (!session.deck_override && (await deckRelevance(db, userId, sessionId)) === "tidak") {
+    throw new AppError("INVALID_STATE", "Deck dinilai tidak sesuai. Ganti deck atau pilih tetap lanjut.");
   }
 
   const existing = await db.from("recordings").select("id").eq("session_id", sessionId).eq("user_id", userId);

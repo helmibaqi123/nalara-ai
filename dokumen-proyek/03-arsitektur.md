@@ -12,7 +12,7 @@
 | Deck | `pdfjs-dist` di browser | PDF tidak diunggah |
 | Rekam | MediaRecorder + Web Audio | webm/opus; mp4 di Safari |
 | Suara → teks | Groq `whisper-large-v3` | `verbose_json`, waktu per kata, file ≤ 25 MB |
-| LLM | Google `gemini-3.5-flash-lite` (tier gratis) | ID model dipatok, jangan alias `latest` |
+| LLM | Google `gemini-3.5-flash-lite` (tier gratis) lewat Interactions API, `store: false` | ID model dipatok, jangan alias `latest`; `thinking_level` per prompt |
 | Suara penguji | `speechSynthesis` `id-ID` | Teks selalu tampil |
 | Validasi, test | zod, Vitest | |
 
@@ -47,7 +47,15 @@ VERCEL: Next.js /api/v1  <---------->  SUPABASE
 Kira-kira 8–12 panggilan LLM dan 4–9 panggilan STT per sesi.
 
 ## 4. Aturan AI
-- Keluaran JSON divalidasi zod; 1 kali coba ulang; jika tetap gagal, bagian itu `failed` dan sisanya jalan.
+- Keluaran JSON dipaksa mengikuti skema oleh penyedia lalu divalidasi zod; 1 kali coba ulang; jika tetap gagal, bagian itu `failed` dan sisanya jalan.
+- Kode (bukan LLM) menentukan: jumlah pertanyaan dan sanggahan, boleh tidaknya pertanyaan lanjutan, urutan prioritas saran, temuan salam, dan penilaian jawaban kosong.
+- Kode menolak keluaran dengan angka yang tidak ada di slide atau ucapan, id susunan yang tidak lengkap, atau temuan yang wajib ditanyakan tetapi tidak ditanyakan.
+- Data pengguna: tanda `<` dan `>` diganti sebelum disisipkan; substitusi `{{...}}` satu kali saja; baris berisi perintah untuk AI dibuang, dan pengingat diletakkan setelah data.
+- Sanggahan adalah field wajib di skema keluaran, bukan sekadar instruksi.
+- Kutipan yang disimpan adalah teks asli transkrip, bukan tulisan ulang model.
+- Gangguan layanan (waktu habis, 5xx, 429) membuat langkah diulang pengguna; hanya jawaban yang tidak terbaca yang boleh dilewati.
+- Uji prompt dengan penyedia asli: `npm run coba-ai` (data karangan, memakai kuota).
+- Transkrip saat hening bisa berisi kalimat karangan Whisper; segmen berkeyakinan rendah dibuang sebelum dinilai.
 - Kutipan bukti dicocokkan kode dengan transkrip (fuzzy ≥ 0,85).
 - Temperature 0–0,4 sesuai front-matter prompt.
 - LLM tidak memberi skor angka, tidak punya tool.

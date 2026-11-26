@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
-import { postJson } from "@/features/practice/api";
+import { ApiError, postJson } from "@/features/practice/api";
 import { MicTest } from "@/features/recording/mic-test";
-import { Presenter, type Recording } from "@/features/recording/presenter";
+import { Presenter, type Recording, type SlideEvent } from "@/features/recording/presenter";
 import type { SlideMetric } from "@/lib/analysis/deck-metrics";
 import { createClient } from "@/lib/supabase/browser";
 
@@ -17,10 +17,27 @@ type Props = {
   referenceHeight: number;
 };
 
-type Step = "form" | "review" | "mic" | "present" | "upload" | "done";
+type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze" | "done";
+
+type DeckReview = {
+  status: "done" | "failed";
+  relevance: "sesuai" | "sebagian" | "tidak" | null;
+  relevance_reason: string | null;
+  slides: SlideMetric[];
+  structure_items: { id: string; label: string; pass: boolean; slide_no: number | null; note: string }[];
+};
+
+type QaState = {
+  target_count: number;
+  answered_count: number;
+  current_turn: { question_text: string } | null;
+};
+
+const RELEVANCE_LABEL = { sesuai: "Sesuai", sebagian: "Sebagian sesuai", tidak: "Tidak sesuai" };
 
 const field = "rounded-lg border border-neutral-400 bg-white px-3 py-2 disabled:opacity-60";
 const primary = "self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50";
+const secondary = "rounded-lg border border-neutral-400 px-5 py-3 disabled:opacity-50";
 
 export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Props) {
   const [step, setStep] = useState<Step>("form");
@@ -31,16 +48,22 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
   const [file, setFile] = useState<File | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [deck, setDeck] = useState<ExtractedDeck | null>(null);
-  const [metrics, setMetrics] = useState<SlideMetric[]>([]);
+  const [review, setReview] = useState<DeckReview | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
+  const [uploaded, setUploaded] = useState<{ id: string; events: SlideEvent[]; key: string } | null>(null);
+  const [qa, setQa] = useState<QaState | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const deckRequest = useRef<{ hash: string; key: string } | null>(null);
 
   const allowed = eventTypes.find((item) => item.id === eventType)?.allowed_roles ?? [];
   const duration = Number(minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
   const ready = eventType && role && theme && durationValid && file;
+
+  const fail = (cause: unknown, fallback = "Terjadi kesalahan.") =>
+    setError(cause instanceof ApiError ? cause : new ApiError(cause instanceof Error ? cause.message : fallback));
 
   function chooseEventType(id: string) {
     setEventType(id);
@@ -67,16 +90,55 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
         id = session.id;
         setSessionId(id);
       }
-      const review = await postJson<{ slides: SlideMetric[] }>(`/api/v1/sessions/${id}/deck`, {
-        file_hash: extracted.fileHash,
-        slide_count: extracted.slides.length,
-        slides: extracted.slides,
-      });
+      if (deckRequest.current?.hash !== extracted.fileHash) {
+        deckRequest.current = { hash: extracted.fileHash, key: crypto.randomUUID() };
+      }
+      const result = await postJson<DeckReview>(
+        `/api/v1/sessions/${id}/deck`,
+        { file_hash: extracted.fileHash, slide_count: extracted.slides.length, slides: extracted.slides },
+        deckRequest.current.key,
+      );
+      // Pemeriksaan berikutnya (termasuk setelah AI gagal) dihitung sebagai permintaan baru.
+      deckRequest.current = null;
       setDeck(extracted);
-      setMetrics(review.slides);
+      setReview(result);
       setStep("review");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Terjadi kesalahan.");
+      fail(cause);
+    }
+    setBusy(false);
+  }
+
+  async function continueFromReview() {
+    setError(null);
+    if (review?.relevance === "tidak") {
+      setBusy(true);
+      try {
+        await postJson(`/api/v1/sessions/${sessionId}/deck/override`, {});
+      } catch (cause) {
+        fail(cause);
+        setBusy(false);
+        return;
+      }
+      setBusy(false);
+    }
+    setStep("mic");
+  }
+
+  async function analyze(target: { id: string; events: SlideEvent[]; key: string }) {
+    setStep("analyze");
+    setBusy(true);
+    setError(null);
+    try {
+      const state = await postJson<QaState>(
+        `/api/v1/sessions/${sessionId}/presentation`,
+        { recording_id: target.id, slide_events: target.events },
+        target.key,
+      );
+      setQa(state);
+      setStep("done");
+    } catch (cause) {
+      fail(cause);
     }
     setBusy(false);
   }
@@ -85,28 +147,41 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
     setBusy(true);
     setError(null);
     try {
-      const target = await postJson<{ path: string; token: string }>(`/api/v1/sessions/${sessionId}/recordings`, {
-        kind: "presentation",
-        mime_type: result.mime,
-        size_bytes: result.blob.size,
-        duration_ms: result.durationMs,
-      });
+      const target = await postJson<{ recording_id: string; path: string; token: string }>(
+        `/api/v1/sessions/${sessionId}/recordings`,
+        { kind: "presentation", mime_type: result.mime, size_bytes: result.blob.size, duration_ms: result.durationMs },
+      );
       const { error: uploadError } = await createClient()
         .storage.from("audio")
         .uploadToSignedUrl(target.path, target.token, result.blob, { contentType: result.mime });
-      if (uploadError) throw new Error("Unggah rekaman gagal. Coba lagi.");
-      setStep("done");
+      if (uploadError) throw new ApiError("Unggah rekaman gagal. Coba lagi.");
+
+      const next = { id: target.recording_id, events: result.slideEvents, key: crypto.randomUUID() };
+      setUploaded(next);
+      await analyze(next);
+      return;
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unggah rekaman gagal.");
+      fail(cause, "Unggah rekaman gagal.");
     }
     setBusy(false);
   }
 
   function finishPresentation(result: Recording) {
-    setRecording(result);
     setStream(null);
+    if (result.durationMs < 1000) {
+      setError(new ApiError("Rekaman terlalu singkat. Rekam ulang."));
+      setStep("mic");
+      return;
+    }
+    setRecording(result);
     setStep("upload");
     void upload(result);
+  }
+
+  function recordAgain() {
+    setError(null);
+    setUploaded(null);
+    setStep("mic");
   }
 
   const locked = sessionId !== null;
@@ -157,11 +232,37 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
         </form>
       )}
 
-      {step === "review" && deck && (
+      {step === "review" && deck && review && (
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-medium">Hasil pemeriksaan deck</h2>
+
+          {review.relevance ? (
+            <div role="status" className="rounded-lg border border-neutral-300 p-3">
+              <p className="font-medium">Kesesuaian deck: {RELEVANCE_LABEL[review.relevance]}</p>
+              <p className="text-sm text-neutral-700">{review.relevance_reason}</p>
+            </div>
+          ) : (
+            <p role="status">Penilaian AI untuk deck belum tersedia. Kamu tetap bisa lanjut.</p>
+          )}
+
+          {review.structure_items.length > 0 && (
+            <div>
+              <h3 className="font-medium">Susunan deck</h3>
+              <ul className="list-disc pl-5 text-sm">
+                {review.structure_items.map((item) => (
+                  <li key={item.id}>
+                    {item.label}:{" "}
+                    {item.id === "sections_ordered"
+                      ? item.pass ? "runtut" : "perlu dirapikan"
+                      : item.pass ? `ada${item.slide_no ? ` (slide ${item.slide_no})` : ""}` : "tidak terbaca"}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <ul className="flex flex-col gap-2">
-            {metrics.map((slide) => (
+            {review.slides.map((slide) => (
               <li key={slide.slide_no} className="rounded-lg border border-neutral-300 p-3">
                 <p className="font-medium">
                   Slide {slide.slide_no}
@@ -177,11 +278,11 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
             ))}
           </ul>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="rounded-lg border border-neutral-400 px-5 py-3" onClick={() => setStep("form")}>
+            <button type="button" className={secondary} disabled={busy} onClick={() => setStep("form")}>
               Ganti deck
             </button>
-            <button type="button" className={primary} onClick={() => setStep("mic")}>
-              Lanjut tes mikrofon
+            <button type="button" className={primary} disabled={busy} onClick={() => void continueFromReview()}>
+              {review.relevance === "tidak" ? "Tetap lanjut" : "Lanjut tes mikrofon"}
             </button>
           </div>
         </section>
@@ -189,8 +290,9 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
 
       {step === "mic" && (
         <MicTest
-          onReady={(ready) => {
-            setStream(ready);
+          onReady={(next) => {
+            setError(null);
+            setStream(next);
             setStep("present");
           }}
         />
@@ -211,16 +313,46 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
         </section>
       )}
 
-      {step === "done" && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-xl font-medium">Rekaman tersimpan</h2>
-          <p>Analisis suara dan tanya jawab sedang dikerjakan pada tahap pengembangan berikutnya.</p>
+      {step === "analyze" && (
+        <section className="flex flex-col gap-3">
+          <p role="status">
+            {busy
+              ? "Menganalisis presentasimu. Bisa memakan waktu sekitar satu menit; jangan tutup halaman ini."
+              : "Analisis belum selesai."}
+          </p>
+          {!busy && uploaded && (
+            <div className="flex flex-wrap gap-3">
+              {error?.code !== "AUDIO_MISSING" && (
+                <button type="button" className={primary} onClick={() => void analyze(uploaded)}>
+                  Coba analisis lagi
+                </button>
+              )}
+              <button type="button" className={secondary} onClick={recordAgain}>
+                Rekam ulang
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {step === "done" && qa && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl font-medium">Analisis selesai</h2>
+          {qa.current_turn && (
+            <>
+              <p className="text-sm text-neutral-600">
+                Pertanyaan {qa.answered_count + 1} dari {qa.target_count}
+              </p>
+              <p className="rounded-lg border border-neutral-300 p-4 text-lg">{qa.current_turn.question_text}</p>
+            </>
+          )}
+          <p>Menjawab dengan suara dikerjakan pada tahap pengembangan berikutnya.</p>
         </section>
       )}
 
       {error && (
         <p role="alert" className="text-red-700">
-          {error}
+          {error.message}
         </p>
       )}
     </div>

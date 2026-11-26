@@ -45,7 +45,7 @@ Index: (`user_id`, `created_at` desc).
 `session_id` · `user_id` · `seq` unique per sesi · `slide_no` · `offset_ms` (≥ 0, monoton naik)
 
 ### `presentation_analyses` (1:1)
-`session_id` PK · `user_id` · `metrics` jsonb (durasi total dan per slide, `speech_from_slide_ratio` per slide, penambal, wpm sebagai info, angka berbeda) · `language_findings` jsonb · `coverage_findings` jsonb · `speech_structure` jsonb · `analysis_version` · `llm_meta`
+`session_id` PK · `user_id` · `metrics` jsonb (durasi total dan per slide, `speech_from_slide_ratio` per slide, penambal, wpm sebagai info, angka berbeda, dan `question_plan`: rencana pertanyaan utama; giliran `qa_turns` dibuat satu per satu) · `language_findings` jsonb (null = gagal dinilai) · `coverage_findings` jsonb (null = gagal dinilai) · `speech_structure` jsonb · `analysis_version` · `llm_meta`
 
 ### `qa_turns`
 `id` · `session_id` · `user_id` · `seq` unique per sesi · `parent_turn_id` null · `question_text` · `slide_nos` jsonb · `is_challenge` boolean · `status` enum(`asked`,`answered`,`evaluated`,`failed`) · `answer_text` null · `silence_before_ms` null · `evaluation` jsonb (ceklis `{value, evidence}`) · `llm_meta` · `asked_at` · `answered_at`

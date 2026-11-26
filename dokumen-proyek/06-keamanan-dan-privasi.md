@@ -12,7 +12,7 @@ Rekaman suara, teks deck dan transkrip (bisa berupa penelitian belum terbit), em
 | Memalsukan skor lewat key publik | Tanpa policy INSERT/UPDATE untuk `authenticated` | Tinggi |
 | Secret bocor di repo publik | `.gitignore`, secret scanning + push protection | Tinggi |
 | Menghabiskan kuota AI | Login Google, kuota per akun, idempotency, batas durasi | Tinggi |
-| Prompt injection dari deck atau ucapan | Isi pengguna sebagai data, JSON divalidasi, bukti dicek, skor dari kode | Tinggi |
+| Prompt injection dari deck atau ucapan | Isi pengguna sebagai data di dalam tag, baris perintah dibuang kode, pengingat setelah data, JSON dipaksa skema, bukti dicek, skor dari kode. Saringan bukan jaminan | Tinggi |
 | Upload bukan audio atau ke path orang lain | Path dari server, cek ukuran, MIME, magic bytes; bucket privat | Tinggi |
 | Transkrip masuk log | Logger hanya field yang diizinkan; body tidak di-log | Tinggi |
 | Output LLM berisi HTML | Dirender sebagai teks, tanpa `dangerouslySetInnerHTML` | Sedang |

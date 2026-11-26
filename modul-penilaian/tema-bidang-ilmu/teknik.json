@@ -1,7 +1,40 @@
 {
-  "id": "teknik", "label": "Teknik", "status": "aktif", "version": "2026-11-v1",
+  "id": "teknik",
+  "label": "Teknik",
+  "status": "aktif",
+  "version": "2026-11-v2",
   "description": "Rumpun teknik dan ilmu komputer: informatika, sipil, elektro, mesin, industri.",
-  "key_terms": ["arsitektur sistem", "spesifikasi", "pengujian", "black box", "akurasi", "presisi", "recall", "dataset", "prototipe", "skalabilitas", "latensi", "beban", "efisiensi", "SNI", "simulasi"],
-  "evidence_standards": ["hasil pengujian terukur dengan metode jelas", "perbandingan dengan baseline/kompetitor", "spesifikasi teknis", "dataset dan pembagian data"],
-  "common_examiner_concerns": ["mengapa teknologi ini dipilih", "bagaimana mengukur keberhasilan", "keterbatasan dan kasus gagal", "biaya dan skalabilitas"]
+  "key_terms": ["arsitektur sistem", "spesifikasi", "pengujian", "black box", "white box", "akurasi", "presisi", "recall", "dataset", "prototipe", "skalabilitas", "latensi", "throughput", "beban", "efisiensi", "verifikasi", "validasi", "SNI", "simulasi"],
+  "accepted_foreign_terms": ["database", "server", "framework", "API", "cloud", "frontend", "backend", "deploy", "sensor", "IoT", "machine learning", "deep learning", "training", "testing", "user interface", "user experience", "use case", "flowchart", "black box", "white box", "prototype"],
+  "evidence_standards": [
+    "hasil pengujian terukur dengan metode yang jelas",
+    "perbandingan dengan pembanding atau cara yang sudah ada",
+    "spesifikasi dan batas kerja yang dinyatakan",
+    "asal, ukuran, dan pembagian data bila memakai data",
+    "uji coba dengan pengguna bila produk dipakai orang"
+  ],
+  "common_examiner_concerns": [
+    "mengapa teknologi atau rancangan ini dipilih",
+    "bagaimana keberhasilan diukur",
+    "keterbatasan dan kasus gagal",
+    "keamanan dan privasi bila mengolah data pengguna",
+    "biaya, perawatan, dan skalabilitas"
+  ],
+  "work_types": [
+    {"type": "aplikasi atau sistem informasi", "probe": ["kebutuhan yang dipenuhi", "alasan rancangan atau arsitektur", "cara pengujian dan hasilnya", "penanganan data pengguna dan kegagalan"]},
+    {"type": "model kecerdasan buatan atau analisis data", "probe": ["asal, jumlah, dan pembagian data", "mengapa metrik evaluasi itu dipakai", "perbandingan dengan baseline", "kasus yang sering salah dan bias data"]},
+    {"type": "perangkat, IoT, atau alat", "probe": ["akurasi sensor dan cara kalibrasi", "sumber daya dan daya tahan", "kondisi lapangan yang mengganggu", "biaya pembuatan"]},
+    {"type": "rancangan sipil, industri, atau mesin", "probe": ["standar dan asumsi perhitungan", "faktor keamanan dan batas beban", "kelayakan pelaksanaan", "dampak lingkungan"]},
+    {"type": "studi atau analisis teknis", "probe": ["alasan metode", "validitas data dan asumsi", "sejauh mana temuan berlaku"]}
+  ],
+  "term_pitfalls": [
+    "akurasi (proporsi prediksi benar dari semua data) berbeda dengan presisi (proporsi prediksi positif yang benar) dan recall (proporsi data positif yang berhasil dikenali)",
+    "verifikasi (dibangun sesuai spesifikasi) berbeda dengan validasi (memenuhi kebutuhan pengguna)",
+    "black box (menguji masukan dan keluaran) berbeda dengan white box (menguji struktur di dalam)",
+    "latensi (waktu tunggu satu permintaan) berbeda dengan throughput (jumlah yang diproses per satuan waktu)"
+  ],
+  "guardrails": [
+    "Jangan menuntut teknologi tertentu hanya karena sedang populer.",
+    "Jangan memastikan sebuah angka kinerja benar atau salah; tanyakan cara mengukurnya."
+  ]
 }

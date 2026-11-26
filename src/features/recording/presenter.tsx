@@ -6,6 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { formatClock, pickMimeType, type AudioMime } from "@/features/recording/media";
 
 const GRACE_SEC = 180;
+// Batas server: 18 menit dan 400 catatan pindah slide.
+const MAX_DURATION_MS = 1_080_000;
+const MAX_SLIDE_EVENTS = 400;
 
 export type SlideEvent = { slide_no: number; offset_ms: number };
 export type Recording = { blob: Blob; mime: AudioMime; durationMs: number; slideEvents: SlideEvent[] };
@@ -35,8 +38,9 @@ export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
       const target = Math.min(Math.max(next, 1), pdf.numPages);
       if (target === slide) return;
       setSlide(target);
-      if (recorder.current?.state === "recording") {
-        events.current.push({ slide_no: target, offset_ms: Math.round(performance.now() - startedAt.current) });
+      if (recorder.current?.state === "recording" && events.current.length < MAX_SLIDE_EVENTS) {
+        const offset = Math.round(performance.now() - startedAt.current);
+        events.current.push({ slide_no: target, offset_ms: Math.min(offset, MAX_DURATION_MS) });
       }
     },
     [pdf.numPages, slide],
@@ -49,13 +53,16 @@ export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
     const instance = new MediaRecorder(stream, { mimeType: mime.full, audioBitsPerSecond: 32_000 });
     instance.ondataavailable = (event) => chunks.push(event.data);
     instance.onstop = () => {
-      const durationMs = Math.round(performance.now() - startedAt.current);
+      // Henti otomatis bisa melewati batas beberapa ratus milidetik.
+      const durationMs = Math.min(Math.round(performance.now() - startedAt.current), MAX_DURATION_MS);
       stream.getTracks().forEach((track) => track.stop());
       onFinish({ blob: new Blob(chunks, { type: mime.base }), mime: mime.base, durationMs, slideEvents: events.current });
     };
     recorder.current = instance;
     startedAt.current = performance.now();
-    events.current = [{ slide_no: slide, offset_ms: 0 }];
+    // Rekaman selalu dimulai dari slide pertama, walau pengguna sempat melihat-lihat slide lain.
+    setSlide(1);
+    events.current = [{ slide_no: 1, offset_ms: 0 }];
     instance.start(1000);
     setRecording(true);
   }

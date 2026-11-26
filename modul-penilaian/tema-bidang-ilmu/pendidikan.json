@@ -1,7 +1,39 @@
 {
-  "id": "pendidikan", "label": "Pendidikan", "status": "aktif", "version": "2026-11-v1",
+  "id": "pendidikan",
+  "label": "Pendidikan",
+  "status": "aktif",
+  "version": "2026-11-v2",
   "description": "Rumpun ilmu pendidikan: pedagogi, kurikulum, teknologi pendidikan, evaluasi pembelajaran.",
-  "key_terms": ["hasil belajar", "kurikulum merdeka", "capaian pembelajaran", "model pembelajaran", "instrumen", "validitas", "reliabilitas", "pretest", "posttest", "N-gain", "kelas eksperimen", "kelas kontrol", "PTK", "siklus", "asesmen formatif"],
-  "evidence_standards": ["data hasil belajar sebelum-sesudah", "uji validitas dan reliabilitas instrumen", "uji statistik yang sesuai (uji-t, ANOVA, N-gain)", "rujukan teori belajar"],
-  "common_examiner_concerns": ["mengapa model pembelajaran ini dipilih", "bagaimana mengontrol variabel luar", "apakah sampel mewakili populasi", "bagaimana validasi instrumen"]
+  "key_terms": ["hasil belajar", "kurikulum merdeka", "capaian pembelajaran", "model pembelajaran", "instrumen", "validitas", "reliabilitas", "pretest", "posttest", "N-gain", "kelas eksperimen", "kelas kontrol", "PTK", "siklus", "asesmen formatif", "asesmen sumatif"],
+  "accepted_foreign_terms": ["pretest", "posttest", "N-gain", "project based learning", "problem based learning", "discovery learning", "inquiry", "e-learning", "blended learning", "gamification", "ADDIE", "4D", "Likert"],
+  "evidence_standards": [
+    "data hasil belajar sebelum dan sesudah",
+    "uji validitas dan reliabilitas instrumen",
+    "uji statistik yang sesuai",
+    "rujukan teori belajar",
+    "tanggapan guru atau peserta didik"
+  ],
+  "common_examiner_concerns": [
+    "mengapa model atau media ini dipilih",
+    "bagaimana variabel luar dikendalikan",
+    "apakah sampel mewakili populasi",
+    "bagaimana instrumen divalidasi",
+    "apakah bisa diterapkan guru dalam keadaan nyata"
+  ],
+  "work_types": [
+    {"type": "eksperimen atau kuasi-eksperimen", "probe": ["cara memilih kelas", "kesetaraan kelas di awal", "variabel luar", "makna kenaikan nilai"]},
+    {"type": "penelitian tindakan kelas", "probe": ["masalah awal di kelas", "perubahan antarsiklus", "indikator keberhasilan"]},
+    {"type": "pengembangan media atau produk pembelajaran", "probe": ["analisis kebutuhan", "validasi ahli", "uji kepraktisan dan keefektifan", "keterbatasan akses sekolah"]},
+    {"type": "penelitian kualitatif pendidikan", "probe": ["pemilihan subjek", "keabsahan data", "peran peneliti"]}
+  ],
+  "term_pitfalls": [
+    "validitas (mengukur hal yang seharusnya) berbeda dengan reliabilitas (hasilnya konsisten)",
+    "asesmen formatif (selama proses belajar) berbeda dengan sumatif (di akhir)",
+    "pendekatan, model, metode, dan teknik pembelajaran tidak selalu sama",
+    "kenaikan nilai tidak otomatis membuktikan pengaruh tanpa pembanding"
+  ],
+  "guardrails": [
+    "Bila subjek penelitian anak, persetujuan dan kerahasiaan identitas boleh ditanyakan dengan sopan.",
+    "Jangan menyatakan satu kurikulum atau model pembelajaran paling benar."
+  ]
 }

@@ -1,14 +1,15 @@
 {
   "id": "default",
-  "version": "2026-11-v2",
+  "version": "2026-11-v3",
   "calibrated": false,
   "note": "Sumber kebenaran bobot dan ambang. Skor dihitung kode; LLM tidak menghasilkan angka. Ambang belum dikalibrasi. Dasar tiap angka: dokumen-proyek/02-landasan-penilaian.md.",
   "scoring_methods": {
     "linear": "100 pada nilai <= full (atau >= full bila higher_is_better), 0 pada nilai >= zero (atau <= zero), turun merata di antaranya",
     "linear_per_slide": "linear dihitung per slide lalu dirata-rata; bila ada beberapa metrik, skor slide = rata-rata skor metrik",
-    "checklist_ratio": "persentase butir terpenuhi; butir di negative_items dihitung terbalik (false = baik); butir bernilai null atau tanpa bukti valid diabaikan",
-    "penalty_per_item": "100 dikurangi penalty per temuan berbukti, minimum 0"
+    "checklist_ratio": "persentase butir terpenuhi; butir di negative_items dihitung terbalik (false = baik); butir bernilai null diabaikan; bukti hanya wajib bila nilai butir sama dengan evidence_required_when (kutipan, atau nomor slide untuk section) dan butir itu diabaikan bila buktinya tidak valid; nilai lain tetap dihitung tanpa bukti",
+    "penalty_per_item": "100 dikurangi penalty per temuan, minimum 0; temuan bahasa wajib punya kutipan yang cocok, temuan cakupan wajib menunjuk slide yang ada, temuan salam atau penutup dibuat kode dari has_greeting dan has_closing"
   },
+  "no_substance_failed_items": ["core_answered", "on_topic", "data_based", "consistent_with_deck", "guessing", "concise", "responds_to_challenge"],
   "pdf_font_normalization_height_pt": 540,
   "info_metrics": ["wpm"],
   "groups": [
@@ -24,7 +25,11 @@
       "weight_in_group": 0.35,
       "measured_by": "stt+llm",
       "is_estimate": false,
-      "scoring": { "method": "checklist_ratio", "items": ["core_answered", "on_topic", "data_based"] }
+      "scoring": {
+        "method": "checklist_ratio",
+        "items": ["core_answered", "on_topic", "data_based"],
+        "evidence_required_when": { "core_answered": true, "data_based": true }
+      }
     },
     {
       "id": "penguasaan_materi",
@@ -33,7 +38,12 @@
       "weight_in_group": 0.3,
       "measured_by": "stt+llm",
       "is_estimate": false,
-      "scoring": { "method": "checklist_ratio", "items": ["consistent_with_deck", "guessing"], "negative_items": ["guessing"] }
+      "scoring": {
+        "method": "checklist_ratio",
+        "items": ["consistent_with_deck", "guessing"],
+        "negative_items": ["guessing"],
+        "evidence_required_when": { "consistent_with_deck": false, "guessing": true }
+      }
     },
     {
       "id": "cara_menjawab",
@@ -42,7 +52,11 @@
       "weight_in_group": 0.25,
       "measured_by": "stt+llm",
       "is_estimate": false,
-      "scoring": { "method": "checklist_ratio", "items": ["concise", "appropriate_language", "responds_to_challenge"] }
+      "scoring": {
+        "method": "checklist_ratio",
+        "items": ["concise", "appropriate_language", "responds_to_challenge"],
+        "evidence_required_when": { "appropriate_language": false, "responds_to_challenge": true }
+      }
     },
     {
       "id": "kesigapan",
@@ -60,7 +74,11 @@
       "weight_in_group": 0.3,
       "measured_by": "llm",
       "is_estimate": false,
-      "scoring": { "method": "checklist_ratio", "sources": ["deck_reviews.structure_items", "presentation_analyses.speech_structure"] }
+      "scoring": {
+        "method": "checklist_ratio",
+        "sources": ["deck_reviews.structure_items", "presentation_analyses.speech_structure"],
+        "evidence_required_when": { "section": true, "opening_states_topic": true, "has_conclusion": true }
+      }
     },
     {
       "id": "bahasa_sikap",

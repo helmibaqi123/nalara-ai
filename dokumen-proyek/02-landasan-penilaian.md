@@ -88,6 +88,9 @@ Laporan wajib menampilkan bobot tiap aspek, rumus, dan label "dari rubrik" atau 
 - Struktur dan alur: persentase butir terpenuhi dari ceklis susunan deck dan ceklis alur ucapan.
 - Waktu per slide hanya ditampilkan; yang dinilai baru selisih durasi total karena belum ada ambang per slide.
 - Ceklis: persentase butir terpenuhi. Bahasa dikurangi 6 per temuan, cakupan 10 per temuan.
+- Bukti hanya wajib untuk klaim bahwa sesuatu ada (mis. menyebut data, menebak, bagian tersedia). Penilaian "tidak ada" tetap dihitung tanpa kutipan. Butir mana yang wajib berbukti: `evidence_required_when`.
+- Jawaban tanpa isi (kosong, "tidak tahu" tanpa penjelasan, minta dilewati): butir di `no_substance_failed_items` dianggap tidak terpenuhi; kesopanan tetap dinilai apa adanya. Mengakui keterbatasan dengan alasan tidak dihukum.
+- Salam pembuka atau penutup yang tidak ada menjadi temuan bahasa yang dibuat kode.
 - Ukuran huruf PDF dinormalkan: `ukuran × 540 / tinggi halaman`.
 - "Ucapan sama dengan teks slide" = porsi ucapan (n-gram) yang berasal dari teks slide yang sedang tampil.
 
