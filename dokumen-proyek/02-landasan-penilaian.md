@@ -91,6 +91,7 @@ Laporan wajib menampilkan bobot tiap aspek, rumus, dan label "dari rubrik" atau 
 - Bukti hanya wajib untuk klaim bahwa sesuatu ada (mis. menyebut data, menebak, bagian tersedia). Penilaian "tidak ada" tetap dihitung tanpa kutipan. Butir mana yang wajib berbukti: `evidence_required_when`.
 - Jawaban tanpa isi (kosong, "tidak tahu" tanpa penjelasan, minta dilewati): butir di `no_substance_failed_items` dianggap tidak terpenuhi; kesopanan tetap dinilai apa adanya. Mengakui keterbatasan dengan alasan tidak dihukum.
 - Salam pembuka atau penutup yang tidak ada menjadi temuan bahasa yang dibuat kode.
+- Batas jawaban 2 menit per pertanyaan: **penalaran tim**, belum ada acuan tertulis. Bukan komponen skor; keringkasan dinilai di "cara menjawab".
 - Ukuran huruf PDF dinormalkan: `ukuran × 540 / tinggi halaman`.
 - "Ucapan sama dengan teks slide" = porsi ucapan (n-gram) yang berasal dari teks slide yang sedang tampil.
 

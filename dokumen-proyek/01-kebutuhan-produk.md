@@ -1,6 +1,6 @@
 # Kebutuhan Produk (PRD) — AI Penguji
 
-> Versi 0.2 · 26 Nov 2026. Dasar penilaian: [02-landasan-penilaian.md](02-landasan-penilaian.md).
+> Versi 0.3 · 27 Nov 2026. Dasar penilaian: [02-landasan-penilaian.md](02-landasan-penilaian.md).
 
 ## 1. Ringkasan
 Simulator penguji berbasis AI untuk mahasiswa S1/D4/D3 usia 18+. Pengguna mengunggah deck, mempresentasikannya dengan suara, menjawab pertanyaan lisan dari penguji AI, lalu menerima skor per aspek beserta bukti dan saran.
@@ -17,7 +17,7 @@ Simulator penguji berbasis AI untuk mahasiswa S1/D4/D3 usia 18+. Pengguna mengun
 5. Tes mikrofon.
 6. Presentasi sambil direkam, pindah slide dengan tombol.
 7. Tanya jawab lisan.
-8. Laporan. Sesi tersimpan di riwayat.
+8. Laporan. Tersimpan otomatis di riwayat; tombol **Ulangi latihan ini** atau **Selesai** (sekalian memberi nama).
 
 ## 3. Form
 | Isian | Aturan |
@@ -40,13 +40,38 @@ Kalimat persetujuan:
 - **F4 Tes mikrofon** — indikator level, peringatan suara pelan, pesan jika izin ditolak atau browser tidak didukung.
 - **F5 Presentasi** — slide tampil, timer, waktu pindah slide dicatat, berhenti paksa di target + 3 menit.
 - **F6 Analisis presentasi** — transkripsi dengan waktu per kata, audio dihapus, metrik kode, tinjauan LLM, penyusunan pertanyaan.
-- **F7 Tanya jawab** — 3–4 pertanyaan utama sesuai role, dibacakan dan ditulis, maks. 1 lanjutan per pertanyaan.
+- **F7 Tanya jawab** — 3–4 pertanyaan utama sesuai role, dibacakan dan ditulis, maks. 1 lanjutan per pertanyaan. Tiap jawaban (termasuk lanjutan) maks. **2 menit**: hitungan tampil, peringatan 30 detik terakhir, terkirim otomatis, server menolak yang lebih.
 - **F8 Laporan** — skor total dan 11 aspek, bobot dan dasarnya, bukti (kutipan, menit, nomor slide), saran, transkrip; tempo sebagai info.
-- **F9 Riwayat** — daftar sesi.
-- **F10 Hapus data** — hapus sesi, hapus akun.
+- **F9 Riwayat** — daftar latihan (§4a).
+- **F10 Hapus data** — hapus latihan, hapus akun (halaman Akun, ketik konfirmasi).
 - **F11 Deck contoh** — agar juri bisa langsung mencoba.
+- **F12 Ulangi latihan** — §4a.
 
 Tampilan harus nyaman di **HP dan desktop**.
+
+## 4a. Latihan, percobaan, dan riwayat
+Satu **latihan** berisi satu atau lebih **percobaan**; tiap percobaan adalah sesi dengan laporan utuh sendiri (tidak digabung).
+
+**Nama latihan**
+- Terisi otomatis dari judul slide pertama; bila tidak ada, "jenis acara · tema · tanggal".
+- Bisa diubah saat menekan **Selesai** dan kapan saja dari halaman latihan. Melekat pada latihan, tidak diisi lagi saat mengulang.
+- Judul disimpan walau teks slide dihapus; sebutkan di halaman privasi.
+
+**Ulangi**
+- Jenis acara, role, tema, durasi **terkunci**; deck PDF diunggah ulang (tidak disimpan) dan dinilai lagi.
+- Sebelum presentasi ditampilkan 3 saran utama percobaan sebelumnya.
+- Memakai kuota (3 sesi per 24 jam).
+- Skor antarpercobaan ditampilkan berdampingan, **tanpa** klaim "naik sekian poin".
+
+**Halaman riwayat**
+- Satu kartu per latihan: nama; jenis acara · role · tema · durasi; tanggal terakhir; jumlah percobaan; skor terakhir (atau "tanya jawab x dari y" / "menunggu laporan").
+- Satu tombol di kartu: **Buka**. Urutan: terakhir dilatih paling atas.
+- Pencarian nama dan pilihan jenis acara.
+- Percobaan yang berhenti sebelum tanya jawab tidak ditampilkan dan tidak dihitung (kuotanya tetap terpakai).
+
+**Halaman latihan (setelah Buka)**
+- Nama (bisa diubah), pengaturan, **Ulangi latihan ini**, **Hapus** (menghapus seluruh latihan beserta percobaannya).
+- Pilihan percobaan hanya bila ≥ 2 (terbaru terpilih); di bawahnya laporan lengkap percobaan itu, atau **Lanjutkan** bila tanya jawabnya belum selesai.
 
 ## 5. Tidak dibangun
 PPTX langsung, animasi/video slide, kamera/gestur, intonasi, percakapan real-time, kolom rubrik khusus, grafik statistik, profil yang bisa diedit, akun demo bersandi, login selain Google, provider cadangan, pembayaran, aplikasi native, bahasa selain Indonesia.
@@ -87,6 +112,14 @@ Jenis acara magang/KP tidak disediakan (pakai "presentasi proyek" atau "lainnya"
 
 **Keamanan**
 - AC-20 Pengguna A tidak bisa membaca sesi pengguna B (404).
+
+**Riwayat dan jawaban**
+- AC-21 Jawaban lebih dari 2 menit tidak bisa direkam maupun diterima server.
+- AC-22 Mengulang latihan tidak bisa mengubah jenis acara, role, tema, atau durasi (ditentukan server).
+- AC-23 Laporan percobaan lama tidak berubah setelah latihan diulang.
+- AC-24 Percobaan tanpa tanya jawab tidak tampil di riwayat.
+- AC-25 Menghapus latihan atau akun juga menghapus file yang tersisa; kuota harian tidak kembali.
+- AC-26 Pengguna A tidak bisa mengulangi, mengganti nama, atau menghapus latihan pengguna B (404).
 
 ## 7. Batas dan risiko
 - Kuota gratis dibagi semua pengguna: perkiraan sekitar 30 sesi per hari (belum dicek di akun).

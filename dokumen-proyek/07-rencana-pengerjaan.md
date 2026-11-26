@@ -66,13 +66,18 @@ Selesai jika satu presentasi menghasilkan analisis dan pertanyaan pertama (AC-3 
 Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
 
 ## Langkah 6 — Rapikan + submit
-- [ ] Tampilan nyaman di HP dan desktop
-- [ ] Hapus sesi dan akun, cron cleanup, deck contoh
-- [ ] Cron juga menghapus `idempotency_keys` lebih dari 24 jam (berisi hasil analisis dan laporan), audio yatim, dan teks deck sesi yang ditinggalkan
-- [ ] Cron menandai sesi tak aktif 24 jam sebagai `abandoned`
-- [x] Halaman kebijakan privasi (dibuat di langkah 3; **cocokkan lagi dengan perilaku aplikasi sebelum submit**)
-- [ ] Security headers
-- [ ] README final
+Dikerjakan berurutan:
+- [ ] 6.1 Batas jawaban 2 menit (hitungan, peringatan, kirim otomatis, ditegakkan server)
+- [ ] 6.2 Migration: kolom penghubung percobaan dan nama latihan (disetujui pemilik 27 Nov)
+- [ ] 6.3 Riwayat per latihan, halaman latihan, nama, ulangi, pencarian (PRD §4a)
+- [ ] 6.4 Hapus latihan dan hapus akun (halaman Akun)
+- [ ] 6.5 Cron: hapus `idempotency_keys` > 24 jam, audio yatim, teks deck terbengkalai; tandai `abandoned`
+- [ ] 6.6 Deck contoh
+- [ ] 6.7 Header keamanan, halaman tidak ditemukan dan error, privasi dicocokkan, README
+- [ ] 6.8 Uji tampilan HP dan desktop
+- [ ] 6.9 Brief untuk tim frontend, lalu pasang desainnya
+
+Semua halaman memakai desain sederhana; desain akhir oleh tim frontend.
 
 ## Definition of Done (tiap langkah)
 lint, typecheck, test hijau · test untuk perilaku baru · tidak ada `console.log` atau secret · dokumen diperbarui bila kontrak berubah.
