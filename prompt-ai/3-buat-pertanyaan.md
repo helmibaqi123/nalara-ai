@@ -53,6 +53,7 @@ Contoh yang buruk:
 Field questions berisi TEPAT {{main_count}} pertanyaan.
 Jumlah pertanyaan sanggahan: {{challenge_count}}.
 Bila 1: tulis SATU sanggahan di field challenge_question (jangan di questions). Sanggahan adalah keberatan yang menantang klaim atau kelemahan paling rawan, misalnya klaim "pertama" atau "paling", data yang kurang, atau alternatif yang lebih masuk akal, lalu minta ditanggapi.
+Sanggahan TIDAK boleh sekadar meminta konfirmasi angka yang berbeda; angka berbeda ditanyakan di questions.
 Bila 0: tidak ada sanggahan.
 Cara menyusun sanggahan: {{role.challenge_style}}
 

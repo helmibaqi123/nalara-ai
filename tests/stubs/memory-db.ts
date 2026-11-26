@@ -20,12 +20,18 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
 
   function from(name: string) {
     const filters: [string, unknown][] = [];
+    const upper: [string, string][] = [];
     let action: "select" | "insert" | "update" | "upsert" | "delete" = "select";
     let payload: Row[] = [];
-    let order: string | null = null;
+    let order: { column: string; ascending: boolean } | null = null;
+    let limit = Infinity;
 
     const rows = () => (tables[name] ??= []);
-    const matches = (row: Row) => filters.every(([column, value]) => row[column] === value);
+    const matches = (row: Row) =>
+      filters.every(([column, value]) => row[column] === value) &&
+      upper.every(([column, value]) => String(row[column]) < value);
+    const compare = (a: unknown, b: unknown) =>
+      typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""));
     const sameKey = (a: Row, b: Row) => PRIMARY_KEYS[name]?.every((key) => a[key] === b[key]) ?? false;
     const stamp = () => new Date().toISOString();
     const create = (value: Row) => ({
@@ -58,8 +64,11 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
         for (const row of found) Object.assign(row, payload[0], { updated_at: stamp() });
       }
       if (action === "delete") tables[name] = rows().filter((row) => !matches(row));
-      if (order) found.sort((a, b) => Number(a[order!]) - Number(b[order!]));
-      return { data: structuredClone(found), error: null };
+      if (order) {
+        const { column, ascending } = order;
+        found.sort((a, b) => compare(a[column], b[column]) * (ascending ? 1 : -1));
+      }
+      return { data: structuredClone(found.slice(0, limit)), error: null };
     }
 
     const write = (next: typeof action) => (values?: Row | Row[]) => {
@@ -77,8 +86,16 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
         filters.push([column, value]);
         return builder;
       },
-      order(column: string) {
-        order = column;
+      order(column: string, options?: { ascending?: boolean }) {
+        order = { column, ascending: options?.ascending ?? true };
+        return builder;
+      },
+      lt(column: string, value: string) {
+        upper.push([column, value]);
+        return builder;
+      },
+      limit(count: number) {
+        limit = count;
         return builder;
       },
       maybeSingle: async () => {
@@ -101,6 +118,11 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
         remove: async (paths: string[]) => {
           for (const path of paths) storage.delete(path);
           return { data: [], error: null };
+        },
+        // Meniru pengguna yang langsung mengunggah rekaman ke tautan yang diberikan.
+        createSignedUploadUrl: async (path: string) => {
+          storage.set(path, new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]));
+          return { data: { signedUrl: "https://upload.example", token: "token-uji" }, error: null };
         },
       }),
     },

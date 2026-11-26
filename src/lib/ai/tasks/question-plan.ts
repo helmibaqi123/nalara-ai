@@ -19,7 +19,13 @@ type RawQuestion = QuestionPlanOutput["questions"][number];
 
 export type PlannedQuestion = RawQuestion & { is_challenge: boolean };
 
-export type QuestionFinding = { slide_no: number; text: string; mustAsk: boolean };
+export type QuestionFinding = {
+  slide_no: number;
+  text: string;
+  mustAsk: boolean;
+  /** Angka yang diucapkan berbeda dari slide; cukup dikonfirmasi, bukan bahan sanggahan. */
+  confirm?: string;
+};
 
 export type QuestionPlanResult = {
   questions: PlannedQuestion[];
@@ -93,6 +99,10 @@ export async function runQuestionPlan(input: {
       if (!all.every(grounded)) found.push("hanya boleh memakai angka yang ada di deck atau transkrip");
       if (mustAsk.size && !all.some((q) => q.from_finding && q.slide_nos.some((n) => mustAsk.has(n)))) {
         found.push("minimal satu pertanyaan harus berasal dari temuan, dengan from_finding true dan slide temuannya");
+      }
+      const asked = value.challenge_question ? spokenNumbers(value.challenge_question.question_text) : [];
+      if (findings.some((item) => item.confirm && asked.includes(item.confirm))) {
+        found.push("challenge_question tidak boleh sekadar konfirmasi angka berbeda; pindahkan ke questions");
       }
       return found;
     },

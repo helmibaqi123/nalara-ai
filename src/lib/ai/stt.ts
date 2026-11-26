@@ -44,6 +44,9 @@ const responseSchema = z.object({
   words: z.array(z.object({ word: z.string(), start: z.number(), end: z.number() })).default([]),
 });
 
+// Contoh ujaran ragu untuk memancing Whisper menuliskannya. BELUM dipakai aplikasi: harus lulus uji dulu.
+export const FILLER_HINT = "Eee, jadi, emm, saya, eee, mau menjelaskan, anu, apa namanya, hmm, eee, begitu.";
+
 const ms = (seconds: number) => Math.max(Math.round(seconds * 1000), 0);
 
 export function parseTranscription(body: unknown, fallbackDurationMs: number): Transcription {
@@ -89,6 +92,8 @@ export async function transcribe(options: {
   mime: string;
   fallbackDurationMs: number;
   record: UsageRecorder;
+  /** Parameter "prompt" Whisper: contoh gaya penulisan. */
+  hint?: string;
 }): Promise<Transcription> {
   if (isMock()) return mockTranscription(options.fallbackDurationMs);
 
@@ -102,6 +107,7 @@ export async function transcribe(options: {
     form.set("file", options.audio, `rekaman.${extension}`);
     form.set("model", env.STT_MODEL);
     form.set("language", "id");
+    if (options.hint) form.set("prompt", options.hint);
     form.set("temperature", "0");
     form.set("response_format", "verbose_json");
     form.append("timestamp_granularities[]", "word");

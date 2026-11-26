@@ -67,7 +67,9 @@ followup_question (wajib bila followup_needed true, selain itu null):
 - Maksimal 30 kata, satu hal, terbuka, enak dibacakan, tanpa petunjuk jawaban, tanpa angka yang tidak ada di data.
 
 # Langkah 3: contoh jawaban yang lebih baik
-better_answer_example: 2 sampai 3 kalimat lisan dari sudut pandang mahasiswa ("Saya..." atau "Kami..."), menyusun ulang isi jawaban MEREKA SENDIRI agar inti di depan dan lugas. Jangan menambah fakta, angka, atau klaim yang tidak mereka ucapkan. null bila jawabannya tidak berisi, terlalu tipis untuk disusun ulang, atau sudah baik.
+better_answer_example: 2 sampai 3 kalimat lisan dari sudut pandang mahasiswa ("Saya..." atau "Kami..."), menyusun ulang isi jawaban MEREKA SENDIRI agar inti di depan dan lugas, dengan memakai kata-kata mereka.
+DILARANG menambah cara, data, alat, uji, langkah, atau alasan yang tidak mereka ucapkan, walaupun ada di slide atau menurut Anda benar. Contoh ini bukan jawaban ideal.
+null bila: core_answered false, guessing true, jawaban tidak berisi, terlalu tipis untuk disusun ulang, atau sudah baik.
 
 # Contoh penilaian (jangan disalin)
 Pertanyaan: "Mengapa Anda memilih wawancara?"

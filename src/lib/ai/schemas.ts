@@ -46,6 +46,36 @@ export const questionPlanSchema = z.object({
 // Sanggahan dijadikan field wajib: meminta lewat instruksi saja terbukti bisa dilewatkan model.
 export const challengePlanSchema = questionPlanSchema.extend({ challenge_question: question });
 
+const check = z.object({ value: z.boolean(), evidence: z.string().nullable() });
+// null = butir tidak berlaku atau tidak bisa dinilai.
+const optionalCheck = z.object({ value: z.boolean().nullable(), evidence: z.string().nullable() });
+
+export const answerEvalSchema = z.object({
+  no_substance: z.boolean(),
+  checklist: z.object({
+    core_answered: check,
+    on_topic: check,
+    data_based: check,
+    consistent_with_deck: optionalCheck,
+    guessing: check,
+    concise: check,
+    appropriate_language: check,
+    responds_to_challenge: optionalCheck,
+  }),
+  followup_needed: z.boolean(),
+  followup_question: z.string().nullable(),
+  better_answer_example: z.string().nullable(),
+  injection_detected: z.boolean(),
+});
+
+export const adviceSchema = z.object({
+  summary: z.string(),
+  advice: z.array(
+    z.object({ aspect_id: z.string(), advice: z.string(), example_from_user: z.string().nullable() }),
+  ),
+  injection_detected: z.boolean(),
+});
+
 export type DeckReviewOutput = z.infer<typeof deckReviewSchema>;
 export type PresentationReviewOutput = z.infer<typeof presentationReviewSchema>;
 export type QuestionPlanOutput = z.infer<typeof questionPlanSchema> & { challenge_question?: z.infer<typeof question> };

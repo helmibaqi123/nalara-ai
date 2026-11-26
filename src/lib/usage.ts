@@ -4,8 +4,15 @@ import { AppError } from "@/lib/errors";
 import { log } from "@/lib/logger";
 import type { AdminClient } from "@/lib/supabase/admin";
 
-// Panggilan maksimal per sesi, termasuk coba ulang.
-export const AI_BUDGET = { stt: 8, "deck-review": 8, "presentation-review": 8, "question-plan": 8 } as const;
+// Panggilan maksimal per sesi, termasuk coba ulang. Satu sesi wajar: 1 presentasi + maksimal 8 jawaban.
+export const AI_BUDGET = {
+  stt: 24,
+  "deck-review": 8,
+  "presentation-review": 8,
+  "question-plan": 8,
+  "answer-eval": 30,
+  advice: 8,
+} as const;
 
 export function usageRecorder(db: AdminClient, userId: string, sessionId: string): UsageRecorder {
   return async (usage: AiUsage) => {

@@ -38,15 +38,19 @@ export const deckSchema = z.strictObject({
 });
 
 const AUDIO_EXTENSIONS = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/ogg": "ogg", "audio/wav": "wav" } as const;
-const MAX_RECORDINGS_PER_SESSION = 10;
+// Presentasi, maksimal 8 jawaban, dan beberapa kali rekam ulang.
+const MAX_RECORDINGS_PER_SESSION = 30;
 
-export const recordingSchema = z.strictObject({
-  // Rekaman jawaban ditambahkan bersama fitur tanya jawab.
-  kind: z.literal("presentation"),
+const audioFile = {
   mime_type: z.enum(["audio/webm", "audio/mp4", "audio/ogg", "audio/wav"]),
   size_bytes: z.number().int().min(1).max(26_214_400),
   duration_ms: z.number().int().min(1000).max(1_080_000),
-});
+};
+
+export const recordingSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("presentation"), ...audioFile }),
+  z.strictObject({ kind: z.literal("answer"), qa_turn_id: z.uuid(), ...audioFile }),
+]);
 
 function check(error: unknown): void {
   if (error) throw new AppError("INTERNAL", "Data tidak bisa diproses.");
@@ -224,6 +228,42 @@ export async function overrideDeck(db: AdminClient, userId: string, sessionId: s
   return publicSession({ ...session, deck_override: true });
 }
 
+// Rekaman jawaban hanya untuk pertanyaan milik sesi ini yang masih menunggu jawaban.
+async function assertOpenQuestion(db: AdminClient, userId: string, session: SessionRow, turnId: string) {
+  const turn = await db
+    .from("qa_turns")
+    .select("status")
+    .eq("id", turnId)
+    .eq("session_id", session.id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  check(turn.error);
+  if (!turn.data) throw new AppError("NOT_FOUND", "Pertanyaan tidak ditemukan.");
+  if (session.status !== "qa_in_progress" || turn.data.status !== "asked") {
+    throw new AppError("INVALID_STATE", "Pertanyaan ini sudah tidak menerima jawaban.");
+  }
+}
+
+export const historyQuerySchema = z.strictObject({
+  cursor: z.iso.datetime({ offset: true }).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+// Riwayat sesi milik pengguna, terbaru dulu.
+export async function listSessions(db: AdminClient, userId: string, query: z.infer<typeof historyQuerySchema>) {
+  let request = db
+    .from("sessions")
+    .select("id, status, event_type_id, role_id, theme_id, target_duration_sec, total_score, created_at")
+    .eq("user_id", userId);
+  if (query.cursor) request = request.lt("created_at", query.cursor);
+
+  const { data, error } = await request.order("created_at", { ascending: false }).limit(query.limit + 1);
+  check(error);
+  const rows = data ?? [];
+  const items = rows.slice(0, query.limit);
+  return { items, next_cursor: rows.length > query.limit ? items[items.length - 1].created_at : null };
+}
+
 export async function createRecordingUpload(
   db: AdminClient,
   userId: string,
@@ -231,13 +271,17 @@ export async function createRecordingUpload(
   input: z.infer<typeof recordingSchema>,
 ) {
   const session = await getOwnedSession(db, userId, sessionId);
-  // Setelah analisis gagal, pengguna boleh merekam ulang.
-  const retrying = session.status === "failed" && session.failed_stage === "presentation";
-  if (session.status !== "deck_checked" && !retrying) {
-    throw new AppError("INVALID_STATE", "Periksa deck terlebih dahulu sebelum presentasi.");
-  }
-  if (!session.deck_override && (await deckRelevance(db, userId, sessionId)) === "tidak") {
-    throw new AppError("INVALID_STATE", "Deck dinilai tidak sesuai. Ganti deck atau pilih tetap lanjut.");
+  if (input.kind === "answer") {
+    await assertOpenQuestion(db, userId, session, input.qa_turn_id);
+  } else {
+    // Setelah analisis gagal, pengguna boleh merekam ulang.
+    const retrying = session.status === "failed" && session.failed_stage === "presentation";
+    if (session.status !== "deck_checked" && !retrying) {
+      throw new AppError("INVALID_STATE", "Periksa deck terlebih dahulu sebelum presentasi.");
+    }
+    if (!session.deck_override && (await deckRelevance(db, userId, sessionId)) === "tidak") {
+      throw new AppError("INVALID_STATE", "Deck dinilai tidak sesuai. Ganti deck atau pilih tetap lanjut.");
+    }
   }
 
   const existing = await db.from("recordings").select("id").eq("session_id", sessionId).eq("user_id", userId);
@@ -258,6 +302,7 @@ export async function createRecordingUpload(
     session_id: sessionId,
     user_id: userId,
     kind: input.kind,
+    qa_turn_id: input.kind === "answer" ? input.qa_turn_id : null,
     storage_path: path,
     mime_type: input.mime_type,
     size_bytes: input.size_bytes,

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { PracticeFlow } from "@/features/practice/practice-flow";
@@ -30,11 +31,16 @@ export default async function LatihanPage() {
             </p>
           </div>
         </div>
-        <form action="/auth/keluar" method="post">
-          <button type="submit" className="rounded-lg border border-neutral-400 px-4 py-2">
-            Keluar
-          </button>
-        </form>
+        <div className="flex items-center gap-4">
+          <Link href="/riwayat" className="underline">
+            Riwayat
+          </Link>
+          <form action="/auth/keluar" method="post">
+            <button type="submit" className="rounded-lg border border-neutral-400 px-4 py-2">
+              Keluar
+            </button>
+          </form>
+        </div>
       </header>
 
       {remaining === 0 ? (

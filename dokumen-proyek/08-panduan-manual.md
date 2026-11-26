@@ -180,7 +180,31 @@ Yang perlu dilaporkan: transkrip yang salah, kata "eee" yang hilang dari transkr
 ### 4.7 Mencoba ulang prompt (opsional, memakai kuota)
 `npm run coba-ai` menjalankan prompt asli dengan data karangan; hasil di folder `.coba-ai/` (tidak ikut repo). Pakai setiap kali prompt atau modul diubah.
 
-## Langkah 5 — Uji kewajaran
+## Langkah 5 — Tanya jawab dan laporan
+
+### 5.1 Uji satu sesi utuh
+Restart `npm run dev`. Kalau kuota sesi habis, lihat 4.5.
+1. Buat sesi dan presentasikan seperti 4.6. Setelah analisis, halaman pindah ke `/sesi/...`.
+2. Pertanyaan dibacakan dan ditulis. Tekan **Mulai jawab** → bicara → **Selesai jawab**.
+3. Coba satu jawaban bagus, satu jawaban mengelak ("mungkin, kayaknya"), dan satu "maaf saya tidak tahu".
+4. Muat ulang halaman di tengah tanya jawab: harus lanjut di pertanyaan yang sama.
+5. Setelah pertanyaan terakhir, laporan muncul sendiri. Periksa: skor masuk akal, bukti sesuai ucapan, saran berguna.
+6. Buka **Riwayat** → sesi tampil dan bisa dibuka lagi.
+7. Supabase → **Storage → audio**: tidak ada rekaman sesi ini.
+
+Yang perlu dilaporkan: suara penguji tidak terdengar, pertanyaan atau penilaian yang tidak adil, lama menunggu setiap jawaban, dan pesan error.
+
+### 5.2 Uji transkripsi kata penambal
+1. Buka aplikasi **Perekam Suara** Windows, rekam ±30 detik bicara biasa dengan sengaja mengucapkan "eee" dan "emm" beberapa kali. Hitung berapa kali.
+2. Simpan salinannya sebagai `d:\LOMBA SEVENT X\deck-uji\eee.m4a` (di luar repo).
+3. Di terminal folder **PitchLab-AI** (PowerShell):
+   ```
+   $env:COBA_AUDIO="d:\LOMBA SEVENT X\deck-uji\eee.m4a"; $env:COBA_KASUS="X"; npm run coba-ai
+   ```
+4. Hasil di `.coba-ai/transkripsi.json`: bandingkan `kata_penambal` tanpa dan dengan pancingan terhadap hitunganmu.
+5. Bersihkan: `Remove-Item Env:COBA_AUDIO, Env:COBA_KASUS`.
+
+### 5.3 Uji kewajaran
 1. Jalankan 2–3 sesi utuh dengan jenis acara berbeda.
 2. Untuk tiap sesi, catat: pertanyaan masuk akal? skor sesuai penampilan? kutipan bukti benar? transkrip akurat?
 3. Sertakan satu sesi dengan jawaban sengaja buruk, lalu bandingkan skornya.

@@ -5,6 +5,8 @@ import { generateJson } from "@/lib/ai/llm";
 import type { RenderedPrompt } from "@/lib/ai/prompts";
 import { deckReviewSchema, questionPlanSchema, toResponseSchema } from "@/lib/ai/schemas";
 import { parseTranscription } from "@/lib/ai/stt";
+import { runAdvice } from "@/lib/ai/tasks/advice";
+import { runAnswerEval, usesOwnWords } from "@/lib/ai/tasks/answer-eval";
 import { sessionModules } from "@/lib/ai/tasks/context";
 import { runPresentationReview } from "@/lib/ai/tasks/presentation-review";
 import { runQuestionPlan } from "@/lib/ai/tasks/question-plan";
@@ -207,6 +209,19 @@ describe("rencana pertanyaan", () => {
     expect(result.questions.map((q) => q.is_challenge)).toEqual([false, false]);
   });
 
+  it("meminta perbaikan bila sanggahan hanya mengonfirmasi angka berbeda", async () => {
+    const main = question("Mengapa memilih black box?", { from_finding: true });
+    reply(
+      plan(main, question("Mana yang benar, akurasi 85 persen atau 82 persen?")),
+      plan(main, question("Apa batas pengujian ini?")),
+    );
+    const finding = { slide_no: 1, text: "angka_berbeda, slide 1", mustAsk: true, confirm: "85%" };
+    const result = await run([finding]);
+
+    expect(requests[1].body.input).toContain("konfirmasi angka");
+    expect(result.questions[1].question_text).toBe("Apa batas pengujian ini?");
+  });
+
   it("tidak pernah meloloskan angka karangan", async () => {
     reply(plan(question("Mengapa akurasi Anda 97 persen?"), question("Apa arti akurasi 85 persen tersebut?")));
     await expect(run()).rejects.toMatchObject({ code: "UPSTREAM_FAILED" });
@@ -223,5 +238,143 @@ describe("rencana pertanyaan", () => {
     expect(result.questions[0].from_finding).toBe(true);
     expect(requests).toHaveLength(2);
     expect(result.meta.unmet).toBe(0);
+  });
+});
+
+const turnQuestion = { text: "Mengapa memilih black box?", is_challenge: false, slide_nos: [2] };
+const spoken = "Karena kami ingin menguji dari sisi pengguna, dan dari 12 kasus uji semuanya lolos.";
+
+describe("penilaian jawaban", () => {
+  const item = (value: boolean | null, evidence: string | null = null) => ({ value, evidence });
+  const output = (checklist: object = {}, extra: object = {}) => ({
+    no_substance: false,
+    checklist: {
+      core_answered: item(true, "kami ingin menguji dari sisi pengguna"),
+      on_topic: item(true),
+      data_based: item(true, "dari 12 kasus uji semuanya lolos"),
+      consistent_with_deck: item(true),
+      guessing: item(false),
+      concise: item(true),
+      appropriate_language: item(true),
+      responds_to_challenge: item(true, "kutipan"),
+      ...checklist,
+    },
+    followup_needed: false,
+    followup_question: null,
+    better_answer_example: null,
+    injection_detected: false,
+    ...extra,
+  });
+  const run = (question = turnQuestion) =>
+    runAnswerEval({ modules, question, previous: null, slides, segments, events, answer: spoken, record });
+
+  it("mengabaikan butir sanggahan untuk pertanyaan biasa", async () => {
+    reply(output());
+    expect((await run()).evaluation.items.responds_to_challenge).toMatchObject({ value: null, valid: true });
+  });
+
+  it("menandai klaim tanpa kutipan sah, tetapi tidak membuang penilaian 'tidak ada'", async () => {
+    reply(output({ data_based: item(true, "kami punya seribu responden"), guessing: item(false) }));
+    const { evaluation } = await run();
+    expect(evaluation.items.data_based).toMatchObject({ value: true, valid: false, evidence: null });
+    expect(evaluation.items.guessing).toMatchObject({ value: false, valid: true });
+    expect(requests).toHaveLength(2);
+  });
+
+  it("membuang pertanyaan lanjutan dan contoh jawaban yang memuat angka karangan", async () => {
+    reply(
+      output({}, {
+        followup_needed: true,
+        followup_question: "Mengapa hanya 95 persen yang lolos?",
+        better_answer_example: "Dari 500 kasus uji semuanya lolos.",
+      }),
+    );
+    const { evaluation } = await run();
+    expect(evaluation).toMatchObject({ followup_needed: false, followup_question: null, better_answer_example: null });
+  });
+});
+
+describe("contoh jawaban lebih baik", () => {
+  // Kasus nyata dari uji coba: model mengarang pretest dan uji t untuk jawaban yang mengelak.
+  const evasive = "Mungkin sudah setara sih Pak, kayaknya sama saja karena dari sekolah yang sama, ya begitulah.";
+  const invented =
+    "Kami memastikan kedua kelas setara dengan membandingkan nilai pretest awal mereka menggunakan uji-t.";
+
+  it("menolak isi yang tidak pernah diucapkan, tetapi menerima penyusunan ulang", () => {
+    expect(usesOwnWords(invented, evasive)).toBe(false);
+    expect(
+      usesOwnWords(
+        "Pretest kami berikan ke kedua kelas, dan rata-ratanya tidak berbeda nyata sehingga setara.",
+        "Kami memberi pretest ke kedua kelas, lalu rata-ratanya diuji dan tidak berbeda nyata, jadi kami anggap setara.",
+      ),
+    ).toBe(true);
+  });
+
+  it("tidak membuat contoh bila inti pertanyaan belum terjawab", async () => {
+    const item = (value: boolean | null, evidence: string | null = null) => ({ value, evidence });
+    reply({
+      no_substance: false,
+      checklist: {
+        core_answered: item(false),
+        on_topic: item(true),
+        data_based: item(false),
+        consistent_with_deck: item(true),
+        guessing: item(true, "kayaknya sama saja"),
+        concise: item(true),
+        appropriate_language: item(true),
+        responds_to_challenge: item(null),
+      },
+      followup_needed: false,
+      followup_question: null,
+      better_answer_example: "Sudah setara karena dari sekolah yang sama.",
+      injection_detected: false,
+    });
+    const result = await runAnswerEval({
+      modules, question: turnQuestion, previous: null, slides, segments, events, answer: evasive, record,
+    });
+    expect(result.evaluation.better_answer_example).toBeNull();
+  });
+});
+
+describe("saran laporan", () => {
+  const run = () =>
+    runAdvice({
+      modules,
+      total: 62.4,
+      priority: ["ketepatan_jawaban", "bahasa_sikap"],
+      aspects: "- id: ketepatan_jawaban | skor: 40\n- id: bahasa_sikap | skor: 88",
+      examples: [{ question: "Apa?", example: "Kami menguji dua belas kasus." }],
+      record,
+    });
+  const entry = (aspect_id: string, advice: string, example_from_user: string | null = null) => ({
+    aspect_id,
+    advice,
+    example_from_user,
+  });
+
+  it("mengurutkan sesuai prioritas dan hanya menerima contoh milik pengguna", async () => {
+    reply({
+      summary: "Skor 62 sudah baik.",
+      advice: [
+        entry("bahasa_sikap", "Latih tiga kalimat pembuka.", "contoh karangan"),
+        entry("ketepatan_jawaban", "Jawab inti dulu.", "Kami menguji dua belas kasus."),
+      ],
+      injection_detected: false,
+    });
+    const result = await run();
+    expect(result.advice.map((a) => a.aspect_id)).toEqual(["ketepatan_jawaban", "bahasa_sikap"]);
+    expect(result.advice.map((a) => a.example_from_user)).toEqual(["Kami menguji dua belas kasus.", null]);
+    expect(result.summary).toContain("62");
+  });
+
+  it("membuang ringkasan dan saran yang menyebut angka tidak ada di data", async () => {
+    reply({
+      summary: "Kamu naik 25 persen dari sesi lalu.",
+      advice: [entry("ketepatan_jawaban", "Targetkan skor 95."), entry("bahasa_sikap", "Kurangi kata cakapan.")],
+      injection_detected: false,
+    });
+    const result = await run();
+    expect(result.summary).toBeNull();
+    expect(result.advice.map((a) => a.aspect_id)).toEqual(["bahasa_sikap"]);
   });
 });

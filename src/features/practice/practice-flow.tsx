@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
@@ -17,7 +18,7 @@ type Props = {
   referenceHeight: number;
 };
 
-type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze" | "done";
+type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze";
 
 type DeckReview = {
   status: "done" | "failed";
@@ -27,12 +28,6 @@ type DeckReview = {
   structure_items: { id: string; label: string; pass: boolean; slide_no: number | null; note: string }[];
 };
 
-type QaState = {
-  target_count: number;
-  answered_count: number;
-  current_turn: { question_text: string } | null;
-};
-
 const RELEVANCE_LABEL = { sesuai: "Sesuai", sebagian: "Sebagian sesuai", tidak: "Tidak sesuai" };
 
 const field = "rounded-lg border border-neutral-400 bg-white px-3 py-2 disabled:opacity-60";
@@ -40,6 +35,7 @@ const primary = "self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text
 const secondary = "rounded-lg border border-neutral-400 px-5 py-3 disabled:opacity-50";
 
 export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Props) {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("form");
   const [eventType, setEventType] = useState("");
   const [role, setRole] = useState("");
@@ -52,7 +48,6 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
   const [uploaded, setUploaded] = useState<{ id: string; events: SlideEvent[]; key: string } | null>(null);
-  const [qa, setQa] = useState<QaState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const deckRequest = useRef<{ hash: string; key: string } | null>(null);
@@ -130,13 +125,14 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
     setBusy(true);
     setError(null);
     try {
-      const state = await postJson<QaState>(
+      await postJson(
         `/api/v1/sessions/${sessionId}/presentation`,
         { recording_id: target.id, slide_events: target.events },
         target.key,
       );
-      setQa(state);
-      setStep("done");
+      // Tanya jawab dan laporan ada di halaman sesi; tetap "sibuk" sampai berpindah.
+      router.push(`/sesi/${sessionId}`);
+      return;
     } catch (cause) {
       fail(cause);
     }
@@ -332,21 +328,6 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
               </button>
             </div>
           )}
-        </section>
-      )}
-
-      {step === "done" && qa && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-medium">Analisis selesai</h2>
-          {qa.current_turn && (
-            <>
-              <p className="text-sm text-neutral-600">
-                Pertanyaan {qa.answered_count + 1} dari {qa.target_count}
-              </p>
-              <p className="rounded-lg border border-neutral-300 p-4 text-lg">{qa.current_turn.question_text}</p>
-            </>
-          )}
-          <p>Menjawab dengan suara dikerjakan pada tahap pengembangan berikutnya.</p>
         </section>
       )}
 

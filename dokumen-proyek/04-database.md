@@ -48,7 +48,9 @@ Index: (`user_id`, `created_at` desc).
 `session_id` PK · `user_id` · `metrics` jsonb (durasi total dan per slide, `speech_from_slide_ratio` per slide, penambal, wpm sebagai info, angka berbeda, dan `question_plan`: rencana pertanyaan utama; giliran `qa_turns` dibuat satu per satu) · `language_findings` jsonb (null = gagal dinilai) · `coverage_findings` jsonb (null = gagal dinilai) · `speech_structure` jsonb · `analysis_version` · `llm_meta`
 
 ### `qa_turns`
-`id` · `session_id` · `user_id` · `seq` unique per sesi · `parent_turn_id` null · `question_text` · `slide_nos` jsonb · `is_challenge` boolean · `status` enum(`asked`,`answered`,`evaluated`,`failed`) · `answer_text` null · `silence_before_ms` null · `evaluation` jsonb (ceklis `{value, evidence}`) · `llm_meta` · `asked_at` · `answered_at`
+`id` · `session_id` · `user_id` · `seq` unique per sesi · `parent_turn_id` null · `question_text` · `slide_nos` jsonb · `is_challenge` boolean · `status` enum(`asked`,`answered`,`evaluated`,`failed`) · `answer_text` null · `silence_before_ms` null · `evaluation` jsonb (`{no_substance, items: {butir: {value, evidence, valid}}, followup_needed, followup_question, better_answer_example}`) · `llm_meta` · `asked_at` · `answered_at`
+
+`answered` = sudah ditranskripsi, menunggu penilaian. Saat laporan jadi, `deck_slides.text` dan `title` dikosongkan.
 
 ### `aspect_scores`
 `session_id` · `user_id` · `aspect_id` · `aspect_group` enum(`tanya_jawab`,`penyampaian`,`slide`) · `score` numeric(5,2) null (null = gagal diukur) · `weight` numeric(5,4) · `is_estimate` · `evidence` jsonb `[{type, text, at_ms?, slide_no?}]` · unique(`session_id`,`aspect_id`)

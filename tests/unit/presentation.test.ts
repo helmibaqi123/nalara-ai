@@ -217,12 +217,7 @@ describe("deck tidak sesuai (AC-8)", () => {
   const recording = { kind: "presentation", mime_type: "audio/webm", size_bytes: 1000, duration_ms: 5000 };
 
   it("menahan unggahan sampai pengguna memilih tetap lanjut", async () => {
-    const { tables, db } = setup({}, { relevance: "tidak" });
-    Object.assign(db.storage, {
-      from: () => ({
-        createSignedUploadUrl: async () => ({ data: { signedUrl: "https://upload.example", token: "t" }, error: null }),
-      }),
-    });
+    const { tables } = setup({}, { relevance: "tidak" });
 
     expect((await recordingRoute(post(recording), context)).status).toBe(409);
     expect((await overrideRoute(post(), context)).status).toBe(200);

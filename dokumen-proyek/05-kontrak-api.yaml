@@ -491,6 +491,7 @@ components:
               offset_ms: { type: integer, minimum: 0 }
 
     QaState:
+      description: answered_count = pertanyaan utama yang sudah selesai, termasuk lanjutannya
       type: object
       required: [session_status, answered_count, target_count, current_turn]
       properties:
@@ -500,12 +501,16 @@ components:
         current_turn:
           oneOf:
             - type: object
-              required: [id, seq, question_text, is_followup]
+              required: [id, seq, question_text, is_followup, pending_recording_id]
               properties:
                 id: { type: string, format: uuid }
                 seq: { type: integer }
                 question_text: { type: string }
                 is_followup: { type: boolean }
+                pending_recording_id:
+                  type: [string, 'null']
+                  format: uuid
+                  description: Jawaban sudah ditranskripsi tetapi belum dinilai; kirim ulang id ini ke endpoint answer
             - { type: 'null' }
 
     Report:

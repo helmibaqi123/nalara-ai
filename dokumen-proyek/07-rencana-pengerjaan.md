@@ -56,17 +56,20 @@ Selesai jika satu presentasi menghasilkan analisis dan pertanyaan pertama (AC-3 
 
 ## Langkah 5 — Tanya jawab + laporan
 - [ ] Pasang komponen tampilan dari frontend (`contract.md`)
-- [ ] UI tanya jawab (TTS, rekam jawaban, lanjut setelah refresh)
-- [ ] `answer-eval` + cek bukti + pertanyaan lanjutan
-- [ ] Skor (fungsi murni + test), `advice`
-- [ ] Halaman laporan (bobot dan dasarnya) dan riwayat
+- [x] UI tanya jawab (TTS, rekam jawaban, lanjut setelah refresh) — tampilan sementara
+- [x] `answer-eval` + cek bukti + pertanyaan lanjutan
+- [x] Skor (fungsi murni + test), `advice`
+- [x] Halaman laporan (bobot dan dasarnya) dan riwayat — tampilan sementara
+- [x] Uji satu sesi utuh dengan suara asli (manual, panduan 5.1) — diuji pemilik 27 Nov
+- [ ] Putuskan nasib "kata penambal" setelah uji transkripsi (panduan 5.2)
 
 Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
 
 ## Langkah 6 — Rapikan + submit
 - [ ] Tampilan nyaman di HP dan desktop
 - [ ] Hapus sesi dan akun, cron cleanup, deck contoh
-- [ ] Cron juga menghapus `idempotency_keys` lebih dari 24 jam (berisi hasil analisis) dan audio yatim
+- [ ] Cron juga menghapus `idempotency_keys` lebih dari 24 jam (berisi hasil analisis dan laporan), audio yatim, dan teks deck sesi yang ditinggalkan
+- [ ] Cron menandai sesi tak aktif 24 jam sebagai `abandoned`
 - [x] Halaman kebijakan privasi (dibuat di langkah 3; **cocokkan lagi dengan perilaku aplikasi sebelum submit**)
 - [ ] Security headers
 - [ ] README final

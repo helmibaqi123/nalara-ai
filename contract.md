@@ -128,9 +128,9 @@ Komponen yang memakai `onClick` dan sejenisnya dipakai dari Client Component; ta
 | `/` | Beranda | ada |
 | `/masuk` | Masuk Google | ada |
 | `/persetujuan` | Persetujuan 18+ dan data | ada |
-| `/latihan` | Form → hasil deck → tes mic → presentasi → unggah → analisis → pertanyaan pertama | ada (tampilan sementara) |
-| `/sesi/[id]` | Analisis → tanya jawab → laporan | belum |
-| `/riwayat` | Daftar sesi | belum |
+| `/latihan` | Form → hasil deck → tes mic → presentasi → unggah → analisis | ada (tampilan sementara) |
+| `/sesi/[id]` | Tanya jawab → laporan | ada (tampilan sementara) |
+| `/riwayat` | Daftar sesi | ada (tampilan sementara) |
 | `/kebijakan-privasi` | Kebijakan | ada |
 
 ## 7. Data dan API (informasi; komponen tampilan tidak memanggilnya)
@@ -140,8 +140,11 @@ Komponen cukup menampilkan string `error` dari props.
 | Endpoint | Status |
 |---|---|
 | `GET /api/v1/health`, `GET /api/v1/modules`, `GET /api/v1/me`, `POST /api/v1/me/consents` | ada |
-| `POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../deck/override`, `POST .../recordings`, `POST .../presentation` | ada |
-| Menjawab pertanyaan, laporan, riwayat, hapus | belum |
+| `GET`/`POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../deck/override`, `POST .../recordings`, `POST .../presentation` | ada |
+| `GET .../qa`, `POST .../qa/turns/{turnId}/answer`, `POST .../qa/end`, `GET`/`POST .../report` | ada |
+| Hapus sesi dan akun | belum |
+
+Logika tanya jawab, laporan, dan riwayat sudah ada di `src/features/`. **Jangan membuat ulang**; cukup komponen `QaView`, `ReportView`, `HistoryView` dengan props di `types.ts`. `deck`, `presentation`, `answer`, dan `POST report` wajib memakai header `Idempotency-Key`.
 
 Rincian: `dokumen-proyek/05-kontrak-api.yaml`.
 

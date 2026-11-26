@@ -8,18 +8,10 @@ export class ApiError extends Error {
   }
 }
 
-// idempotencyKey: dipakai ulang untuk permintaan yang sama agar AI tidak dipanggil dua kali.
-export async function postJson<T>(url: string, body: unknown, idempotencyKey?: string): Promise<T> {
+async function request<T>(url: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
-      },
-      body: JSON.stringify(body),
-    });
+    response = await fetch(url, init);
   } catch {
     throw new ApiError("Koneksi terputus. Coba lagi.");
   }
@@ -30,3 +22,19 @@ export async function postJson<T>(url: string, body: unknown, idempotencyKey?: s
   }
   return data as T;
 }
+
+export const getJson = <T>(url: string) => request<T>(url, { cache: "no-store" });
+
+// idempotencyKey: dipakai ulang untuk permintaan yang sama agar AI tidak dipanggil dua kali.
+export const postJson = <T>(url: string, body: unknown, idempotencyKey?: string) =>
+  request<T>(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+export const toApiError = (cause: unknown, fallback = "Terjadi kesalahan.") =>
+  cause instanceof ApiError ? cause : new ApiError(cause instanceof Error ? cause.message : fallback);

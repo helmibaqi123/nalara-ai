@@ -63,6 +63,7 @@ JANGAN laporkan:
 - Poin PENTING yang tertulis di slide tetapi tidak dibahas di bagian mana pun dari transkrip, dengan kata apa pun. Parafrase atau pembahasan di slide lain dianggap sudah dibahas.
 - Slide yang tidak pernah muncul di transkrip (misalnya tidak sempat) boleh dilaporkan bila isinya penting.
 - Abaikan slide judul, daftar isi, ucapan terima kasih, daftar pustaka, lampiran, dan hiasan.
+- Keterangan pelengkap (catatan kaki, sumber, catatan batasan, penjelasan tambahan di bagian bawah slide) BUKAN poin penting; jangan dilaporkan.
 - Jangan memasukkan perbedaan angka.
 - slide_no harus ada di deck. point maksimal 20 kata, merujuk isi slide.
 

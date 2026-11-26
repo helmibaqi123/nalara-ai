@@ -8,7 +8,6 @@ import { transcribe } from "@/lib/ai/stt";
 import { sessionModules, type SessionModules } from "@/lib/ai/tasks/context";
 import { runPresentationReview, type PresentationReviewResult } from "@/lib/ai/tasks/presentation-review";
 import { runQuestionPlan, type QuestionFinding } from "@/lib/ai/tasks/question-plan";
-import { matchesAudioType } from "@/lib/analysis/audio-format";
 import {
   computeSpeechMetrics,
   type Segment,
@@ -16,10 +15,12 @@ import {
   type SpeechMetrics,
   type Word,
 } from "@/lib/analysis/speech-metrics";
+import { audioMissing, downloadAudio, removeAudio } from "@/lib/audio-storage";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { log } from "@/lib/logger";
 import { content } from "@/lib/modules";
+import { getQaState, type QaState } from "@/lib/qa";
 import { getOwnedSession } from "@/lib/sessions";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { Json, SessionRow } from "@/lib/supabase/types";
@@ -27,7 +28,6 @@ import { assertAiBudget, usageRecorder } from "@/lib/usage";
 
 export const ANALYSIS_VERSION = "2026-11-v1";
 const MIN_WORDS = 20;
-const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 const MAX_OFFSET_MS = 1_080_000;
 // Analisis yang "menggantung" (fungsi server terhenti) boleh diambil alih setelah ini.
 const STALE_MS = 5 * 60 * 1000;
@@ -45,13 +45,6 @@ export const presentationSchema = z.strictObject({
     .max(400),
 });
 
-export type QaState = {
-  session_status: SessionRow["status"];
-  answered_count: number;
-  target_count: number;
-  current_turn: { id: string; seq: number; question_text: string; is_followup: boolean } | null;
-};
-
 class TooQuietError extends AppError {
   constructor() {
     super("AUDIO_MISSING", "Suara hampir tidak terbaca di rekaman. Periksa mikrofon lalu rekam ulang.");
@@ -64,50 +57,11 @@ function check(error: unknown): void {
 
 type Context = { db: AdminClient; userId: string; session: SessionRow; record: UsageRecorder };
 
-export async function getQaState(db: AdminClient, userId: string, session: SessionRow): Promise<QaState> {
-  const turns = await db
-    .from("qa_turns")
-    .select("id, seq, question_text, parent_turn_id, status")
-    .eq("session_id", session.id)
-    .eq("user_id", userId)
-    .order("seq", { ascending: true });
-  check(turns.error);
-  const rows = turns.data ?? [];
-  const current = rows.find((turn) => turn.status === "asked");
-
-  return {
-    session_status: session.status,
-    answered_count: rows.filter((turn) => turn.parent_turn_id === null && turn.status !== "asked").length,
-    target_count: session.qa_question_target,
-    current_turn: current
-      ? {
-          id: current.id,
-          seq: current.seq,
-          question_text: current.question_text,
-          is_followup: current.parent_turn_id !== null,
-        }
-      : null,
-  };
-}
-
 function assertEvents(events: SlideEvent[], slideCount: number): void {
   const ordered = events.every((event, i) => i === 0 || event.offset_ms >= events[i - 1].offset_ms);
   if (events[0].offset_ms !== 0 || !ordered || events.some((event) => event.slide_no > slideCount)) {
     throw new AppError("VALIDATION_ERROR", "Catatan pindah slide tidak valid.");
   }
-}
-
-async function removeAudio(
-  ctx: Context,
-  recording: { id: string; storage_path: string },
-  status: "deleted" | "failed",
-) {
-  const { db, userId, session } = ctx;
-  const removed = await db.storage.from(getEnv().SUPABASE_AUDIO_BUCKET).remove([recording.storage_path]);
-  // Bila penghapusan gagal, status "transcribed" menandai file untuk dibersihkan cron.
-  const update = removed.error ? { status: "transcribed" as const } : { status, deleted_at: new Date().toISOString() };
-  if (removed.error) log("error", "audio belum terhapus", { session_id: session.id, code: "AUDIO_DELETE" });
-  check((await db.from("recordings").update(update).eq("id", recording.id).eq("user_id", userId)).error);
 }
 
 // Transkripsi disimpan dulu, baru audio dihapus.
@@ -123,8 +77,7 @@ async function ensureTranscript(ctx: Context, recordingId: string, events: Slide
     .maybeSingle();
   check(found.error);
   const recording = found.data;
-  const missing = new AppError("AUDIO_MISSING", "Rekaman tidak ditemukan. Unggah atau rekam ulang.");
-  if (!recording) throw missing;
+  if (!recording) throw audioMissing();
 
   const existing = await db
     .from("transcripts")
@@ -137,37 +90,28 @@ async function ensureTranscript(ctx: Context, recordingId: string, events: Slide
 
   if (existing.data) {
     // Percobaan sebelumnya mungkin terhenti sebelum audio terhapus.
-    if (recording.status !== "deleted") await removeAudio(ctx, recording, "deleted");
+    if (recording.status !== "deleted") await removeAudio(db, userId, session.id, recording, "deleted");
     const meta = existing.data.stt_meta as { segments: Segment[]; duration_ms: number };
     return { words: existing.data.words as Word[], segments: meta.segments, durationMs: meta.duration_ms };
   }
-  if (recording.status === "deleted" || recording.status === "failed") throw missing;
+  if (recording.status === "deleted" || recording.status === "failed") throw audioMissing();
 
   await assertAiBudget(db, userId, session.id, "stt");
-  const bucket = db.storage.from(getEnv().SUPABASE_AUDIO_BUCKET);
-  const file = await bucket.download(recording.storage_path);
-  if (file.error || !file.data) throw missing;
-
-  const header = new Uint8Array(await file.data.slice(0, 16).arrayBuffer());
-  if (file.data.size > MAX_AUDIO_BYTES || !matchesAudioType(header, recording.mime_type)) {
-    await bucket.remove([recording.storage_path]);
-    throw new AppError("VALIDATION_ERROR", "File rekaman tidak valid. Rekam ulang.");
-  }
-
+  const audio = await downloadAudio(db, recording);
   const result = await transcribe({
-    audio: new Blob([file.data], { type: recording.mime_type }),
+    audio,
     mime: recording.mime_type,
     fallbackDurationMs: recording.duration_ms ?? 0,
     record,
   });
 
   if (result.words.length < MIN_WORDS) {
-    await removeAudio(ctx, recording, "failed");
+    await removeAudio(db, userId, session.id, recording, "failed");
     throw new TooQuietError();
   }
 
   // Rekaman baru menggantikan hasil percobaan sebelumnya.
-  for (const table of ["presentation_analyses", "qa_turns", "slide_events"] as const) {
+  for (const table of ["presentation_analyses", "qa_turns", "slide_events", "transcripts"] as const) {
     check((await db.from(table).delete().eq("session_id", session.id).eq("user_id", userId)).error);
   }
   check(
@@ -200,7 +144,7 @@ async function ensureTranscript(ctx: Context, recordingId: string, events: Slide
         .eq("user_id", userId)
     ).error,
   );
-  await removeAudio(ctx, recording, "deleted");
+  await removeAudio(db, userId, session.id, recording, "deleted");
 
   return { words: result.words, segments: result.segments, durationMs: result.duration_ms };
 }
@@ -249,6 +193,7 @@ function questionFindings(
       slide_no: item.slide_no,
       text: `angka_berbeda, slide ${item.slide_no}: diucapkan ${item.spoken}, di slide tertulis ${item.slide_values.join(", ")}`,
       mustAsk: true,
+      confirm: item.spoken,
     })),
     ...skipped.map((item) => ({
       slide_no: item.slide_no,
