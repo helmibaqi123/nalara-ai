@@ -90,9 +90,9 @@ Sudah diterapkan 26 Nov ke proyek `seventx`; file di `supabase/migrations/` bera
 4. `0004_rls_storage.sql` — RLS, policy, bucket `audio`
 5. `0005_functions.sql` — `create_session_with_quota()` (advisory lock per pengguna)
 
-**Direncanakan (disetujui 27 Nov, belum diterapkan):** satu migration pada `sessions`:
-- `repeat_of uuid null` — percobaan pertama latihan; foreign key gabungan (`repeat_of`, `user_id`) → `sessions(id, user_id)` `ON DELETE CASCADE`, sehingga menghapus latihan menghapus semua percobaannya dan tidak bisa menempel ke milik orang lain;
-- `title text null` (≤ 80) — nama latihan, disimpan pada percobaan pertama.
+6. `20261126182809_repeat_and_title.sql` (27 Nov, disetujui) pada `sessions`:
+   - `repeat_of uuid null` — percobaan pertama latihan; foreign key gabungan (`repeat_of`, `user_id`) → `sessions(id, user_id)` `ON DELETE CASCADE`, sehingga menghapus latihan menghapus semua percobaannya dan tidak bisa menempel ke milik orang lain;
+   - `title text null` (≤ 80) — nama latihan, disimpan pada percobaan pertama.
 
 ## 5. Retensi
 | Data | Disimpan sampai |
