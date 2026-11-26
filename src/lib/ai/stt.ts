@@ -44,7 +44,8 @@ const responseSchema = z.object({
   words: z.array(z.object({ word: z.string(), start: z.number(), end: z.number() })).default([]),
 });
 
-// Contoh ujaran ragu untuk memancing Whisper menuliskannya. BELUM dipakai aplikasi: harus lulus uji dulu.
+// Contoh ujaran ragu agar Whisper tidak membuang kata penambal. Dipakai hanya untuk presentasi:
+// pada jawaban, "eee" yang tertulis akan dianggap awal bicara dan mengubah skor kesigapan.
 export const FILLER_HINT = "Eee, jadi, emm, saya, eee, mau menjelaskan, anu, apa namanya, hmm, eee, begitu.";
 
 const ms = (seconds: number) => Math.max(Math.round(seconds * 1000), 0);

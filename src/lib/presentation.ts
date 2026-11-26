@@ -4,7 +4,7 @@
 import { z } from "zod";
 
 import { InvalidOutputError, type UsageRecorder } from "@/lib/ai/llm";
-import { transcribe } from "@/lib/ai/stt";
+import { FILLER_HINT, transcribe } from "@/lib/ai/stt";
 import { sessionModules, type SessionModules } from "@/lib/ai/tasks/context";
 import { runPresentationReview, type PresentationReviewResult } from "@/lib/ai/tasks/presentation-review";
 import { runQuestionPlan, type QuestionFinding } from "@/lib/ai/tasks/question-plan";
@@ -103,6 +103,7 @@ async function ensureTranscript(ctx: Context, recordingId: string, events: Slide
     mime: recording.mime_type,
     fallbackDurationMs: recording.duration_ms ?? 0,
     record,
+    hint: FILLER_HINT,
   });
 
   if (result.words.length < MIN_WORDS) {

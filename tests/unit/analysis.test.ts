@@ -80,6 +80,8 @@ describe("metrik ucapan", () => {
   it("menghitung kata penambal tanpa menghitung kata umum", () => {
     const words = ["Eeee,", "jadi", "ya", "anu", "emm", "apa", "namanya", "e"].map((w, i) => word(w, i));
     expect(countFillers(words, content.fillerWords)).toBe(4);
+    // "aaa" dan "aa" dihitung; huruf "a" tunggal tidak.
+    expect(countFillers(["Aaa,", "aa", "a", "ada"].map((w, i) => word(w, i)), content.fillerWords)).toBe(2);
   });
 
   it("mengukur porsi ucapan yang berasal dari slide", () => {

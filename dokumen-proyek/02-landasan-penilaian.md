@@ -37,7 +37,7 @@ Angka = jumlah rubrik yang menyebutnya. Indonesia (4): Pilmapres, PIMNAS, sidang
 | Bahasa dan sikap (`bahasa_sikap`) | Pilmapres, UNAS, SEVENT X | STT + LLM | Sedang |
 | Keterbacaan dan keringkasan slide (`keterbacaan_slide`) | PIMNAS, Pilmapres | pdf.js + kode | Tinggi untuk teks |
 | Terpaku pada slide (`terpaku_slide`) | Pilmapres, VALUE | STT + kode | Sedang |
-| Kata penambal (`kata_penambal`) | Pilmapres, VALUE | STT + kode | **Belum pasti** (Whisper cenderung membuangnya) |
+| Kata penambal (`kata_penambal`) | Pilmapres, VALUE | STT + kode | **Perkiraan.** Tanpa pancingan Whisper membuangnya (0 dari 4); dengan contoh ujaran ragu di parameter `prompt`, 4 dari 4 pada satu rekaman uji (27 Nov). Belum diuji pada banyak pembicara |
 
 ### Tidak dinilai
 | Hal | Alasan |

@@ -190,6 +190,8 @@ describe("menjawab", () => {
 
     expect((await answer(turnId, recording)).status).toBe(200);
     expect(transcribe).toHaveBeenCalledTimes(1);
+    // Jawaban tanpa pancingan, agar "eee" tidak dianggap sudah mulai menjawab.
+    expect(vi.mocked(transcribe).mock.calls[0][0].hint).toBeUndefined();
     expect(memory.tables.qa_turns[0].status).toBe("evaluated");
   });
 

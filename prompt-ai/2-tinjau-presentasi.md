@@ -49,7 +49,7 @@ Pegangan:
 - suggestion maksimal 20 kata, berupa kalimat pengganti yang bisa langsung dipakai, menyapa dengan "kamu" bila perlu.
 
 JANGAN laporkan:
-- kata penambal (eee, emm, anu, apa namanya) dan pengulangan kata, karena dihitung sistem;
+- kata penambal (eee, aaa, emm, anu, apa namanya) dan pengulangan kata, karena dihitung sistem;
 - ejaan, tanda baca, huruf besar;
 - angka yang berbeda dengan slide, karena dicek sistem;
 - kecepatan bicara, intonasi, pelafalan;

@@ -61,7 +61,7 @@ Selesai jika satu presentasi menghasilkan analisis dan pertanyaan pertama (AC-3 
 - [x] Skor (fungsi murni + test), `advice`
 - [x] Halaman laporan (bobot dan dasarnya) dan riwayat — tampilan sementara
 - [x] Uji satu sesi utuh dengan suara asli (manual, panduan 5.1) — diuji pemilik 27 Nov
-- [ ] Putuskan nasib "kata penambal" setelah uji transkripsi (panduan 5.2)
+- [x] Putuskan nasib "kata penambal" setelah uji transkripsi (panduan 5.2): dipertahankan, transkripsi presentasi memakai pancingan
 
 Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
 

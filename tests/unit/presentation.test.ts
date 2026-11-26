@@ -4,7 +4,7 @@ import { POST as overrideRoute } from "@/app/api/v1/sessions/[sessionId]/deck/ov
 import { POST as presentationRoute } from "@/app/api/v1/sessions/[sessionId]/presentation/route";
 import { POST as recordingRoute } from "@/app/api/v1/sessions/[sessionId]/recordings/route";
 import { InvalidOutputError } from "@/lib/ai/llm";
-import { transcribe } from "@/lib/ai/stt";
+import { FILLER_HINT, transcribe } from "@/lib/ai/stt";
 import { runPresentationReview } from "@/lib/ai/tasks/presentation-review";
 import { runQuestionPlan } from "@/lib/ai/tasks/question-plan";
 import { requireUser } from "@/lib/auth";
@@ -107,6 +107,8 @@ describe("POST presentation", () => {
     expect(body.current_turn).toMatchObject({ seq: 1, is_followup: false });
     expect(storage.has(PATH)).toBe(false);
     expect(tables.recordings[0].status).toBe("deleted");
+    // Presentasi ditranskripsi dengan pancingan agar kata penambal tidak dibuang.
+    expect(transcribe).toHaveBeenCalledWith(expect.objectContaining({ hint: FILLER_HINT }));
     expect(tables.slide_events.map((e) => e.offset_ms)).toEqual([0, 20_000]);
     expect(tables.transcripts[0].user_id).toBe("user-a");
     expect(tables.presentation_analyses[0].metrics).toMatchObject({ question_plan: expect.any(Array) });
