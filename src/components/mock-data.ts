@@ -1,5 +1,14 @@
 // Data tiruan untuk merancang tampilan di /pratinjau. Bukan data pengguna sungguhan.
-import type { AspectScore, Practice, Report, SlideMetric, StructureItem } from "@/components/types";
+import type { AspectScore, Practice, PreviousAdvice, Report, SlideMetric, StructureItem } from "@/components/types";
+
+export const mockPreviousAdvice: PreviousAdvice = {
+  attempt_number: 1,
+  total_score: 62,
+  items: [
+    { label: "Terpaku pada slide", advice: "Jelaskan slide 2 dengan kata-katamu sendiri." },
+    { label: "Waktu dan proporsi", advice: "Persingkat bagian latar belakang." },
+  ],
+};
 
 export const mockSlides: SlideMetric[] = [
   { slide_no: 1, title: "Latar Belakang", word_count: 22, min_font_size_pt: 24, numbers: [], flags: { dense: false, small_font: false } },

@@ -63,6 +63,11 @@ export function QaView(props: QaViewProps) {
           {error}
         </p>
       )}
+      {idle && props.canResend && (
+        <button type="button" className={`self-start ${secondary}`} onClick={props.onResend}>
+          Kirim ulang jawaban terakhir
+        </button>
+      )}
     </section>
   );
 }

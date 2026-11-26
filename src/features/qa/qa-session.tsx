@@ -205,30 +205,21 @@ export function QaSession({ sessionId, onFinished }: { sessionId: string; onFini
         : null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <QaView
-        answeredCount={qa.answered_count}
-        targetCount={qa.target_count}
-        questionText={turn.question_text}
-        isFollowup={turn.is_followup}
-        phase={phase}
-        elapsedMs={elapsed}
-        maxMs={ANSWER_MAX_MS}
-        error={error?.message ?? null}
-        onReplay={() => void read(turn.question_text)}
-        onStartAnswer={() => void startAnswer()}
-        onStopAnswer={() => recorder.current?.stop()}
-        onEnd={() => void end()}
-      />
-      {retry && (phase === "ready" || phase === "speaking") && (
-        <button
-          type="button"
-          className="self-start rounded-lg border border-neutral-400 px-5 py-3"
-          onClick={() => void submit({ ...retry, key: retry.key ?? crypto.randomUUID() })}
-        >
-          Kirim ulang jawaban terakhir
-        </button>
-      )}
-    </div>
+    <QaView
+      answeredCount={qa.answered_count}
+      targetCount={qa.target_count}
+      questionText={turn.question_text}
+      isFollowup={turn.is_followup}
+      phase={phase}
+      elapsedMs={elapsed}
+      maxMs={ANSWER_MAX_MS}
+      error={error?.message ?? null}
+      canResend={retry !== null}
+      onResend={() => retry && void submit({ ...retry, key: retry.key ?? crypto.randomUUID() })}
+      onReplay={() => void read(turn.question_text)}
+      onStartAnswer={() => void startAnswer()}
+      onStopAnswer={() => recorder.current?.stop()}
+      onEnd={() => void end()}
+    />
   );
 }

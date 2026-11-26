@@ -6,9 +6,9 @@ export const metadata: Metadata = { title: "Kebijakan Privasi — AI Penguji" };
 // Alamat kontak diatur lewat environment variable agar tidak tersimpan di repo publik.
 const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
+    <section id={id} className="flex flex-col gap-2">
       <h2 className="text-xl font-medium">{title}</h2>
       {children}
     </section>
@@ -82,7 +82,7 @@ export default function KebijakanPrivasiPage() {
         <p>Kami hanya memakai cookie yang diperlukan agar kamu tetap masuk.</p>
       </Section>
 
-      <Section title="Hak dan kontak">
+      <Section id="hak-dan-kontak" title="Hak dan kontak">
         <p>
           Kamu bisa menghapus satu latihan dari halaman Riwayat, atau seluruh akun beserta datanya dari halaman Akun,
           kapan saja. Catatan pemakaian tanpa isi tetap disimpan tanpa kaitan ke akun yang sudah dihapus.

@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        // CSS Modules memakai pemroses bawaan Next.js; tanpa ini nama kelasnya hilang tanpa error.
+        condition: { not: { path: "*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

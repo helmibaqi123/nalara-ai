@@ -1,177 +1,204 @@
 # Kontrak Frontend ↔ Backend — AI Penguji
 
-Dokumen ini mengatur kerja frontend agar hasilnya bisa digabung tanpa merusak aplikasi.
-Aplikasi: latihan presentasi dan tanya jawab dengan penguji AI. Tenggat lomba: **30 November 2026**.
+Brief tampilan, diperbarui **27 November 2026**. Tenggat submit lomba: **30 November 2026**.
+
+Alur dan logika aplikasi sudah jadi di `main` dengan tampilan sederhana. **Tugasmu: desain tampilannya.** Kirim PR bertahap (satu atau beberapa komponen), jangan tunggu semuanya selesai.
 
 ## 0. Aturan emas
-1. Frontend membuat **komponen tampilan**; logika (data, login, PDF, rekaman, AI) sudah dan akan ditangani backend.
-2. Komponen tampilan menerima **props** dan memanggil **callback**. Tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
+1. Kamu membuat **komponen tampilan**; data, login, PDF, rekaman, dan AI sudah ditangani backend.
+2. Komponen menerima **props** dan memanggil **callback**. Tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
 3. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
-4. Jangan menyentuh file di daftar "terlarang" (§3).
-5. Jangan menambah library tanpa persetujuan (§2).
-6. Sebelum PR: `lint`, `typecheck`, `test`, `build` harus lulus (§9).
+4. Jangan menyentuh file terlarang (§3) dan jangan menambah library tanpa persetujuan.
+5. Jangan membuat fitur atau alur baru. Tidak ada login email, akun demo, atau dashboard.
+6. Jangan menampilkan data karangan (skor, langkah proses, grafik) di aplikasi asli.
 
-## 1. Menyiapkan
+## 1. Memindahkan desain yang sudah kamu buat
+Branch `frontend` lama berbasis `main` yang sudah jauh berbeda. **Jangan di-merge.** Ambil file tampilannya saja:
+
 ```bash
-git clone <alamat repo>
-cd PitchLab-AI
-git switch -c ui/desain      # dari main terbaru
-npm ci                        # Node.js 22.13+ atau 24+
-npm run dev                   # buka http://localhost:3000/pratinjau
+git fetch origin
+git switch main
+git pull
+git switch -c ui/desain
+git checkout origin/frontend -- \
+  src/components/analysis src/components/analyzing-view.tsx \
+  src/components/auth-split-layout.tsx src/components/auth-wave-backdrop.tsx \
+  src/components/consent-view.tsx src/components/deck src/components/deck-review-view.tsx \
+  src/components/google-button-view.tsx src/components/landing \
+  src/components/mic src/components/mic-test-view.tsx \
+  src/components/presentation src/components/presenter-view.tsx \
+  src/components/qa src/components/qa-view.tsx src/components/session \
+  src/components/upload-view.tsx \
+  public/fonts public/wave-fallback.svg \
+  src/app/globals.css src/app/layout.tsx src/app/page.tsx
+npm ci
+npm run typecheck
+npm run build
 ```
-- **Jangan memakai branch lama** `frontend`, `uiux`, atau `backend`: isinya struktur lama.
-- `/pratinjau` terbuka **tanpa login dan tanpa `.env`**. Di situs produksi tidak bisa diakses.
-- File pratinjau: `src/app/(public)/pratinjau/page.tsx` (boleh diubah bebas, boleh tambah subhalaman `pratinjau/...`).
-- Komponen yang butuh state (checkbox, form) diuji dengan membuat komponen pembungkus `"use client"` di folder pratinjau.
-- Data tiruan: `src/components/mock-data.ts`.
-- Ingin mencoba alur asli (login, unggah)? Minta `.env.local` ke backend lewat jalur pribadi. **Jangan** dikirim di grup atau di-commit.
 
-## 2. Teknologi
+**Tidak dipindahkan:** semua perubahan di `src/features/`, `src/app/(app)/`, `next.config.ts`, `types.ts`, `mock-data.ts`; login email; dashboard; halaman profil dan riwayat bentuk lama (buat ulang sebagai `AccountView` dan `HistoryView`); gambar desain besar di `dokumen-proyek/design/` (repo ini akan publik; simpan di luar repo).
+
+## 2. Menyiapkan dan teknologi
+```bash
+npm run dev        # http://localhost:3000/pratinjau
+```
+- `/pratinjau` terbuka **tanpa login dan tanpa `.env`**, hanya saat development. Boleh tambah subhalaman `pratinjau/...`.
+- Data tiruan: `src/components/mock-data.ts`.
+- Ingin mencoba alur asli? Minta `.env.local` ke backend lewat jalur pribadi. **Jangan** dikirim di grup atau di-commit.
+
 | Hal | Yang dipakai | Perhatian |
 |---|---|---|
 | Framework | Next.js 16 App Router, React 19 | Banyak berbeda dari versi lama; baca `node_modules/next/dist/docs/` |
 | Bahasa | TypeScript strict | Tanpa `any` |
-| CSS | **Tailwind v4** | **Tidak ada `tailwind.config.js`**; tema ditulis dengan `@theme` di `src/app/globals.css` |
-| Komponen | Server Component secara default | Tambah `"use client"` hanya bila memakai state, event, atau API browser |
-| Middleware | bernama `proxy.ts` | Milik backend |
-| Gambar/ikon | `public/`, `next/image`, SVG inline | Library ikon, animasi, grafik, atau UI kit **harus disetujui dulu** |
+| CSS | Tailwind v4, atau CSS Module | Tidak ada `tailwind.config.js` (tema lewat `@theme` di `globals.css`). CSS Module sudah diatur, **jangan ubah `next.config.ts`** |
+| Font, gambar, ikon | `public/`, `next/font/local`, `next/image`, SVG inline | Library ikon, animasi, grafik, atau UI kit harus disetujui dulu |
+| Sumber luar | **Diblokir** oleh header keamanan | Tidak bisa memakai font/gambar/script dari alamat lain atau iframe (mis. embed YouTube). Simpan semuanya di repo |
 
-Asisten AI yang kamu pakai juga wajib mengikuti `CLAUDE.md` dan dokumen ini.
+Node.js 22.13+ atau 24+. Asisten AI yang kamu pakai juga wajib mengikuti `CLAUDE.md` dan dokumen ini.
 
 ## 3. Pembagian file
-**Milik frontend (bebas diubah):**
-- `src/components/**` kecuali `types.ts`
-- `src/app/(public)/pratinjau/**`
-- `src/app/globals.css`
-- `src/app/layout.tsx` (pertahankan `lang="id"` dan `metadata`)
-- `src/app/page.tsx` dan `src/app/(public)/kebijakan-privasi/page.tsx` (tampilan saja; **teks kebijakan jangan diubah** tanpa disepakati)
-- `public/**`
+**Milik frontend:**
+- `src/components/**` kecuali `types.ts` (`mock-data.ts` boleh ditambah, jangan hapus ekspornya)
+- `src/app/(public)/pratinjau/**`, `src/app/globals.css`
+- `src/app/layout.tsx` (pertahankan `lang="id"`)
+- `src/app/page.tsx`, `src/app/not-found.tsx`, `src/app/error.tsx`
+- `src/app/(public)/kebijakan-privasi/page.tsx` (tampilan saja; **teks jangan diubah** tanpa disepakati)
+- `public/**` (jangan hapus `logo.png` dan `contoh-deck.pdf`)
 
-**Terlarang diubah:**
-- `src/app/api/**`, `src/app/auth/**`, `src/app/(app)/**`
-- `src/features/**`, `src/lib/**`, `src/proxy.ts`, `src/components/types.ts`
-- `supabase/**`, `modul-penilaian/**`, `prompt-ai/**`, `tests/**`, `scripts/**`
-- `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `.env*`
+**Terlarang:** `src/app/api/**`, `src/app/auth/**`, `src/app/(app)/**`, `src/features/**`, `src/lib/**`, `src/proxy.ts`, `src/components/types.ts`, `supabase/**`, `modul-penilaian/**`, `prompt-ai/**`, `tests/**`, `scripts/**`, `package*.json`, `next.config.ts`, `tsconfig.json`, `vercel.json`, `.env*`.
 
-`mock-data.ts` boleh ditambah; jangan menghapus ekspor yang ada.
+**Pemasangan ke aplikasi dikerjakan backend.** Kamu cukup menyerahkan komponennya.
 
-**Pemasangan ke aplikasi asli dikerjakan backend:** file di `src/features/**` dan `(app)` akan mengganti tampilannya dengan komponenmu. Jadi kamu tidak perlu menyentuhnya.
+## 4. Komponen
+Satu file per komponen di `src/components/`, nama file dan named export **persis** seperti tabel. Props memakai tipe `<Komponen>Props`. Kolom "Contoh sekarang" menunjukkan tampilan sementara yang sedang berjalan: baca untuk melihat perilakunya, jangan diubah.
 
-## 4. Komponen yang diminta
-Satu file per komponen di `src/components/`, nama file dan ekspor **persis** seperti tabel (named export). Props: tipe bernama `<Komponen>Props`.
+**Urutan:** (1) yang sudah ada di branch-mu, (2) form dan laporan, (3) sisanya, (4) landing page.
 
-| File (`src/components/`) | Ekspor | Keadaan yang wajib dirancang | Prioritas |
-|---|---|---|---|
-| `google-button-view.tsx` | `GoogleButtonView` | normal, sibuk, gagal | 1 |
-| `consent-view.tsx` | `ConsentView` | belum dicentang (tombol mati), sibuk, error | 1 |
-| `practice-header-view.tsx` | `PracticeHeaderView` | kuota ada, kuota 0 | 1 |
-| `session-form-view.tsx` | `SessionFormView` | kosong, terisi, terkunci, sibuk, error | 1 |
-| `deck-review-view.tsx` | `DeckReviewView` | tanpa penilaian AI, relevansi sesuai/sebagian/tidak, slide bermasalah, 40 slide | 1 |
-| `mic-test-view.tsx` | `MicTestView` | idle, mendengar, terdeteksi, error izin | 1 |
-| `presenter-view.tsx` | `PresenterView` | belum mulai, merekam, lewat waktu, slide pertama/terakhir | 1 |
-| `upload-view.tsx` | `UploadView` | mengunggah, gagal + coba lagi | 1 |
-| `analyzing-view.tsx` | `AnalyzingView` | memproses (bisa 30 detik), error | 2 |
-| `qa-view.tsx` | `QaView` | `speaking`, `ready`, `recording`, `thinking`, pertanyaan lanjutan, error | 2 |
-| `report-view.tsx` | `ReportView` | lengkap, aspek gagal diukur, aspek perkiraan, teks panjang | 2 |
-| `history-view.tsx` | `HistoryView` | kosong, memuat, berisi, error | 3 |
+| File | Ekspor | Keadaan yang wajib | Contoh sekarang (`src/`) | Urutan |
+|---|---|---|---|---|
+| `google-button-view.tsx` | `GoogleButtonView` | normal, sibuk, gagal | `features/auth/google-button.tsx` | 1 |
+| `consent-view.tsx` | `ConsentView` | belum dicentang, sibuk, error | `features/consent/consent-form.tsx` | 1 |
+| `deck-review-view.tsx` | `DeckReviewView` | tanpa penilaian AI, sesuai/sebagian/tidak, slide bermasalah, 40 slide, sibuk, error | `features/practice/practice-flow.tsx` | 1 |
+| `mic-test-view.tsx` | `MicTestView` | idle, mendengar, terdeteksi, error izin | `features/recording/mic-test.tsx` | 1 |
+| `presenter-view.tsx` | `PresenterView` | belum mulai, merekam, lewat waktu, slide pertama/terakhir | `features/recording/presenter.tsx` | 1 |
+| `upload-view.tsx` | `UploadView` | mengunggah, gagal | `features/practice/practice-flow.tsx` | 1 |
+| `analyzing-view.tsx` | `AnalyzingView` | memproses, gagal (bisa/tidak bisa coba lagi) | `features/practice/practice-flow.tsx` | 1 |
+| `qa-view.tsx` | `QaView` | `speaking`, `ready`, `recording`, peringatan waktu, `thinking`, lanjutan, kirim ulang, error | `features/qa/qa-view.tsx` | 1 |
+| `session-form-view.tsx` | `SessionFormView` | kosong, terisi, deck contoh, terkunci, sibuk, error | `features/practice/practice-flow.tsx` | 2 |
+| `report-view.tsx` | `ReportView` | lengkap, aspek gagal diukur, aspek perkiraan, teks panjang | `features/report/report-view.tsx` | 2 |
+| `practice-header-view.tsx` | `PracticeHeaderView` | kuota ada, kuota 0, nama panjang | `app/(app)/latihan/page.tsx` | 2 |
+| `app-nav-view.tsx` | `AppNavView` | tanpa props | `features/nav/app-nav.tsx` | 2 |
+| `history-view.tsx` | `HistoryView` | memuat, kosong, tidak ada yang cocok, berisi, error | `features/history/history-view.tsx` | 3 |
+| `practice-view.tsx` | `PracticeView` | 1 percobaan, banyak percobaan, ubah nama, error | `features/history/practice-view.tsx` | 3 |
+| `finish-view.tsx` | `FinishView` | pilihan, memberi nama, menyimpan, error | `features/session/finish-view.tsx` | 3 |
+| `repeat-notice-view.tsx` | `RepeatNoticeView` | ada saran, tanpa saran, belum ada laporan | `features/practice/practice-flow.tsx` | 3 |
+| `account-view.tsx` | `AccountView` | normal, teks konfirmasi benar, menghapus, error | `features/account/account-view.tsx` | 3 |
 
-Contoh bentuk:
-```tsx
-import type { UploadViewProps } from "@/components/types";
-
-export function UploadView({ busy, error, onRetry }: UploadViewProps) {
-  return (
-    <section>
-      <p role="status">{busy ? "Mengunggah rekaman..." : "Rekaman belum terunggah."}</p>
-      {error && <p role="alert">{error}</p>}
-      {!busy && <button type="button" onClick={onRetry}>Coba unggah lagi</button>}
-    </section>
-  );
-}
-```
-Komponen yang memakai `onClick` dan sejenisnya dipakai dari Client Component; tambahkan `"use client"` bila komponen menyimpan state sendiri.
+### Props tambahan di komponenmu
+Boleh, asal **opsional** dan tampilan tetap benar tanpa prop itu. Backend hanya menjamin isi `types.ts`. Elemen yang datanya tidak ada (langkah analisis, jumlah pertanyaan, bentuk gelombang, metrik) harus **tersembunyi**, bukan diisi contoh. Khususnya:
+- Tidak ada layar "analisis selesai, mulai tanya jawab": setelah analisis, aplikasi langsung pindah ke tanya jawab.
+- Dialog konfirmasi "selesai presentasi" boleh, tetapi keadaannya disimpan di dalam komponen (`useState`).
 
 ## 5. Aturan isi per komponen
-**SessionFormView**
-- Empat isian berurutan: jenis acara → role → tema → durasi, lalu file deck.
-- Setiap dropdown punya pilihan kosong ("Pilih ..."). **Tidak ada nilai terpilih otomatis dari tampilan.**
-- Role nonaktif sebelum jenis acara dipilih.
-- Durasi: `<input type="number" min={1} max={15} step={1}>`, **tanpa nilai awal**.
-- File: `accept="application/pdf,.pdf"`; tulis batas "PDF, maks. 20 MB, 40 slide".
-- Wajib tampil: "Jangan unggah materi rahasia atau data pribadi."
-- `locked` = semua isian mati kecuali file. Tombol mati bila `!canSubmit` atau `busy`.
+**GoogleButtonView** — hanya Google. Sibuk: "Menghubungkan...".
 
-**DeckReviewView**
-- Susunan ditampilkan memakai `label`, bukan `id`. Status ditulis dengan teks ("ada (slide n)" / "tidak terbaca"), bukan warna saja.
-- Butir `id === "sections_ordered"` ditulis "runtut" / "perlu dirapikan".
-- `relevance === "tidak"`: tombol lanjut berbunyi "Tetap lanjut". `relevance === null`: tulis bahwa penilaian AI belum tersedia.
+**ConsentView** — dua centang; tombol mati sampai keduanya dicentang; `text` ditampilkan apa adanya.
 
-**Logo** ada di `public/logo.png`; pakai di navbar beranda (`<Image src="/logo.png" ... />`).
-
-**PracticeHeaderView** — tombol keluar harus tetap:
+**PracticeHeaderView** — sapaan, "Sisa sesi latihan 24 jam ini: x dari y", tautan `/riwayat` dan `/akun`, serta tombol keluar yang bentuknya tetap:
 ```tsx
 <form action="/auth/keluar" method="post"><button type="submit">Keluar</button></form>
 ```
+`name` bisa berupa alamat email panjang: harus membungkus.
+
+**SessionFormView**
+- Urutan: jenis acara → role → tema → durasi → file deck.
+- Dropdown punya pilihan kosong ("Pilih ..."), tanpa nilai terpilih otomatis. Role mati sebelum jenis acara dipilih.
+- Durasi: `<input type="number" min={1} max={15} step={1}>`, tanpa nilai awal.
+- File: `accept="application/pdf,.pdf"`, tulis "PDF, maks. 20 MB, 40 slide"; `required` hanya bila `fileName` kosong.
+- Tombol "Pakai deck contoh" (`onUseSample`) dan tautan "Unduh deck contoh" (`<a href={sampleHref} download>`). Tampilkan `fileName`; bila `contoh-deck.pdf`, tulis "Deck contoh dipilih (data karangan). Cocok dicoba dengan Lomba, Juri lomba, tema Teknik."
+- Wajib tampil: "Jangan unggah materi rahasia atau data pribadi."
+- `locked`: semua isian mati kecuali file. Tombol "Periksa deck" mati bila `!canSubmit` atau `busy`.
+
+**RepeatNoticeView** — "Mengulang {name}" dan tautan "Buat latihan baru" (`/latihan`). Bila `previous` ada: "Fokus latihan kali ini (percobaan n, skor s)" beserta daftar `label` + `advice`; daftar kosong → "Tidak ada saran khusus pada percobaan itu."
+
+**DeckReviewView**
+- Susunan ditampilkan memakai `label`, bukan `id`: "ada (slide n)" / "tidak terbaca". `id === "sections_ordered"`: "runtut" / "perlu dirapikan".
+- `relevance === "tidak"`: tombol lanjut berbunyi "Tetap lanjut". `null`: tulis bahwa penilaian AI belum tersedia.
+- `busy` mematikan tombol; `error` ditampilkan.
+
+**MicTestView** — "Aktifkan mikrofon" (`onStart`); batang `level` (0–1); tombol lanjut aktif hanya bila `detected`.
 
 **PresenterView**
-- `<canvas ref={canvasRef}>` wajib ada, selalu terpasang, di dalam elemen pembungkus yang lebarnya penuh. Beri `className="block h-auto w-full"`.
-- Waktu format `m:ss`; lewat waktu ditandai **teks** "Lewat waktu", bukan warna saja.
-- Tombol keyboard (panah, spasi) sudah ditangani logika.
+- `<canvas ref={canvasRef} className="block h-auto w-full">` wajib selalu terpasang di pembungkus selebar penuh.
+- Waktu `m:ss`; lewat waktu ditandai **teks** "Lewat waktu".
+- Di HP, "Sebelumnya" dan "Berikutnya" tetap sebaris. Tombol keyboard sudah ditangani logika.
 
-**QaView** — teks pertanyaan selalu terlihat; tampilkan "Pertanyaan {answeredCount+1} dari {targetCount}"; saat `thinking` tampilkan "Penguji sedang berpikir".
+**UploadView** — "Mengunggah rekaman..." atau "Rekaman belum terunggah." dengan "Coba unggah lagi" bila tidak `busy`.
 
-**ReportView** — wajib menampilkan: skor total; 11 aspek per kelompok; **bobot tiap aspek**; dasar bobot ("dari rubrik" atau "penalaran tim") beserta sumbernya; bukti (kutipan, menit:detik, nomor slide); `score: null` → "Tidak bisa diukur"; `is_estimate` → label "perkiraan"; tempo sebagai info tanpa skor; transkrip; `disclaimer`.
+**AnalyzingView** — saat `busy`: beri tahu bisa sekitar satu menit dan halaman jangan ditutup. Selain itu: "Coba analisis lagi" (hanya bila `canRetry`) dan "Rekam ulang".
 
-## 6. Layar dan rute (informasi)
-| Rute | Layar | Status backend |
-|---|---|---|
-| `/` | Beranda | ada |
-| `/masuk` | Masuk Google | ada |
-| `/persetujuan` | Persetujuan 18+ dan data | ada |
-| `/latihan` | Form → hasil deck → tes mic → presentasi → unggah → analisis | ada (tampilan sementara) |
-| `/sesi/[id]` | Tanya jawab → laporan | ada (tampilan sementara) |
-| `/riwayat` | Daftar sesi | ada (tampilan sementara) |
-| `/kebijakan-privasi` | Kebijakan | ada |
+**QaView**
+- Pertanyaan selalu terlihat; "Pertanyaan {answeredCount+1} dari {targetCount}", "(lanjutan)" bila `isFollowup`.
+- `speaking`/`ready`: "Mulai jawab", "Putar ulang", dan "Akhiri tanya jawab" (hanya bila `answeredCount > 0` atau `isFollowup`).
+- `recording`: "m:ss dari 2:00" (dari `elapsedMs` dan `maxMs`), peringatan `role="alert"` saat sisa ≤ 30 detik, "Selesai jawab".
+- `thinking`: "Penguji sedang berpikir."
+- `canResend` saat `speaking`/`ready`: "Kirim ulang jawaban terakhir".
 
-## 7. Data dan API (informasi; komponen tampilan tidak memanggilnya)
-Format error semua API: `{ "error": { "code": "...", "message": "pesan bahasa Indonesia", "request_id": "..." } }`.
-Komponen cukup menampilkan string `error` dari props.
+**ReportView** — skor total; 11 aspek per kelompok; **bobot tiap aspek**; dasar bobot ("dari rubrik" / "penalaran tim") dan sumbernya; bukti (kutipan, menit:detik, nomor slide); `score: null` → "Tidak bisa diukur"; `is_estimate` → "perkiraan"; saran; tempo sebagai info tanpa skor; tanya jawab; transkrip; `disclaimer`.
 
-| Endpoint | Status |
+**FinishView** — `naming` false: "Laporan sudah tersimpan di riwayat.", "Ulangi latihan ini", "Selesai". `naming` true: isian nama (maks. 80) dan "Simpan dan selesai".
+
+**HistoryView**
+- Kotak cari dan pilihan jenis acara (`""` = semua). `items` sudah disaring dan terurut.
+- Satu kartu per latihan: nama (`practiceName` dari `@/lib/practice-name`), jenis acara · role · tema · durasi, tanggal terakhir (`formatDate`), jumlah percobaan, dan status percobaan terbaru: "Skor terakhir N" / "Menunggu laporan" / "Tanya jawab x dari y".
+- **Hanya tombol "Buka"** di kartu.
+
+**PracticeView** — nama + "Ubah nama", `settings`, "Ulangi latihan ini", "Hapus latihan" (konfirmasi ditangani logika), lalu `children`. Pemilih percobaan **hanya bila ada 2 atau lebih** (skor atau "belum selesai", tanggal). Jangan menampilkan klaim "naik/turun sekian poin".
+
+**AccountView** — nama, email, sisa kuota, tombol keluar (form di atas), tautan `/kebijakan-privasi`, dan hapus akun: isian "HAPUS"; tombol mati kecuali `confirmText === "HAPUS"` dan tidak `deleting`.
+
+**AppNavView** — logo (`/logo.png`) ke `/`, "Latihan baru" (`/latihan`), "Riwayat" (`/riwayat`), "Akun" (`/akun`).
+
+## 6. Landing page (digabung paling akhir)
+- Tombol hanya menuju halaman yang ada: `/latihan`, `/masuk`, `/kebijakan-privasi`, atau anchor di halaman itu sendiri.
+- Hapus "Coba akun demo" (tidak ada akun demo; deck contoh sudah ada di `/latihan`) dan "Syarat layanan" (dokumennya tidak ada).
+- Bagian "Yang diukur" harus memakai nama aspek asli:
+  - dihitung sistem: Kesigapan menjawab, Waktu dan proporsi, Terpaku pada slide, Kata penambal (perkiraan), Keterbacaan dan keringkasan slide;
+  - dinilai AI dengan bukti: Ketepatan jawaban, Penguasaan materi, Cara menjawab, Struktur dan alur, Bahasa dan sikap, Cakupan materi dan angka;
+  - Kecepatan bicara hanya info, tidak dinilai.
+- Tetap tampil: tautan kebijakan privasi dan keterangan "bukan penilaian resmi".
+- Jangan menulis klaim yang tidak bisa dibuktikan (jumlah pengguna, testimoni, akurasi).
+
+## 7. Layar dan rute
+| Rute | Layar |
 |---|---|
-| `GET /api/v1/health`, `GET /api/v1/modules`, `GET /api/v1/me`, `POST /api/v1/me/consents` | ada |
-| `GET`/`POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../deck/override`, `POST .../recordings`, `POST .../presentation` | ada |
-| `GET .../qa`, `POST .../qa/turns/{turnId}/answer`, `POST .../qa/end`, `GET`/`POST .../report` | ada |
-| Hapus sesi dan akun | belum |
+| `/` | Beranda |
+| `/masuk` | Masuk Google |
+| `/persetujuan` | Persetujuan 18+ dan data |
+| `/latihan` (`?ulang=<id>` saat mengulang) | Header → form → hasil deck → tes mikrofon → presentasi → unggah → analisis |
+| `/sesi/[id]` | Tanya jawab → laporan → selesai |
+| `/riwayat` | Daftar latihan |
+| `/riwayat/[id]` | Satu latihan dan laporannya |
+| `/akun` | Akun |
+| `/kebijakan-privasi` | Kebijakan |
 
-Logika tanya jawab, laporan, dan riwayat sudah ada di `src/features/`. **Jangan membuat ulang**; cukup komponen `QaView`, `ReportView`, `HistoryView` dengan props di `types.ts`. `deck`, `presentation`, `answer`, dan `POST report` wajib memakai header `Idempotency-Key`.
-
-Rincian: `dokumen-proyek/05-kontrak-api.yaml`.
+Keadaan memuat dan gagal yang sederhana (mis. "Menyiapkan laporan") ditangani backend. API ada di `dokumen-proyek/05-kontrak-api.yaml`; komponen tampilan tidak memanggilnya.
 
 ## 8. Desain dan aksesibilitas
-- **Nyaman di HP (mulai lebar 360 px) dan desktop.** Ini nilai utama lomba kategori website. Tidak ada gulir ke samping.
-- Semua teks bahasa Indonesia, menyapa pengguna dengan "kamu".
-- Tombol dan target sentuh minimal ±44 px; fokus keyboard terlihat.
-- Setiap input punya `<label>`; error memakai `role="alert"`, status memakai `role="status"`.
-- Informasi tidak boleh hanya lewat warna; kontras teks cukup (WCAG AA).
-- Teks panjang (judul slide, transkrip, nama) harus membungkus, tidak memotong layout.
-- Render teks apa adanya. **Dilarang `dangerouslySetInnerHTML`.**
-- Tidak ada `console.log` (lint akan gagal).
+- **Nyaman di HP (mulai lebar 360 px) dan desktop.** Ini nilai utama kategori website. Tidak ada gulir ke samping.
+- Bahasa Indonesia, menyapa dengan "kamu".
+- Target sentuh minimal ±44 px; fokus keyboard terlihat.
+- Setiap input punya `<label>`; error `role="alert"`, status `role="status"`.
+- Informasi tidak hanya lewat warna; kontras WCAG AA.
+- Teks panjang tanpa spasi (judul slide, email, transkrip) harus membungkus (`break-words`, dan `min-w-0` pada anak flex).
+- Render teks apa adanya; **dilarang `dangerouslySetInnerHTML`**. Tanpa `console.log`.
 
 ## 9. Git dan penggabungan
-1. Commit kecil, contoh: `feat(ui): tampilan form sesi`.
-2. Sering sinkron: `git fetch origin` lalu `git merge origin/main`.
-3. Sebelum PR, semua harus lulus:
-```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-```
-4. Cek tampilan di lebar 360 px dan 1280 px.
-5. `git diff --stat origin/main` — pastikan tidak ada file terlarang yang berubah.
-6. Push branch `ui/desain`, buat Pull Request ke `main`. **Backend yang meninjau dan menggabungkan.**
-7. Jangan push langsung ke `main`, jangan `--force`.
+1. Commit kecil, contoh `feat(ui): tampilan tanya jawab`. Sering `git fetch origin` lalu `git merge origin/main`.
+2. Sebelum PR semua harus lulus: `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
+3. Cek lebar 360 px dan 1280 px.
+4. `git diff --stat origin/main`: pastikan tidak ada file terlarang.
+5. Push `ui/desain`, buat Pull Request ke `main`. **Backend meninjau dan menggabungkan.** Jangan push ke `main`, jangan `--force`.
 
 ## 10. Bila butuh perubahan
-Tulis ke backend: komponen apa, data apa yang kurang, dan alasannya. Backend mengubah `types.ts` dan `mock-data.ts`, push ke `main`, lalu kamu `git merge origin/main`.
+Tulis ke backend: komponen apa, data apa yang kurang, dan alasannya.

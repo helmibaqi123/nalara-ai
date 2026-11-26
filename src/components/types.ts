@@ -39,6 +39,11 @@ export type SessionFormViewProps = {
   busy: boolean;
   canSubmit: boolean;
   error: string | null;
+  /** Nama file deck terpilih; null = belum ada. Tampilkan: deck contoh tidak muncul di input file. */
+  fileName: string | null;
+  /** Tautan unduh deck contoh. */
+  sampleHref: string;
+  onUseSample: () => void;
   onChange: (field: keyof SessionFormValues, value: string) => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
@@ -57,6 +62,8 @@ export type DeckReviewViewProps = {
   relevance: Relevance | null;
   relevanceReason: string | null;
   structureItems: StructureItem[];
+  busy: boolean;
+  error: string | null;
   onReplaceDeck: () => void;
   onContinue: () => void;
 };
@@ -88,7 +95,14 @@ export type PresenterViewProps = {
 
 export type UploadViewProps = { busy: boolean; error: string | null; onRetry: () => void };
 
-export type AnalyzingViewProps = { busy: boolean; error: string | null; onRetry: () => void };
+export type AnalyzingViewProps = {
+  busy: boolean;
+  error: string | null;
+  /** false = rekaman sudah tidak ada, hanya bisa rekam ulang. */
+  canRetry: boolean;
+  onRetry: () => void;
+  onRecordAgain: () => void;
+};
 
 export type QaPhase = "speaking" | "ready" | "recording" | "thinking";
 
@@ -103,6 +117,9 @@ export type QaViewProps = {
   /** Batas panjang jawaban; tampilkan hitungan dan peringatan menjelang habis. */
   maxMs: number;
   error: string | null;
+  /** true = jawaban terakhir sudah tersimpan tetapi belum dinilai; tampilkan "Kirim ulang jawaban terakhir". */
+  canResend: boolean;
+  onResend: () => void;
   onReplay: () => void;
   onStartAnswer: () => void;
   onStopAnswer: () => void;
@@ -178,6 +195,9 @@ export type Practice = {
 
 /** Saran utama percobaan selesai terakhir, ditampilkan saat mengulang. */
 export type PreviousAdvice = { attempt_number: number; total_score: number; items: { label: string; advice: string }[] };
+
+/** Tampil di atas form dan tes mikrofon saat mengulang latihan. previous null = belum ada laporan. */
+export type RepeatNoticeViewProps = { name: string; previous: PreviousAdvice | null };
 
 export type HistoryViewProps = {
   /** Sudah disaring dan diurutkan (terakhir dilatih paling atas). */
