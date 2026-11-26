@@ -66,6 +66,9 @@ type DeckReview = {
 
 const RELEVANCE_LABEL = { sesuai: "Sesuai", sebagian: "Sebagian sesuai", tidak: "Tidak sesuai" };
 
+// Dibuat oleh scripts/buat-deck-contoh.mjs.
+const SAMPLE_DECK = "contoh-deck.pdf";
+
 const field = "rounded-lg border border-neutral-400 bg-white px-3 py-2 disabled:opacity-60";
 const primary = "self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50";
 const secondary = "rounded-lg border border-neutral-400 px-5 py-3 disabled:opacity-50";
@@ -100,6 +103,17 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
     setEventType(id);
     const choices = eventTypes.find((item) => item.id === id)?.allowed_roles ?? [];
     setRole(choices.length === 1 ? choices[0] : "");
+  }
+
+  async function loadSampleDeck() {
+    setError(null);
+    try {
+      const response = await fetch(`/${SAMPLE_DECK}`);
+      if (!response.ok) throw new ApiError("Deck contoh tidak bisa dimuat.");
+      setFile(new File([await response.blob()], SAMPLE_DECK, { type: "application/pdf" }));
+    } catch (cause) {
+      fail(cause, "Deck contoh tidak bisa dimuat.");
+    }
   }
 
   async function checkDeck(event: FormEvent) {
@@ -265,8 +279,19 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
           </label>
           <label className="flex flex-col gap-1">
             Deck (PDF, maksimal 20 MB dan 40 slide)
-            <input className={field} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required />
+            <input className={field} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required={!file} />
           </label>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <button type="button" className="rounded-lg border border-neutral-400 px-4 py-2" onClick={() => void loadSampleDeck()}>
+              Pakai deck contoh
+            </button>
+            <a href={`/${SAMPLE_DECK}`} download className="py-2 underline">Unduh deck contoh</a>
+          </div>
+          {file?.name === SAMPLE_DECK && (
+            <p role="status" className="text-sm">
+              Deck contoh dipilih (data karangan). Cocok dicoba dengan Lomba, Juri lomba, tema Teknik.
+            </p>
+          )}
           <p className="text-sm text-neutral-600">Jangan unggah materi rahasia atau data pribadi.</p>
           <button type="submit" className={primary} disabled={!ready || busy}>
             {busy ? "Memeriksa deck..." : "Periksa deck"}
