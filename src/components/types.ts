@@ -218,6 +218,20 @@ export type PracticeViewProps = {
   children: ReactNode;
 };
 
+/** Halaman akun: info singkat dan hapus akun. */
+export type AccountViewProps = {
+  name: string;
+  email: string;
+  remaining: number;
+  dailyLimit: number;
+  /** Pengguna harus mengetik "HAPUS" persis. */
+  confirmText: string;
+  deleting: boolean;
+  error: string | null;
+  onConfirmTextChange: (value: string) => void;
+  onDelete: () => void;
+};
+
 /** Tombol di bawah laporan setelah latihan. `naming` = kotak nama sedang tampil. */
 export type FinishViewProps = {
   naming: boolean;

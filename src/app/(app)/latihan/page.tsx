@@ -57,6 +57,9 @@ export default async function LatihanPage({ searchParams }: { searchParams: Prom
           <Link href="/riwayat" className="underline">
             Riwayat
           </Link>
+          <Link href="/akun" className="underline">
+            Akun
+          </Link>
           <form action="/auth/keluar" method="post">
             <button type="submit" className="rounded-lg border border-neutral-400 px-4 py-2">
               Keluar

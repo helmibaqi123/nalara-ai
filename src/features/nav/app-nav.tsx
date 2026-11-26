@@ -10,6 +10,7 @@ export function AppNav() {
       </Link>
       <Link href="/latihan" className="py-2 underline">Latihan baru</Link>
       <Link href="/riwayat" className="py-2 underline">Riwayat</Link>
+      <Link href="/akun" className="py-2 underline">Akun</Link>
     </nav>
   );
 }

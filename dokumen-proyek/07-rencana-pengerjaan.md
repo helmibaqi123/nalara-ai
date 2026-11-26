@@ -70,7 +70,7 @@ Dikerjakan berurutan:
 - [x] 6.1 Batas jawaban 2 menit (hitungan, peringatan, kirim otomatis, ditegakkan server)
 - [x] 6.2 Migration: kolom penghubung percobaan dan nama latihan (disetujui pemilik 27 Nov)
 - [x] 6.3 Riwayat per latihan, halaman latihan, nama, ulangi, pencarian (PRD §4a)
-- [ ] 6.4 Hapus latihan dan hapus akun (halaman Akun)
+- [x] 6.4 Hapus latihan dan hapus akun (halaman Akun)
 - [ ] 6.5 Cron: hapus `idempotency_keys` > 24 jam, audio yatim, teks deck terbengkalai; tandai `abandoned`
 - [ ] 6.6 Deck contoh
 - [ ] 6.7 Header keamanan, halaman tidak ditemukan dan error, privasi dicocokkan, README

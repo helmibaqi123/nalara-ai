@@ -22,6 +22,22 @@ export function PracticeScreen({ practice, initialName, settings }: Props) {
   const url = `/api/v1/practices/${practice.id}`;
   const attempt = practice.attempts.find((item) => item.session_id === selected) ?? practice.attempts[0];
 
+  async function remove() {
+    const count = practice.attempts.length;
+    if (!window.confirm(`Hapus latihan "${name}" beserta ${count} percobaannya? Tidak bisa dibatalkan.`)) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await postJson(url, {}, undefined, "DELETE");
+      router.push("/riwayat");
+      router.refresh();
+      return;
+    } catch (cause) {
+      setError(toApiError(cause).message);
+    }
+    setSaving(false);
+  }
+
   async function saveName() {
     setSaving(true);
     setError(null);
@@ -54,7 +70,7 @@ export function PracticeScreen({ practice, initialName, settings }: Props) {
       onSaveName={() => void saveName()}
       onCancelEdit={() => setEditing(false)}
       onRepeat={() => router.push(`/latihan?ulang=${practice.id}`)}
-      onDelete={() => undefined}
+      onDelete={() => void remove()}
     >
       {attempt.status === "qa_in_progress" ? (
         <div className="flex flex-col gap-3">

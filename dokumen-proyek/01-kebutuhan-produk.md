@@ -118,7 +118,7 @@ Jenis acara magang/KP tidak disediakan (pakai "presentasi proyek" atau "lainnya"
 - AC-22 Mengulang latihan tidak bisa mengubah jenis acara, role, tema, atau durasi (ditentukan server).
 - AC-23 Laporan percobaan lama tidak berubah setelah latihan diulang.
 - AC-24 Percobaan tanpa tanya jawab tidak tampil di riwayat.
-- AC-25 Menghapus latihan atau akun juga menghapus file yang tersisa; kuota harian tidak kembali.
+- AC-25 Menghapus latihan atau akun juga menghapus file yang tersisa. Menghapus latihan tidak mengembalikan kuota harian. (Batas yang diketahui: menghapus akun lalu masuk lagi memulai kuota baru.)
 - AC-26 Pengguna A tidak bisa mengulangi, mengganti nama, atau menghapus latihan pengguna B (404).
 
 ## 7. Batas dan risiko

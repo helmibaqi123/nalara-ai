@@ -110,6 +110,11 @@ paths:
           description: OK
           content: { application/json: { schema: { $ref: '#/components/schemas/Practice' } } }
         '404': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Hapus latihan beserta semua percobaan dan file tersisa (kuota tidak kembali)
+      responses:
+        '204': { description: Terhapus }
+        '404': { $ref: '#/components/responses/Error' }
     patch:
       summary: Ganti nama latihan
       requestBody:
@@ -152,16 +157,11 @@ paths:
   /sessions/{sessionId}:
     parameters: [{ $ref: '#/components/parameters/SessionId' }]
     get:
-      summary: Detail sesi dan hasil cek deck
+      summary: Detail sesi
       responses:
         '200':
           description: OK
           content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } }
-        '404': { $ref: '#/components/responses/Error' }
-    delete:
-      summary: Hapus sesi, turunannya, dan file audio tersisa
-      responses:
-        '204': { description: Terhapus }
         '404': { $ref: '#/components/responses/Error' }
 
   /sessions/{sessionId}/deck:

@@ -65,7 +65,16 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
       if (action === "update") {
         for (const row of found) Object.assign(row, payload[0], { updated_at: stamp() });
       }
-      if (action === "delete") tables[name] = rows().filter((row) => !matches(row));
+      if (action === "delete") {
+        tables[name] = rows().filter((row) => !matches(row));
+        // Meniru cascade dari sessions: ulangan dan semua baris turunannya ikut terhapus.
+        if (name === "sessions") {
+          const gone = new Set(found.map((row) => row.id));
+          for (const row of tables.sessions) if (gone.has(row.repeat_of as unknown)) gone.add(row.id);
+          tables.sessions = tables.sessions.filter((row) => !gone.has(row.id));
+          for (const key of Object.keys(tables)) tables[key] = tables[key].filter((row) => !gone.has(row.session_id));
+        }
+      }
       if (order) {
         const { column, ascending } = order;
         found.sort((a, b) => compare(a[column], b[column]) * (ascending ? 1 : -1));
