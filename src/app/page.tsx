@@ -33,7 +33,7 @@ export default function Home() {
       </section>
 
       <footer className="flex flex-wrap gap-x-4 gap-y-1 text-neutral-600">
-        <span>Sedang dikembangkan.</span>
+        <span>Alat latihan, bukan penilaian resmi.</span>
         <Link href="/kebijakan-privasi" className="underline">
           Kebijakan privasi
         </Link>
