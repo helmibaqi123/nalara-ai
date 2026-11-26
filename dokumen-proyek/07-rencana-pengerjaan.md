@@ -30,20 +30,31 @@ Selesai jika lint, typecheck, test, build hijau dan link publik bisa dibuka.
 - [x] Login Google, halaman persetujuan, `GET /me`, `POST /me/consents`
 - [x] Test kepemilikan di level aplikasi dan pemeriksaan aturan akses database
 - [ ] Jalankan `supabase/tests/rls.sql` (manual, panduan 3.6)
-- [ ] Konfigurasi Google dan environment variable (manual, panduan 3.2–3.4), lalu uji login
+- [x] Konfigurasi Google dan environment variable (manual, panduan 3.2–3.4), lalu uji login
 
 Selesai jika login di link publik berhasil (AC-1, 2, 20).
 
 ## Langkah 4 — Deck + presentasi
-- [ ] Form sesi, `POST /sessions` + kuota
-- [ ] Ekstraksi pdf.js, metrik slide (fungsi murni + test), cek deck LLM
-- [ ] Tes mikrofon, perekam, `slide_events`, timer
-- [ ] Signed upload, STT Groq, hapus audio
+
+### 4a — tanpa AI
+- [x] Form sesi, `POST /sessions` + kuota
+- [x] Ekstraksi pdf.js, metrik slide (fungsi murni + test)
+- [x] Tes mikrofon, perekam, `slide_events`, timer
+- [x] Signed upload audio
+- [ ] Uji manual di laptop dan HP (panduan 4.4)
+
+### 4b — dengan AI
+- [ ] Tinjau dan perbarui prompt bersama pemilik
+- [ ] API key Gemini dan Groq (manual, panduan 4.1–4.3)
+- [ ] Cek deck oleh LLM (`deck-review`), pilihan ganti deck atau tetap lanjut
+- [ ] `POST /presentation`: STT Groq, hapus audio, simpan `slide_events`
 - [ ] Metrik lisan (fungsi murni + test), `presentation-review`, `question-plan`
+- [ ] `Idempotency-Key` untuk operasi AI
 
 Selesai jika satu presentasi menghasilkan analisis dan pertanyaan pertama (AC-3 s.d. 13).
 
 ## Langkah 5 — Tanya jawab + laporan
+- [ ] Pasang komponen tampilan dari frontend (`contract.md`)
 - [ ] UI tanya jawab (TTS, rekam jawaban, lanjut setelah refresh)
 - [ ] `answer-eval` + cek bukti + pertanyaan lanjutan
 - [ ] Skor (fungsi murni + test), `advice`

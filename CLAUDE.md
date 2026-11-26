@@ -17,6 +17,9 @@ Next.js 16 App Router (`proxy.ts`, bukan `middleware.ts`) · TypeScript strict �
 - `modul-penilaian/` bobot, ambang, jenis acara, tema, role · `prompt-ai/` prompt terversi
 - `supabase/migrations/` SQL
 
+## Kerja bersama frontend
+Frontend dikerjakan anggota lain sesuai [contract.md](contract.md): komponen tampilan di `src/components/`, tipe bersama di `src/components/types.ts`. Backend memasang komponen itu ke `src/features/` dan `(app)`. Jangan mengubah tampilan di `src/components/` atau `types.ts` tanpa koordinasi.
+
 ## Command
 ```
 npm run dev    npm run lint    npm run typecheck    npm run test    npm run build

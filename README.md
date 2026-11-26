@@ -2,11 +2,12 @@
 
 Simulator penguji berbasis AI untuk mahasiswa: unggah deck PDF, presentasi dengan suara, jawab pertanyaan lisan dari penguji AI, lalu terima skor per aspek beserta bukti dan saran. Sub-tema SDG 4 (Quality Education).
 
-> Status: database dan login (langkah 3 dari 6).
+> Status: unggah deck dan rekam presentasi (langkah 4a dari 6).
 
 ## Struktur
 ```
-src/                           aplikasi Next.js (halaman, API, lib)
+src/                           aplikasi Next.js (halaman, API, lib, components)
+contract.md                    aturan kerja frontend
 tests/                         test Vitest
 supabase/                      migration SQL dan uji kepemilikan
 dokumen-proyek/
@@ -40,5 +41,5 @@ npm run test
 npm run build
 ```
 
-Endpoint saat ini: `GET /api/v1/health`, `GET /api/v1/modules`, `GET /api/v1/me`, `POST /api/v1/me/consents`.
+Endpoint saat ini: `GET /api/v1/health`, `GET /api/v1/modules`, `GET /api/v1/me`, `POST /api/v1/me/consents`, `POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../recordings`.
 Login memerlukan `.env.local` (salinan `.env.example`); lihat panduan manual bagian 3.

@@ -117,23 +117,46 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 
 ## Langkah 4 — API key AI
 ### 4.1 Gemini
-1. https://aistudio.google.com → **Get API key → Create API key**.
-2. Jangan aktifkan billing (kita memakai tier gratis).
-3. Catat batas `gemini-3.5-flash-lite` di https://aistudio.google.com/rate-limit.
+1. Buka https://aistudio.google.com dan masuk dengan akun Google (usia 18+). Setujui ketentuan bila diminta.
+2. Klik **Get API key** (menu samping atau kanan atas) → **Create API key**.
+3. Pilih project Google Cloud yang ada (mis. "AI Penguji") atau buat baru → buat → **Copy**.
+4. **Jangan klik "Set up billing"**: kita memakai tier gratis.
+5. Buka https://aistudio.google.com/rate-limit, pilih project itu, catat RPM, TPM, RPD untuk `gemini-3.5-flash-lite`.
 
 ### 4.2 Groq
-1. https://console.groq.com → **API Keys → Create API Key** (hanya tampil sekali).
-2. **Settings → Data Controls** → aktifkan **Zero Data Retention**.
-3. Catat batas `whisper-large-v3` di https://console.groq.com/settings/limits.
+1. Buka https://console.groq.com → daftar/masuk (bisa dengan Google).
+2. Menu **API Keys** → **Create API Key** → nama mis. `ai-penguji`. Bila ada pilihan kedaluwarsa, jangan pilih yang habis sebelum 15 Desember.
+3. **Copy** sekarang; key hanya tampil sekali.
+4. **Settings → Data Controls** → aktifkan **Zero Data Retention**.
+5. Buka https://console.groq.com/settings/limits, catat batas `whisper-large-v3` (permintaan dan detik audio per jam/hari).
 
 Tinjau ulang bila batas Groq di bawah sekitar 20.000 detik audio per hari, atau Gemini di bawah sekitar 250 permintaan per hari.
 
-### 4.3 Pasang
-1. Isi `GEMINI_API_KEY` dan `GROQ_API_KEY` di `.env.local`.
-2. Isi juga di Vercel → **Environment Variables** → **Redeploy**.
+### 4.3 Pasang dan cek
+1. Di `.env.local` isi `GEMINI_API_KEY=` dan `GROQ_API_KEY=` (tanpa tanda kutip), simpan.
+2. Cek tanpa menampilkan key: `node --env-file=.env.local scripts/cek-kunci-ai.mjs` → harus muncul dua `OK`.
+3. Vercel → **Settings → Environment Variables** → Type **Secret**, Environments **Production, Preview** → tambahkan kedua variabel → **Save**.
+4. Jangan menempel key di chat, tangkapan layar, atau file lain.
 
-### 4.4 Uji rekaman
-Di laptop (Chrome) dan HP (Chrome/Safari): izinkan mikrofon, tes level suara, presentasi pendek memakai deck tanpa materi rahasia. Catat perangkat, browser, dan apa yang terjadi bila gagal.
+### 4.4 Uji form, deck, dan rekaman (bisa dilakukan sebelum 4.1)
+Siapkan deck PDF 3–5 slide tanpa materi rahasia.
+1. Laptop: `npm run dev` lalu `http://localhost:3000/latihan`. HP: harus memakai alamat Vercel (HTTPS), setelah kode di-push.
+2. Pilih jenis acara, role, tema, durasi (mis. 2 menit), dan PDF → **Periksa deck**.
+3. Cek: jumlah kata dan ukuran huruf per slide masuk akal; slide padat atau berhuruf kecil diberi peringatan.
+4. **Lanjut tes mikrofon** → izinkan → bicara sampai "Suara terdeteksi".
+5. **Mulai presentasi** → pindah slide (tombol atau panah) → **Selesai presentasi**.
+6. Harus muncul "Rekaman tersimpan". Di Supabase → **Storage → audio** ada file baru.
+7. Coba juga: file bukan PDF, tolak izin mikrofon, dan biarkan waktu lewat (berhenti paksa di target + 3 menit).
+
+Catat perangkat, browser, dan pesan yang muncul bila gagal. Rekaman uji tetap tersimpan sampai fitur transkripsi jadi; hapus lewat **Storage → audio** bila perlu.
+
+### 4.5 Menambah kuota akun uji
+Kuota bawaan 3 sesi per 24 jam cepat habis saat menguji. Di Supabase → **SQL Editor**, ganti email lalu **Run**:
+```sql
+update public.profiles set daily_session_quota = 30
+where id = (select id from auth.users where email = 'EMAIL_ANDA');
+```
+Jangan simpan email asli ke dalam file di repo.
 
 ## Langkah 5 — Uji kewajaran
 1. Jalankan 2–3 sesi utuh dengan jenis acara berbeda.
