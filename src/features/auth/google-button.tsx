@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { GoogleButtonView } from "@/components/google-button-view";
 import { createClient } from "@/lib/supabase/browser";
 
 export function GoogleButton() {
@@ -11,32 +12,21 @@ export function GoogleButton() {
   async function signIn() {
     setBusy(true);
     setFailed(false);
-    const { error } = await createClient().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    // Bila berhasil, browser berpindah ke Google.
-    if (error) {
+    try {
+      const { error } = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      // Bila berhasil, browser berpindah ke Google.
+      if (error) {
+        setBusy(false);
+        setFailed(true);
+      }
+    } catch {
       setBusy(false);
       setFailed(true);
     }
   }
 
-  return (
-    <div className="flex flex-col gap-3">
-      <button
-        type="button"
-        onClick={signIn}
-        disabled={busy}
-        className="rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-60"
-      >
-        {busy ? "Menghubungkan..." : "Masuk dengan Google"}
-      </button>
-      {failed && (
-        <p role="alert" className="text-red-700">
-          Tidak bisa menghubungi Google. Coba lagi.
-        </p>
-      )}
-    </div>
-  );
+  return <GoogleButtonView busy={busy} failed={failed} onSignIn={signIn} />;
 }

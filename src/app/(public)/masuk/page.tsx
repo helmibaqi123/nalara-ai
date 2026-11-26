@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { GoogleButton } from "@/features/auth/google-button";
+import { AuthSplitLayout } from "@/components/auth-split-layout";
+import { EmailLoginForm } from "@/features/auth/email-login-form";
 import { getOptionalUser } from "@/lib/auth";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
@@ -9,18 +10,13 @@ export default async function MasukPage({ searchParams }: { searchParams: Promis
   if (await getOptionalUser()) redirect("/latihan");
 
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-6 px-5 py-16">
-      <h1 className="text-2xl font-semibold">Masuk ke AI Penguji</h1>
-      {gagal && (
-        <p role="alert" className="text-red-700">
-          Proses masuk gagal. Coba lagi.
-        </p>
-      )}
-      {supabasePublicConfig() ? (
-        <GoogleButton />
-      ) : (
-        <p className="text-neutral-600">Layanan masuk belum dikonfigurasi.</p>
-      )}
-    </main>
+    <AuthSplitLayout>
+      <EmailLoginForm
+        configured={Boolean(supabasePublicConfig())}
+        initialError={
+          gagal ? "Tautan masuk tidak valid atau sudah kedaluwarsa. Kirim ulang link masuk." : null
+        }
+      />
+    </AuthSplitLayout>
   );
 }

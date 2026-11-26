@@ -26,8 +26,22 @@
 @theme inline {
   --font-sans: var(--font-jakarta), Arial, sans-serif;
   --font-heading: var(--font-bricolage), Arial, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), Arial, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+
   --color-brand: var(--color-navy);
   --color-background: var(--color-cream);
+  --color-navy: var(--color-navy);
+  --color-navy-dark: var(--color-navy-hover);
+  --color-navy-deep: var(--color-navy-deep);
+  --color-ink: var(--color-ink);
+  --color-butter: var(--color-butter);
+  --color-cream: var(--color-cream);
+  --color-rust: var(--color-rust);
+  --color-rust-soft: #fbf1ec;
+  --color-warm-border: var(--color-border);
+  --color-muted: var(--color-muted);
+  --color-disabled: #b8c0cc;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
@@ -58,6 +72,22 @@ button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 3px; }
 ::selection { color: var(--color-navy-deep); background: var(--color-butter); }
 
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .animate-fade-up { animation: none; }
 }
