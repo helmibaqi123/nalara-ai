@@ -9,7 +9,7 @@ Alur dan logika aplikasi sudah jadi di `main` dengan tampilan sederhana. **Tugas
 2. Komponen menerima **props** dan memanggil **callback**. Tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
 3. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
 4. Jangan menyentuh file terlarang (§3) dan jangan menambah library tanpa persetujuan.
-5. Jangan membuat fitur atau alur baru. Tidak ada login email, akun demo, atau dashboard.
+5. Jangan membuat fitur, alur, atau rute baru. Tidak ada login email, akun demo, dashboard, atau profil. Tautan hanya ke rute di §7 (komponen lamamu masih ada yang menuju `/dashboard`).
 6. Jangan menampilkan data karangan (skor, langkah proses, grafik) di aplikasi asli.
 
 ## 1. Memindahkan desain yang sudah kamu buat
@@ -61,7 +61,7 @@ Node.js 22.13+ atau 24+. Asisten AI yang kamu pakai juga wajib mengikuti `CLAUDE
 - `src/components/**` kecuali `types.ts` (`mock-data.ts` boleh ditambah, jangan hapus ekspornya)
 - `src/app/(public)/pratinjau/**`, `src/app/globals.css`
 - `src/app/layout.tsx` (pertahankan `lang="id"`)
-- `src/app/page.tsx`, `src/app/not-found.tsx`, `src/app/error.tsx`
+- `src/app/page.tsx`, `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/icon.png`, `src/app/apple-icon.png`
 - `src/app/(public)/kebijakan-privasi/page.tsx` (tampilan saja; **teks jangan diubah** tanpa disepakati)
 - `public/**` (jangan hapus `logo.png` dan `contoh-deck.pdf`)
 
@@ -76,6 +76,7 @@ Satu file per komponen di `src/components/`, nama file dan named export **persis
 
 | File | Ekspor | Keadaan yang wajib | Contoh sekarang (`src/`) | Urutan |
 |---|---|---|---|---|
+| `auth-layout-view.tsx` | `AuthLayoutView` | dengan isi tombol Google, dengan isi persetujuan | `app/(public)/masuk/page.tsx` | 1 |
 | `google-button-view.tsx` | `GoogleButtonView` | normal, sibuk, gagal | `features/auth/google-button.tsx` | 1 |
 | `consent-view.tsx` | `ConsentView` | belum dicentang, sibuk, error | `features/consent/consent-form.tsx` | 1 |
 | `deck-review-view.tsx` | `DeckReviewView` | tanpa penilaian AI, sesuai/sebagian/tidak, slide bermasalah, 40 slide, sibuk, error | `features/practice/practice-flow.tsx` | 1 |
@@ -86,8 +87,10 @@ Satu file per komponen di `src/components/`, nama file dan named export **persis
 | `qa-view.tsx` | `QaView` | `speaking`, `ready`, `recording`, peringatan waktu, `thinking`, lanjutan, kirim ulang, error | `features/qa/qa-view.tsx` | 1 |
 | `session-form-view.tsx` | `SessionFormView` | kosong, terisi, deck contoh, terkunci, sibuk, error | `features/practice/practice-flow.tsx` | 2 |
 | `report-view.tsx` | `ReportView` | lengkap, aspek gagal diukur, aspek perkiraan, teks panjang | `features/report/report-view.tsx` | 2 |
+| `app-shell-view.tsx` | `AppShellView` | isi pendek, isi panjang | `features/nav/app-nav.tsx` + `<main>` di `app/(app)/*/page.tsx` | 2 |
 | `practice-header-view.tsx` | `PracticeHeaderView` | kuota ada, kuota 0, nama panjang | `app/(app)/latihan/page.tsx` | 2 |
-| `app-nav-view.tsx` | `AppNavView` | tanpa props | `features/nav/app-nav.tsx` | 2 |
+| `session-header-view.tsx` | `SessionHeaderView` | nama pendek, nama panjang | `app/(app)/sesi/[sessionId]/page.tsx` | 2 |
+| `status-view.tsx` | `StatusView` | status, memuat, gagal + tombol, dengan tautan | `features/report/report-loader.tsx`, `features/session/session-screen.tsx` | 2 |
 | `history-view.tsx` | `HistoryView` | memuat, kosong, tidak ada yang cocok, berisi, error | `features/history/history-view.tsx` | 3 |
 | `practice-view.tsx` | `PracticeView` | 1 percobaan, banyak percobaan, ubah nama, error | `features/history/practice-view.tsx` | 3 |
 | `finish-view.tsx` | `FinishView` | pilihan, memberi nama, menyimpan, error | `features/session/finish-view.tsx` | 3 |
@@ -100,15 +103,19 @@ Boleh, asal **opsional** dan tampilan tetap benar tanpa prop itu. Backend hanya 
 - Dialog konfirmasi "selesai presentasi" boleh, tetapi keadaannya disimpan di dalam komponen (`useState`).
 
 ## 5. Aturan isi per komponen
-**GoogleButtonView** — hanya Google. Sibuk: "Menghubungkan...".
+**AppShellView** — kerangka semua halaman setelah login: navigasi lalu `children` di dalam `<main>`. Navigasi: logo (`/logo.png`) ke `/`, "Latihan baru" (`/latihan`), "Riwayat" (`/riwayat`), "Akun" (`/akun`). Di HP menu boleh dilipat, tetapi keempatnya tetap bisa dicapai. Tombol keluar ada di halaman Akun.
+
+**AuthLayoutView** — kerangka `/masuk` dan `/persetujuan`: judul `title` sebagai `<h1>`, lalu `children`. Tanpa navigasi aplikasi; tautan ke beranda dan kebijakan privasi boleh. Panel samping desainmu (`auth-split-layout.tsx`) bisa dipakai di sini.
+
+**GoogleButtonView** — hanya Google. Sibuk: "Menghubungkan...". `failed` juga dipakai saat proses masuk gagal setelah kembali dari Google.
 
 **ConsentView** — dua centang; tombol mati sampai keduanya dicentang; `text` ditampilkan apa adanya.
 
-**PracticeHeaderView** — sapaan, "Sisa sesi latihan 24 jam ini: x dari y", tautan `/riwayat` dan `/akun`, serta tombol keluar yang bentuknya tetap:
-```tsx
-<form action="/auth/keluar" method="post"><button type="submit">Keluar</button></form>
-```
-`name` bisa berupa alamat email panjang: harus membungkus.
+**PracticeHeaderView** — sapaan dan "Sisa sesi latihan 24 jam ini: x dari y". Saat `remaining` 0 tambahkan "Kuota habis. Coba lagi setelah 24 jam dari sesi pertama hari ini." `name` bisa berupa alamat email panjang: harus membungkus.
+
+**SessionHeaderView** — nama latihan, lalu `settings · date` lebih kecil. Bukan `<h1>` (judul halaman ada di laporan atau tanya jawab).
+
+**StatusView** — satu pesan dengan `role` sesuai `tone`; `busy` boleh diberi animasi memuat (hormati `prefers-reduced-motion`). `action` dengan `href` → `<Link>`, dengan `onAction` → `<button>`. Dipakai antara lain untuk: "Memuat pertanyaan", "Menyiapkan laporan", pesan gagal + "Coba lagi", "Sesi ini tidak bisa dilanjutkan" + "Mulai latihan baru", dan percobaan yang tanya jawabnya belum selesai + "Lanjutkan".
 
 **SessionFormView**
 - Urutan: jenis acara → role → tema → durasi → file deck.
@@ -155,9 +162,11 @@ Boleh, asal **opsional** dan tampilan tetap benar tanpa prop itu. Backend hanya 
 
 **PracticeView** — nama + "Ubah nama", `settings`, "Ulangi latihan ini", "Hapus latihan" (konfirmasi ditangani logika), lalu `children`. Pemilih percobaan **hanya bila ada 2 atau lebih** (skor atau "belum selesai", tanggal). Jangan menampilkan klaim "naik/turun sekian poin".
 
-**AccountView** — nama, email, sisa kuota, tombol keluar (form di atas), tautan `/kebijakan-privasi`, dan hapus akun: isian "HAPUS"; tombol mati kecuali `confirmText === "HAPUS"` dan tidak `deleting`.
-
-**AppNavView** — logo (`/logo.png`) ke `/`, "Latihan baru" (`/latihan`), "Riwayat" (`/riwayat`), "Akun" (`/akun`).
+**AccountView** — nama, email, sisa kuota, tautan `/kebijakan-privasi`, tombol keluar yang bentuknya tetap:
+```tsx
+<form action="/auth/keluar" method="post"><button type="submit">Keluar</button></form>
+```
+dan hapus akun: isian "HAPUS"; tombol mati kecuali `confirmText === "HAPUS"` dan tidak `deleting`.
 
 ## 6. Landing page (digabung paling akhir)
 - Tombol hanya menuju halaman yang ada: `/latihan`, `/masuk`, `/kebijakan-privasi`, atau anchor di halaman itu sendiri.
@@ -182,7 +191,7 @@ Boleh, asal **opsional** dan tampilan tetap benar tanpa prop itu. Backend hanya 
 | `/akun` | Akun |
 | `/kebijakan-privasi` | Kebijakan |
 
-Keadaan memuat dan gagal yang sederhana (mis. "Menyiapkan laporan") ditangani backend. API ada di `dokumen-proyek/05-kontrak-api.yaml`; komponen tampilan tidak memanggilnya.
+Semua halaman setelah login memakai `AppShellView`, kecuali `/persetujuan` yang memakai `AuthLayoutView`. API ada di `dokumen-proyek/05-kontrak-api.yaml`; komponen tampilan tidak memanggilnya.
 
 ## 8. Desain dan aksesibilitas
 - **Nyaman di HP (mulai lebar 360 px) dan desktop.** Ini nilai utama kategori website. Tidak ada gulir ke samping.

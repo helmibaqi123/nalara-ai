@@ -24,6 +24,25 @@ export type ConsentViewProps = {
   onSubmit: () => void;
 };
 
+/** Kerangka halaman setelah login: navigasi (logo, Latihan baru, Riwayat, Akun) lalu isi. */
+export type AppShellViewProps = { children: ReactNode };
+
+/** Kerangka halaman masuk dan persetujuan (tanpa navigasi aplikasi). */
+export type AuthLayoutViewProps = { title: string; children: ReactNode };
+
+/** Pesan satu baris untuk memuat, gagal, atau keadaan khusus, dengan satu tombol/tautan opsional. */
+export type StatusViewProps = {
+  message: string;
+  /** "status" = info atau memuat (role="status"); "alert" = gagal (role="alert"). */
+  tone: "status" | "alert";
+  busy?: boolean;
+  /** Ada `href` → tautan; ada `onAction` → tombol. */
+  action?: { label: string; href?: string; onAction?: () => void };
+};
+
+/** Bagian atas halaman sesi. settings: "Sidang · Dosen penguji · Teknik · 5 menit"; date sudah berbentuk teks. */
+export type SessionHeaderViewProps = { name: string; settings: string; date: string };
+
 export type PracticeHeaderViewProps = { name: string; remaining: number; dailyLimit: number };
 
 export type SessionFormValues = { eventType: string; role: string; theme: string; minutes: string };

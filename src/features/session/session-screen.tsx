@@ -63,7 +63,10 @@ export function SessionScreen({ sessionId, status, practiceId, practiceName }: P
   }
   return (
     <section className="flex flex-col gap-3">
-      <p>Sesi ini belum sampai ke tanya jawab dan tidak bisa dilanjutkan dari sini, karena file PDF tidak disimpan.</p>
+      <p>
+        Sesi ini tidak bisa dilanjutkan: berhenti sebelum tanya jawab (file PDF tidak disimpan), atau tanya jawabnya
+        ditinggalkan lebih dari tujuh hari.
+      </p>
       <Link href="/latihan" className="underline">Mulai latihan baru</Link>
     </section>
   );

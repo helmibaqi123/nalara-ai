@@ -68,7 +68,7 @@ Kira-kira 8–12 panggilan LLM dan 4–9 panggilan STT per sesi.
 ```
 src/
   app/(public)/      beranda, masuk, kebijakan-privasi
-  app/(app)/         persetujuan, latihan, sesi/[id], riwayat
+  app/(app)/         persetujuan, latihan, sesi/[id], riwayat, riwayat/[id], akun
   app/api/v1/        route handler (tipis)
   features/          komponen + hook per fitur
   lib/analysis/      FUNGSI MURNI: metrik dan skor

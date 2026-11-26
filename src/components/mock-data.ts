@@ -1,6 +1,12 @@
 // Data tiruan untuk merancang tampilan di /pratinjau. Bukan data pengguna sungguhan.
 import type { AspectScore, Practice, PreviousAdvice, Report, SlideMetric, StructureItem } from "@/components/types";
 
+export const mockSessionHeader = {
+  name: "PantauKolam",
+  settings: "Lomba / kompetisi · Juri lomba · Teknik · 5 menit",
+  date: "27 Nov 2026",
+};
+
 export const mockPreviousAdvice: PreviousAdvice = {
   attempt_number: 1,
   total_score: 62,

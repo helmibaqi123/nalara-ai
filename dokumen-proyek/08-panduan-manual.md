@@ -15,6 +15,7 @@
 7. Unduh template proposal dan surat orisinalitas: https://drive.google.com/drive/folders/1o53aIbEjoNmFIEcPOp-G_ncghdqOWBpq
 
 ### B. Repo GitHub
+Riwayat git semua branch sudah dipindai 27 Nov: tidak ada key asli maupun `.env` selain `.env.example`. Saat repo publik, semua branch ikut terlihat (termasuk `frontend` dan `uiux` beserta gambar desainnya), juga email penulis di setiap commit.
 1. Buka repo → **Settings → General → Danger Zone → Change repository visibility** → pastikan **Public**.
 2. **Settings → Advanced Security** (atau *Code security*) → aktifkan **Secret scanning** dan **Push protection**.
 

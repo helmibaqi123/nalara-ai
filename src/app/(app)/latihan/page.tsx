@@ -1,7 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { AppNav } from "@/features/nav/app-nav";
 import { PracticeFlow, type RepeatSource } from "@/features/practice/practice-flow";
 import { getOptionalUser } from "@/lib/auth";
 import { CONSENT_VERSION } from "@/lib/consent";
@@ -43,29 +42,12 @@ export default async function LatihanPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Image src="/logo.png" alt="" width={44} height={44} priority className="shrink-0" />
-          <div className="min-w-0 break-words">
-            <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
-            <p className="text-neutral-600">
-              Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link href="/riwayat" className="underline">
-            Riwayat
-          </Link>
-          <Link href="/akun" className="underline">
-            Akun
-          </Link>
-          <form action="/auth/keluar" method="post">
-            <button type="submit" className="rounded-lg border border-neutral-400 px-4 py-2">
-              Keluar
-            </button>
-          </form>
-        </div>
+      <AppNav />
+      <header className="min-w-0 break-words">
+        <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
+        <p className="text-neutral-600">
+          Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.
+        </p>
       </header>
 
       {remaining === 0 ? (

@@ -122,6 +122,7 @@ Jenis acara magang/KP tidak disediakan (pakai "presentasi proyek" atau "lainnya"
 - AC-26 Pengguna A tidak bisa mengulangi, mengganti nama, atau menghapus latihan pengguna B (404).
 
 ## 7. Batas dan risiko
-- Kuota gratis dibagi semua pengguna: perkiraan sekitar 30 sesi per hari (belum dicek di akun).
-- Akurasi transkripsi bahasa Indonesia dan penangkapan kata penambal belum diuji.
+- Kuota gratis dibagi semua pengguna: Gemini 500 permintaan per hari, sekitar 40–60 sesi utuh per hari.
+- Transkripsi dan kata penambal baru diuji pada beberapa rekaman satu pembicara (kata penambal 4 dari 4 dengan pancingan); belum diuji pada banyak pembicara.
 - Ambang belum dikalibrasi.
+- Menghapus akun lalu masuk lagi memulai kuota baru (diterima).

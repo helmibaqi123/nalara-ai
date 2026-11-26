@@ -22,8 +22,11 @@ rectangle "AI Penguji" {
   usecase "Tanya jawab lisan" as UC7
   usecase "Jawab pertanyaan lanjutan" as UC8
   usecase "Lihat laporan dan bukti" as UC9
-  usecase "Lihat riwayat" as UC10
-  usecase "Hapus sesi atau akun" as UC11
+  usecase "Lihat riwayat latihan" as UC10
+  usecase "Hapus latihan atau akun" as UC11
+  usecase "Ulangi latihan" as UC12
+  usecase "Ubah nama latihan" as UC13
+  usecase "Pakai deck contoh" as UC14
 }
 
 Mahasiswa --> UC1
@@ -36,6 +39,10 @@ Mahasiswa --> UC10
 Mahasiswa --> UC11
 UC3 ..> UC4 : <<include>>
 UC6 ..> UC5 : <<include>>
+UC14 ..> UC3 : <<extend>>
+UC12 ..> UC10 : <<extend>>
+UC13 ..> UC10 : <<extend>>
+UC12 ..> UC3 : <<include>>
 UC8 ..> UC7 : <<extend>>
 UC1 --> Google
 UC4 --> LLM
@@ -54,7 +61,7 @@ flowchart TD
   B -- Tidak --> C[Login Google] --> D{Sudah setuju?}
   B -- Ya --> D
   D -- Tidak --> E[Isi persetujuan] --> F
-  D -- Ya --> F[Isi form: acara, role, tema, durasi, deck PDF]
+  D -- Ya --> F[Isi form: acara, role, tema, durasi, deck PDF atau deck contoh]
   F --> G{Kuota tersisa?}
   G -- Tidak --> G1[Tampilkan waktu kuota pulih] --> Z([Selesai])
   G -- Ya --> H[Browser membaca deck]
@@ -72,14 +79,38 @@ flowchart TD
   O --> P[Transkripsi, audio dihapus]
   P --> Q[Metrik, tinjauan LLM, susun pertanyaan]
   Q --> R[Penguji membacakan pertanyaan]
-  R --> S[Jawab lisan]
+  R --> S[Jawab lisan, maks. 2 menit]
   S --> T[Transkripsi dan penilaian ceklis]
   T --> U{Perlu lanjutan?}
   U -- Ya --> R2[Pertanyaan lanjutan] --> S
   U -- Tidak --> V{Pertanyaan habis?}
   V -- Tidak --> R
   V -- Ya --> W[Kode menghitung skor, LLM menulis saran]
-  W --> X[Tampilkan laporan, hapus teks deck] --> Z
+  W --> X[Tampilkan laporan, hapus teks deck, simpan ke riwayat]
+  X --> Y{Pilihan}
+  Y -- Selesai --> Y1[Beri nama latihan] --> Z
+  Y -- Ulangi --> Y2[Pengaturan terkunci, tampilkan 3 saran sebelumnya] --> F
+```
+
+## Activity: riwayat dan ulangi latihan
+```mermaid
+flowchart TD
+  A([Buka Riwayat]) --> B[Daftar latihan, terbaru di atas]
+  B --> C[Cari nama atau saring jenis acara]
+  C --> D[Buka satu latihan]
+  D --> E{Jumlah percobaan >= 2?}
+  E -- Ya --> E1[Pilih percobaan] --> F
+  E -- Tidak --> F{Tanya jawab selesai?}
+  F -- Ya --> G[Laporan lengkap percobaan itu]
+  F -- Tidak --> H[Lanjutkan tanya jawab]
+  D --> I[Ubah nama]
+  D --> J[Ulangi: unggah deck lagi, pengaturan sama, kuota terpakai]
+  D --> K[Hapus latihan beserta semua percobaan]
+  G --> Z([Selesai])
+  H --> Z
+  I --> Z
+  J --> Z
+  K --> Z
 ```
 
 ## Activity: pemeriksaan deck

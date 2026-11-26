@@ -79,7 +79,7 @@ Index: (`user_id`, `created_at` desc).
 ```
 draft → deck_checked → analyzing_presentation → qa_in_progress → scoring → completed
 ```
-`deck_checked → draft` (ganti deck) · gagal → `failed` (+`failed_stage`, bisa diulang) · tidak aktif 24 jam → `abandoned`.
+`deck_checked → draft` (ganti deck) · gagal → `failed` (+`failed_stage`, bisa diulang) · berhenti sebelum tanya jawab dan tidak aktif 24 jam, atau tanya jawab/penilaian tidak aktif 7 hari → `abandoned` (isi dikosongkan oleh cron harian, `lib/cleanup.ts`).
 Transisi dicek kode; update memakai `WHERE id = $1 AND status = $expected`.
 
 ## 4. Migration
@@ -98,6 +98,8 @@ Sudah diterapkan 26 Nov ke proyek `seventx`; file di `supabase/migrations/` bera
 | Data | Disimpan sampai |
 |---|---|
 | File PDF | tidak pernah disimpan |
-| Teks slide | sesi selesai atau ditinggalkan |
-| Audio | segera dihapus setelah transkripsi (yatim maks. 24 jam) |
-| Transkrip, bukti | pengguna menghapus sesi/akun |
+| Teks slide | laporan jadi atau sesi ditinggalkan |
+| Nama latihan (`sessions.title`) | pengguna menghapus latihan/akun |
+| Audio | segera dihapus setelah transkripsi (yang tertinggal disapu cron setelah 24 jam) |
+| `idempotency_keys` | 24 jam |
+| Transkrip, bukti | pengguna menghapus latihan/akun |
