@@ -116,7 +116,8 @@ export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
   }, [pdf, slide]);
 
   const overTime = elapsed > targetSec * 1000;
-  const button = "rounded-lg border border-neutral-400 px-4 py-3 disabled:opacity-40";
+  const button = "rounded-lg border border-neutral-400 px-3 py-3 disabled:opacity-40";
+  const main = "w-full rounded-lg px-5 py-3 text-white sm:ml-auto sm:w-auto";
 
   return (
     <section className="flex flex-col gap-3">
@@ -128,21 +129,24 @@ export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
         <canvas ref={canvas} className="block h-auto w-full" aria-label={`Slide ${slide} dari ${pdf.numPages}`} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={button} onClick={() => go(slide - 1)} disabled={slide === 1}>
-          Sebelumnya
-        </button>
-        <span>
-          Slide {slide} / {pdf.numPages}
-        </span>
-        <button type="button" className={button} onClick={() => go(slide + 1)} disabled={slide === pdf.numPages}>
-          Berikutnya
-        </button>
+        {/* Tombol pindah slide tetap sebaris di HP karena paling sering ditekan. */}
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start sm:gap-3">
+          <button type="button" className={button} onClick={() => go(slide - 1)} disabled={slide === 1}>
+            Sebelumnya
+          </button>
+          <span className="whitespace-nowrap">
+            Slide {slide} / {pdf.numPages}
+          </span>
+          <button type="button" className={button} onClick={() => go(slide + 1)} disabled={slide === pdf.numPages}>
+            Berikutnya
+          </button>
+        </div>
         {recording ? (
-          <button type="button" onClick={stop} className="ml-auto rounded-lg bg-red-700 px-5 py-3 text-white">
+          <button type="button" onClick={stop} className={`bg-red-700 ${main}`}>
             Selesai presentasi
           </button>
         ) : (
-          <button type="button" onClick={start} className="ml-auto rounded-lg bg-neutral-900 px-5 py-3 text-white">
+          <button type="button" onClick={start} className={`bg-neutral-900 ${main}`}>
             Mulai presentasi
           </button>
         )}

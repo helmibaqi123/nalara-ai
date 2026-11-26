@@ -19,7 +19,7 @@ export function QaView(props: QaViewProps) {
   }[phase];
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 break-words">
       <p className="text-sm text-neutral-600">
         Pertanyaan {Math.min(answeredCount + 1, targetCount)} dari {targetCount}
         {isFollowup && " (lanjutan)"}

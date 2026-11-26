@@ -44,9 +44,9 @@ export default async function LatihanPage({ searchParams }: { searchParams: Prom
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Image src="/logo.png" alt="" width={44} height={44} priority />
-          <div>
+        <div className="flex min-w-0 items-center gap-3">
+          <Image src="/logo.png" alt="" width={44} height={44} priority className="shrink-0" />
+          <div className="min-w-0 break-words">
             <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
             <p className="text-neutral-600">
               Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.

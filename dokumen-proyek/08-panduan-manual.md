@@ -209,24 +209,36 @@ Yang perlu dilaporkan: suara penguji tidak terdengar, pertanyaan atau penilaian 
 2. Untuk tiap sesi, catat: pertanyaan masuk akal? skor sesuai penampilan? kutipan bukti benar? transkrip akurat?
 3. Sertakan satu sesi dengan jawaban sengaja buruk, lalu bandingkan skornya.
 
-## Langkah 6 — Submit
+## Langkah 6 — Uji fitur akhir dan submit
 
-### 6.1 Cron
+### 6.1 Uji fitur (di alamat produksi, laptop dan HP)
+Kalau kuota sesi habis, lihat 4.5. Catat perangkat, browser, dan pesan yang muncul bila gagal.
+1. **Deck contoh:** buat latihan → **Pakai deck contoh** (Lomba, Juri lomba, Teknik) → selesaikan satu sesi.
+2. **Batas jawaban:** pada satu pertanyaan, biarkan rekaman berjalan. Pada 1:30 muncul peringatan, pada 2:00 jawaban terkirim sendiri.
+3. **Nama:** setelah laporan, tekan **Selesai** → ubah nama → **Simpan dan selesai** → kartu di Riwayat memakai nama itu.
+4. **Ulangi:** buka latihan → **Ulangi latihan ini**. Isian terkunci dan saran sebelumnya tampil. Setelah selesai, kartu menunjukkan 2 percobaan dan kedua laporan bisa dipilih.
+5. **Cari:** ketik sebagian nama, lalu saring menurut jenis acara.
+6. **Hapus latihan:** hapus satu latihan uji → hilang dari Riwayat; di Supabase → **Table Editor → sessions** barisnya tidak ada.
+7. **Hapus akun:** pakai akun Google kedua, **bukan akun utama**. Akun → ketik HAPUS → kembali ke beranda; di Supabase → **Authentication → Users** akun itu hilang.
+8. **HP:** izin mikrofon diminta, suara penguji terdengar, tombol pindah slide mudah ditekan, tidak ada gulir ke samping. Coba layar tegak dan mendatar. Bila ada iPhone, coba juga di Safari.
+9. **Alamat salah:** saat sudah masuk, buka `<alamat>/tidak-ada` → "Halaman tidak ditemukan".
+
+### 6.2 Cron
 1. Buat string acak ≥ 32 karakter: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 2. Isi sebagai `CRON_SECRET` di `.env.local` dan Vercel.
 
-### 6.2 Review bagian sensitif
+### 6.3 Review bagian sensitif
 Baca daftar di `06-keamanan-dan-privasi.md` §6 bersama asisten, terutama kebijakan RLS dan halaman privasi.
 
-### 6.3 Proposal
+### 6.4 Proposal
 1. Pakai template panitia **tanpa mengubah struktur**, maksimal 25 halaman (di luar cover, daftar pustaka, lampiran).
 2. Diagram Use Case dan Activity: `09-diagram.md`. Wireframe/mockup: tangkapan layar aplikasi.
 3. Data masalah dan landasan penilaian: `02-landasan-penilaian.md` (cek sumber sebelum mengutip).
 
-### 6.4 Video
+### 6.5 Video
 Maksimal 5 menit, unggah ke YouTube, judul: `Nama Tim | SoftDev - SEVENT X National Competition`. Rekam alur utuh; jangan tampilkan key, email, atau dashboard.
 
-### 6.5 Surat dan submit
+### 6.6 Surat dan submit
 1. Isi surat pernyataan orisinalitas dari template.
 2. Submit di sevent.zetech.id: URL website, link repo GitHub, proposal, surat, link video.
 3. **Submit sedini mungkin** (waktu submit menjadi penentu bila skor sama).

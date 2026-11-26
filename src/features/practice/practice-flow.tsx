@@ -233,8 +233,8 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
   const locked = sessionId !== null || repeat !== undefined;
 
   return (
-    <div className="flex flex-col gap-5">
-      {repeat && (step === "form" || step === "mic") && (
+    <div className="flex flex-col gap-5 break-words">
+      {repeat &&(step === "form" || step === "mic") && (
         <>
           <p>
             Mengulang <strong>{repeat.name}</strong>. Pengaturannya sama; unggah deck (boleh yang sudah diperbaiki).{" "}

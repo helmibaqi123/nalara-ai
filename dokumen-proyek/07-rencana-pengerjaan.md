@@ -74,7 +74,7 @@ Dikerjakan berurutan:
 - [x] 6.5 Cron: hapus `idempotency_keys` > 24 jam, audio yatim, teks deck terbengkalai; tandai `abandoned`
 - [x] 6.6 Deck contoh
 - [x] 6.7 Header keamanan, halaman tidak ditemukan dan error, privasi dicocokkan, README
-- [ ] 6.8 Uji tampilan HP dan desktop
+- [x] 6.8 Uji tampilan HP (360 px) dan desktop dengan data contoh; uji di HP asli oleh pemilik (panduan 6.1)
 - [ ] 6.9 Brief untuk tim frontend, lalu pasang desainnya
 
 Semua halaman memakai desain sederhana; desain akhir oleh tim frontend.
