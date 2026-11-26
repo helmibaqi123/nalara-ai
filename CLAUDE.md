@@ -17,6 +17,12 @@ Next.js 16 App Router (`proxy.ts`, bukan `middleware.ts`) · TypeScript strict �
 - `modul-penilaian/` bobot, ambang, jenis acara, tema, role · `prompt-ai/` prompt terversi
 - `supabase/migrations/` SQL
 
+## Command
+```
+npm run dev    npm run lint    npm run typecheck    npm run test    npm run build
+```
+Versi Next.js ini punya perubahan besar: baca panduan di `node_modules/next/dist/docs/` sebelum menulis kode Next.js.
+
 ## Konvensi
 - File `kebab-case.ts`, komponen `PascalCase.tsx`, fungsi `camelCase`, kolom DB `snake_case`.
 - Route handler: `parse (zod .strict()) → requireUser() → getOwnedSession() → lib → json()`. Tanpa logika bisnis di route.

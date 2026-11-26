@@ -2,10 +2,12 @@
 
 Simulator penguji berbasis AI untuk mahasiswa: unggah deck PDF, presentasi dengan suara, jawab pertanyaan lisan dari penguji AI, lalu terima skor per aspek beserta bukti dan saran. Sub-tema SDG 4 (Quality Education).
 
-> Status: perancangan selesai, pengembangan aplikasi dimulai.
+> Status: fondasi aplikasi jadi (langkah 2 dari 6).
 
 ## Struktur
 ```
+src/                           aplikasi Next.js (halaman, API, lib)
+tests/                         test Vitest
 dokumen-proyek/
   01-kebutuhan-produk.md       apa yang dibangun
   02-landasan-penilaian.md     apa yang dinilai, bobot, ambang, sumber
@@ -26,4 +28,16 @@ CLAUDE.md                      aturan untuk AI coding
 Next.js 16 · TypeScript · Tailwind · Supabase · Vercel · Groq Whisper · Google Gemini
 
 ## Menjalankan
-Diisi setelah fondasi aplikasi jadi (langkah 2).
+Perlu Node.js 22 atau lebih baru.
+
+```
+npm ci
+npm run dev          # http://localhost:3000
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+Endpoint saat ini: `GET /api/v1/health`, `GET /api/v1/modules`.
+File `.env.local` (salinan `.env.example`) baru dibutuhkan mulai langkah 3.

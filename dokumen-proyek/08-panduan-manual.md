@@ -24,16 +24,27 @@
 3. Beri tahu bila ada yang tidak sesuai. File terhapus masih bisa dipulihkan: `git restore <path>`.
 
 ## Langkah 2 — Deploy ke Vercel
-Dikerjakan setelah kode fondasi di-push ke GitHub.
+
+### 2.1 Gabungkan branch ke `main`
+Kode fondasi ada di branch `setup/fondasi-nextjs`. Vercel menerbitkan `main`, jadi gabungkan dulu (atau minta asisten menggabungkannya).
+1. Buka halaman repo di GitHub → muncul tombol **Compare & pull request** (atau tab **Pull requests → New pull request**, `base: main`, `compare: setup/fondasi-nextjs`).
+2. **Create pull request** → **Merge pull request** → **Confirm merge**.
+3. Di komputer: `git switch main` lalu `git pull`.
+
+### 2.2 Import ke Vercel (repo boleh masih private)
 1. Buka https://vercel.com → **Sign up / Log in** dengan GitHub (paket Hobby).
 2. **Add New… → Project** → cari `PitchLab-AI` → **Import**. Bila repo tidak muncul: **Adjust GitHub App Permissions** dan beri akses ke repo itu.
-3. Biarkan **Framework Preset: Next.js** dan Root Directory `./`.
+3. Biarkan **Framework Preset: Next.js**, Root Directory `./`, dan perintah build bawaan.
 4. Environment Variables: belum perlu di langkah ini.
 5. Klik **Deploy**, tunggu sampai selesai.
-6. Salin alamat `https://….vercel.app` dan kirim ke asisten.
-7. Buka `<alamat>/api/v1/health` untuk memastikan hidup.
+6. **Settings → Functions → Function Region**: pilih **Singapore (sin1)** agar dekat dengan database, lalu **Redeploy**.
+7. Salin alamat produksi `https://….vercel.app` dan kirim ke asisten.
 
-Bila build gagal: buka **Deployments → klik yang gagal → Build Logs**, salin pesan errornya (periksa tidak ada secret di dalamnya).
+### 2.3 Cek
+- `<alamat>/` menampilkan "AI Penguji" dan 6 jenis acara (cek juga di HP).
+- `<alamat>/api/v1/health` menampilkan `"status":"ok"`.
+
+Bila build gagal: **Deployments → klik yang gagal → Build Logs**, salin pesan errornya (periksa tidak ada secret di dalamnya).
 
 ## Langkah 3 — Supabase dan login Google
 

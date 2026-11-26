@@ -16,11 +16,11 @@
 - [x] File yang tidak relevan dihapus
 
 ## Langkah 2 — Fondasi Next.js + deploy
-- [ ] Next.js 16, TypeScript strict, Tailwind, ESLint, Vitest
-- [ ] `lib/env`, `lib/errors`, `lib/logger`
-- [ ] Loader `modul-penilaian/` dengan validasi zod + test (bobot berjumlah 1)
-- [ ] `GET /api/v1/health`, `GET /api/v1/modules`, halaman beranda sederhana
-- [ ] Deploy Vercel
+- [x] Next.js 16, TypeScript strict, Tailwind, ESLint, Vitest
+- [x] `lib/env`, `lib/errors`, `lib/logger`
+- [x] Loader `modul-penilaian/` dengan validasi zod + test (bobot berjumlah 1)
+- [x] `GET /api/v1/health`, `GET /api/v1/modules`, halaman beranda sederhana
+- [ ] Deploy Vercel (manual)
 
 Selesai jika lint, typecheck, test, build hijau dan link publik bisa dibuka.
 

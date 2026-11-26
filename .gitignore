@@ -34,3 +34,6 @@ calibration-data/
 !.vscode/extensions.json
 .idea/
 .vercel
+
+# dibuat otomatis oleh Next.js
+next-env.d.ts

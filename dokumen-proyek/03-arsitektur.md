@@ -66,7 +66,7 @@ src/
   lib/analysis/      FUNGSI MURNI: metrik dan skor
   lib/ai/            llm-client, stt-client, prompts, schemas, evidence-check
   lib/supabase/      server, browser, admin (server-only)
-  lib/               env, errors, logger, quota
+  lib/               env, errors, logger, modules, quota
   proxy.ts           refresh sesi, proteksi rute
 modul-penilaian/     bobot, ambang, jenis acara, tema, role
 prompt-ai/           prompt terversi
