@@ -8,8 +8,9 @@ export const mockSlides: SlideMetric[] = [
 ];
 
 export const mockStructure: StructureItem[] = [
-  { id: "section:latar belakang", pass: true, slide_no: 1, note: "Masalah dijelaskan." },
-  { id: "section:kesimpulan", pass: false, slide_no: null, note: "Belum ada slide kesimpulan." },
+  { id: "section:latar_belakang", label: "Latar belakang", pass: true, slide_no: 1, note: "Masalah dijelaskan." },
+  { id: "section:kesimpulan", label: "Kesimpulan", pass: false, slide_no: null, note: "tidak terbaca di teks slide" },
+  { id: "sections_ordered", label: "Urutan bagian", pass: true, slide_no: null, note: "Urutan bagian runtut." },
 ];
 
 const aspect = (

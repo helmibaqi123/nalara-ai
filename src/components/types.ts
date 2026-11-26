@@ -45,7 +45,11 @@ export type SessionFormViewProps = {
 };
 
 export type Relevance = "sesuai" | "sebagian" | "tidak";
-export type StructureItem = { id: string; pass: boolean; slide_no: number | null; note: string };
+/**
+ * label = nama bagian untuk ditampilkan (jangan tampilkan id).
+ * id "sections_ordered" menilai urutan: pass true = runtut, slide_no selalu null.
+ */
+export type StructureItem = { id: string; label: string; pass: boolean; slide_no: number | null; note: string };
 
 export type DeckReviewViewProps = {
   slides: SlideMetric[];

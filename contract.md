@@ -101,6 +101,13 @@ Komponen yang memakai `onClick` dan sejenisnya dipakai dari Client Component; ta
 - Wajib tampil: "Jangan unggah materi rahasia atau data pribadi."
 - `locked` = semua isian mati kecuali file. Tombol mati bila `!canSubmit` atau `busy`.
 
+**DeckReviewView**
+- Susunan ditampilkan memakai `label`, bukan `id`. Status ditulis dengan teks ("ada (slide n)" / "tidak terbaca"), bukan warna saja.
+- Butir `id === "sections_ordered"` ditulis "runtut" / "perlu dirapikan".
+- `relevance === "tidak"`: tombol lanjut berbunyi "Tetap lanjut". `relevance === null`: tulis bahwa penilaian AI belum tersedia.
+
+**Logo** ada di `public/logo.png`; pakai di navbar beranda (`<Image src="/logo.png" ... />`).
+
 **PracticeHeaderView** — tombol keluar harus tetap:
 ```tsx
 <form action="/auth/keluar" method="post"><button type="submit">Keluar</button></form>
@@ -121,7 +128,7 @@ Komponen yang memakai `onClick` dan sejenisnya dipakai dari Client Component; ta
 | `/` | Beranda | ada |
 | `/masuk` | Masuk Google | ada |
 | `/persetujuan` | Persetujuan 18+ dan data | ada |
-| `/latihan` | Form → hasil deck → tes mic → presentasi → unggah | ada (tampilan sementara) |
+| `/latihan` | Form → hasil deck → tes mic → presentasi → unggah → analisis → pertanyaan pertama | ada (tampilan sementara) |
 | `/sesi/[id]` | Analisis → tanya jawab → laporan | belum |
 | `/riwayat` | Daftar sesi | belum |
 | `/kebijakan-privasi` | Kebijakan | ada |
@@ -133,8 +140,8 @@ Komponen cukup menampilkan string `error` dari props.
 | Endpoint | Status |
 |---|---|
 | `GET /api/v1/health`, `GET /api/v1/modules`, `GET /api/v1/me`, `POST /api/v1/me/consents` | ada |
-| `POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../recordings` | ada |
-| `POST .../presentation`, tanya jawab, laporan, riwayat, hapus | belum |
+| `POST /api/v1/sessions`, `GET /api/v1/sessions/{id}`, `POST .../deck`, `POST .../deck/override`, `POST .../recordings`, `POST .../presentation` | ada |
+| Menjawab pertanyaan, laporan, riwayat, hapus | belum |
 
 Rincian: `dokumen-proyek/05-kontrak-api.yaml`.
 
