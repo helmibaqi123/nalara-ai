@@ -6,6 +6,7 @@ import { analyzeSlide } from "@/lib/analysis/deck-metrics";
 import { CONSENT_KINDS, CONSENT_VERSION } from "@/lib/consent";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
+import { ANSWER_MAX_MS } from "@/lib/limits";
 import { log } from "@/lib/logger";
 import { content, EVENT_TYPE_IDS, readabilityThresholds, ROLE_IDS, THEME_IDS } from "@/lib/modules";
 import type { AdminClient } from "@/lib/supabase/admin";
@@ -49,7 +50,12 @@ const audioFile = {
 
 export const recordingSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("presentation"), ...audioFile }),
-  z.strictObject({ kind: z.literal("answer"), qa_turn_id: z.uuid(), ...audioFile }),
+  z.strictObject({
+    kind: z.literal("answer"),
+    qa_turn_id: z.uuid(),
+    ...audioFile,
+    duration_ms: z.number().int().min(1000).max(ANSWER_MAX_MS),
+  }),
 ]);
 
 function check(error: unknown): void {

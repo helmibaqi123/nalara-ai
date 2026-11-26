@@ -223,6 +223,28 @@ describe("menjawab", () => {
     });
   });
 
+  it("menolak jawaban lebih dari 2 menit, baik yang dilaporkan maupun yang asli (AC-21)", async () => {
+    const state = await startQa();
+    const turnId = state.current_turn.id;
+    const declared = await recordingRoute(
+      request("POST", { kind: "answer", qa_turn_id: turnId, mime_type: "audio/webm", size_bytes: 100, duration_ms: 121_000 }),
+      context,
+    );
+    expect(declared.status).toBe(400);
+
+    vi.mocked(transcribe).mockResolvedValueOnce({
+      text: "panjang sekali jawabannya",
+      words: [],
+      segments: [],
+      duration_ms: 150_000,
+      dropped_segments: 0,
+    });
+    expect((await answer(turnId)).status).toBe(400);
+    expect(memory.tables.qa_turns[0].status).toBe("asked");
+    expect(memory.storage.size).toBe(0);
+    expect(runAnswerEval).not.toHaveBeenCalled();
+  });
+
   it("menolak rekaman untuk pertanyaan yang sudah dijawab", async () => {
     const state = await startQa();
     await answer(state.current_turn.id);

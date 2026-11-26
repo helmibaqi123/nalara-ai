@@ -100,6 +100,8 @@ export type QaViewProps = {
   isFollowup: boolean;
   phase: QaPhase;
   elapsedMs: number;
+  /** Batas panjang jawaban; tampilkan hitungan dan peringatan menjelang habis. */
+  maxMs: number;
   error: string | null;
   onReplay: () => void;
   onStartAnswer: () => void;

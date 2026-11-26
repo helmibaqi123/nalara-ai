@@ -1,17 +1,20 @@
 // Tampilan sementara; digantikan komponen QaView dari frontend (props sama, lihat contract.md).
 import type { QaViewProps } from "@/components/types";
 import { formatClock } from "@/features/recording/media";
+import { ANSWER_WARNING_MS } from "@/lib/limits";
 
 const primary = "rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50";
 const secondary = "rounded-lg border border-neutral-400 px-5 py-3 disabled:opacity-50";
 
 export function QaView(props: QaViewProps) {
-  const { answeredCount, targetCount, questionText, isFollowup, phase, elapsedMs, error } = props;
+  const { answeredCount, targetCount, questionText, isFollowup, phase, elapsedMs, maxMs, error } = props;
   const idle = phase === "speaking" || phase === "ready";
+  const minutes = Math.round(maxMs / 60_000);
+  const warning = phase === "recording" && maxMs - elapsedMs <= ANSWER_WARNING_MS;
   const status = {
     speaking: "Penguji membacakan pertanyaan.",
-    ready: "Tekan Mulai jawab saat kamu siap.",
-    recording: `Merekam jawabanmu, ${formatClock(elapsedMs)}.`,
+    ready: `Tekan Mulai jawab saat kamu siap. Maksimal ${minutes} menit per jawaban.`,
+    recording: "Merekam jawabanmu.",
     thinking: "Penguji sedang berpikir.",
   }[phase];
 
@@ -23,6 +26,16 @@ export function QaView(props: QaViewProps) {
       </p>
       <p className="rounded-lg border border-neutral-300 p-4 text-lg">{questionText}</p>
       <p role="status">{status}</p>
+      {phase === "recording" && (
+        <p className="font-mono text-lg">
+          {formatClock(Math.min(elapsedMs, maxMs))} dari {formatClock(maxMs)}
+        </p>
+      )}
+      {warning && (
+        <p role="alert" className="font-medium text-red-700">
+          Waktu hampir habis: jawaban terkirim otomatis.
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
         {idle && (
           <>

@@ -7,10 +7,9 @@ import { ApiError, getJson, postJson, toApiError } from "@/features/practice/api
 import { QaView } from "@/features/qa/qa-view";
 import { speak, stopSpeaking } from "@/features/qa/speech";
 import { canRecord, pickMimeType, type AudioMime } from "@/features/recording/media";
+import { ANSWER_MAX_MS } from "@/lib/limits";
 import type { QaState } from "@/lib/qa";
 import { createClient } from "@/lib/supabase/browser";
-
-const ANSWER_MAX_MS = 180_000;
 
 type Pending = { turnId: string; recordingId: string; delayMs: number; key: string };
 
@@ -154,7 +153,8 @@ export function QaSession({ sessionId, onFinished }: { sessionId: string; onFini
     instance.ondataavailable = (event) => chunks.push(event.data);
     instance.onstop = () => {
       if (timer.current) clearInterval(timer.current);
-      const durationMs = Math.round(performance.now() - started);
+      // Henti otomatis bisa melewati batas beberapa ratus milidetik.
+      const durationMs = Math.min(Math.round(performance.now() - started), ANSWER_MAX_MS);
       if (durationMs < 1000) {
         setError(new ApiError("Jawaban terlalu singkat. Coba lagi."));
         setPhase("ready");
@@ -213,6 +213,7 @@ export function QaSession({ sessionId, onFinished }: { sessionId: string; onFini
         isFollowup={turn.is_followup}
         phase={phase}
         elapsedMs={elapsed}
+        maxMs={ANSWER_MAX_MS}
         error={error?.message ?? null}
         onReplay={() => void read(turn.question_text)}
         onStartAnswer={() => void startAnswer()}

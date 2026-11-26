@@ -67,7 +67,7 @@ Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
 
 ## Langkah 6 — Rapikan + submit
 Dikerjakan berurutan:
-- [ ] 6.1 Batas jawaban 2 menit (hitungan, peringatan, kirim otomatis, ditegakkan server)
+- [x] 6.1 Batas jawaban 2 menit (hitungan, peringatan, kirim otomatis, ditegakkan server)
 - [ ] 6.2 Migration: kolom penghubung percobaan dan nama latihan (disetujui pemilik 27 Nov)
 - [ ] 6.3 Riwayat per latihan, halaman latihan, nama, ulangi, pencarian (PRD §4a)
 - [ ] 6.4 Hapus latihan dan hapus akun (halaman Akun)

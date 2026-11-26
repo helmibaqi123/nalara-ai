@@ -11,6 +11,7 @@ import type { AnswerEvaluation } from "@/lib/analysis/scoring";
 import type { Segment } from "@/lib/analysis/speech-metrics";
 import { audioMissing, downloadAudio, removeAudio } from "@/lib/audio-storage";
 import { AppError } from "@/lib/errors";
+import { ANSWER_GRACE_MS, ANSWER_MAX_MS } from "@/lib/limits";
 import { log } from "@/lib/logger";
 import { getOwnedSession } from "@/lib/sessions";
 import type { AdminClient } from "@/lib/supabase/admin";
@@ -176,6 +177,11 @@ async function transcribeAnswer(
     fallbackDurationMs: recording.duration_ms ?? 0,
     record: usageRecorder(db, userId, session.id),
   });
+  // Panjang audio asli diperiksa, bukan hanya angka yang dilaporkan browser (AC-21).
+  if (result.duration_ms > ANSWER_MAX_MS + ANSWER_GRACE_MS) {
+    await removeAudio(db, userId, session.id, recording, "failed");
+    throw new AppError("VALIDATION_ERROR", "Jawaban melebihi 2 menit. Rekam ulang.");
+  }
 
   // Jeda sampai bicara = jeda sebelum menekan tombol + hening di awal rekaman.
   const silence = input.pre_record_delay_ms + (result.words[0]?.start_ms ?? recording.duration_ms ?? 0);

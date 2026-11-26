@@ -469,7 +469,7 @@ components:
         qa_turn_id: { type: [string, 'null'], format: uuid, description: Wajib jika kind=answer }
         mime_type: { type: string, enum: [audio/webm, audio/mp4, audio/ogg, audio/wav] }
         size_bytes: { type: integer, minimum: 1, maximum: 26214400 }
-        duration_ms: { type: integer, minimum: 1000, maximum: 1080000 }
+        duration_ms: { type: integer, minimum: 1000, maximum: 1080000, description: 'Untuk kind=answer maksimal 120000; panjang audio asli juga diperiksa' }
 
     PresentationSubmit:
       type: object
