@@ -48,33 +48,72 @@ Bila build gagal: **Deployments → klik yang gagal → Build Logs**, salin pesa
 
 ## Langkah 3 — Supabase dan login Google
 
-### 3.1 Proyek Supabase
-Asisten dapat membuatnya lewat konektor Supabase (sudah diizinkan), setelah Anda menyebut organisasi dan menyetujui region Singapura. Bila membuat sendiri:
-1. https://supabase.com → **New project** → region **Southeast Asia (Singapore)** → buat password database dan simpan di tempat aman.
+### 3.1 Proyek Supabase (sudah dibuat 26 Nov)
+Nama `seventx`, region Singapura, URL `https://rfwukpywfyirbdmmafnt.supabase.co`.
+Dashboard: https://supabase.com/dashboard/project/rfwukpywfyirbdmmafnt (organisasi ini terhubung lewat Vercel; bila diminta login, masuk lewat akun Vercel).
 
 ### 3.2 OAuth client di Google Cloud
-Siapkan dulu **Project URL** Supabase (`https://<ref>.supabase.co`).
-1. Buka https://console.cloud.google.com → buat project baru (mis. "AI Penguji").
-2. Buka **Google Auth Platform** → **Branding**: isi nama aplikasi dan email dukungan.
-3. **Audience**: pilih **External**, lalu **Publish app** (status *In production*).
-4. **Data Access**: pastikan hanya `openid`, `userinfo.email`, `userinfo.profile`.
-5. **Clients → Create client** → tipe **Web application**.
-6. **Authorized JavaScript origins**: `http://localhost:3000` dan alamat Vercel Anda.
-7. **Authorized redirect URIs**: `https://<ref>.supabase.co/auth/v1/callback`
-8. **Create**, lalu salin **Client ID** dan **Client Secret**.
+Buka https://console.cloud.google.com → pilih/buat project (mis. "AI Penguji") → menu **Google Auth Platform**. Bila muncul **Get started**, isi nama, email, pilih **External**, lalu selesaikan.
+
+**Branding**
+| Kolom | Isi |
+|---|---|
+| App name | `AI Penguji` |
+| User support email | email Anda (pilih dari daftar) |
+| App logo | **kosongkan** (logo memicu proses verifikasi) |
+| Application home page | `https://pitchlab-ai-two.vercel.app` |
+| Application privacy policy link | `https://pitchlab-ai-two.vercel.app/kebijakan-privasi` |
+| Application terms of service link | kosongkan |
+| Authorized domains | `pitchlab-ai-two.vercel.app` dan `rfwukpywfyirbdmmafnt.supabase.co` (tanpa `https://`) |
+| Developer contact information | email Anda |
+
+Klik **Save**. Jangan klik pengajuan verifikasi (*Verify branding*); tidak wajib.
+
+**Audience:** User type **External** → **Publish app** → **Confirm** (status *In production*).
+
+**Data Access:** **Add or remove scopes** → centang `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` saja → **Update** → **Save**.
+
+**Clients → Create client**
+| Kolom | Isi |
+|---|---|
+| Application type | Web application |
+| Name | `AI Penguji web` |
+| Authorized JavaScript origins | `http://localhost:3000` dan `https://pitchlab-ai-two.vercel.app` (tanpa `/` di akhir) |
+| Authorized redirect URIs | `https://rfwukpywfyirbdmmafnt.supabase.co/auth/v1/callback` |
+
+**Create** → salin **Client ID** dan **Client Secret** saat itu juga (secret mungkin tidak bisa dilihat lagi).
+
+Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama aplikasi, karena merek tidak diverifikasi. Itu wajar.
 
 ### 3.3 Aktifkan di Supabase
-1. Dashboard → **Authentication → Sign In / Providers → Google** → aktifkan, tempel Client ID dan Secret → **Save**.
-2. **Authentication → URL Configuration**: *Site URL* = alamat Vercel; *Redirect URLs* tambahkan `http://localhost:3000/**` dan `https://<alamat-vercel>/**`.
-3. Matikan provider lain, termasuk daftar lewat email.
+1. [Dashboard](https://supabase.com/dashboard/project/rfwukpywfyirbdmmafnt) → **Authentication → Sign In / Providers → Google** → aktifkan, isi **Client IDs** dan **Client Secret (for OAuth)** → **Save**. Biarkan opsi lain.
+2. Di halaman Sign In / Providers, matikan provider **Email**. **Biarkan "Allow new users to sign up" tetap aktif**, kalau mati pengguna Google baru tidak bisa masuk.
+3. **Authentication → URL Configuration**: *Site URL* = `https://pitchlab-ai-two.vercel.app`; *Redirect URLs* → **Add URL**: `http://localhost:3000/**` dan `https://pitchlab-ai-two.vercel.app/**` → **Save**.
 
 ### 3.4 Environment variable
-1. Dashboard → **Project Settings → API Keys**: ambil **publishable key** dan **secret key**; URL ada di **Data API**.
-2. Di folder proyek, salin `.env.example` menjadi `.env.local`, isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
-3. Vercel → project → **Settings → Environment Variables**: isi variabel yang sama → **Redeploy**.
+1. Dashboard → **Project Settings → API Keys**. Salin **Publishable key** (`sb_publishable_…`) dan **Secret key** (`sb_secret_…`). Bila belum ada, buat dulu di halaman itu.
+2. Di VS Code, folder **PitchLab-AI**: salin `.env.example`, ubah nama salinannya menjadi `.env.local`, lalu isi (tanpa tanda kutip):
+   - `NEXT_PUBLIC_SUPABASE_URL=https://rfwukpywfyirbdmmafnt.supabase.co`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=` publishable key
+   - `SUPABASE_SECRET_KEY=` secret key
+3. Vercel → project → **Settings → Environment Variables** (Environments: **Production** dan **Preview**). Simpan dalam dua kali tambah, karena jenisnya berbeda:
+   - **Type: Config** untuk semua yang berawalan `NEXT_PUBLIC_` (memang terlihat di browser);
+   - **Type: Secret** untuk `SUPABASE_SECRET_KEY`.
+   Vercel menolak `NEXT_PUBLIC_` bertipe Secret. Secret yang sudah tersimpan tidak bisa diubah ke Config: hapus lalu buat ulang.
+4. Opsional: `NEXT_PUBLIC_CONTACT_EMAIL` (Config) = email kontak yang boleh tampil di halaman kebijakan privasi.
+5. Variabel baru berlaku pada deploy berikutnya (push kode, atau **Redeploy**).
 
-### 3.5 Uji
-Login di localhost dan di link Vercel. Coba dua akun Google berbeda.
+### 3.5 Uji login
+1. `<alamat>/api/v1/health` harus menampilkan `"db":"ok"` (tanda URL dan secret key benar).
+2. Buka `<alamat>/latihan` → harus dialihkan ke halaman masuk → **Masuk dengan Google**.
+3. Setujui persetujuan → muncul "Halo, <nama>" dan sisa 3 dari 3 sesi. Klik **Keluar**.
+4. Ulangi dengan akun Google kedua, dan sekali lagi di localhost (`npm run dev`).
+
+### 3.6 Uji kepemilikan data
+1. Buka Supabase Dashboard → **SQL Editor** → **New query**.
+2. Salin seluruh isi `supabase/tests/rls.sql`, klik **Run**. Bila muncul peringatan operasi berbahaya, konfirmasi.
+3. Hasil yang benar adalah **ERROR** berawalan `HASIL UJI (dibatalkan):` (error itu membatalkan semua data uji).
+4. Lulus bila tidak ada kata `salah`, profil=2, sesi ke-4=QUOTA_EXCEEDED, A membaca sesi B=0, sesinya=3, skor=1, profil=1.
 
 ## Langkah 4 — API key AI
 ### 4.1 Gemini

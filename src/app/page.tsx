@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { publicModules } from "@/lib/modules";
 
 export default function Home() {
@@ -13,6 +15,10 @@ export default function Home() {
         </p>
       </header>
 
+      <Link href="/latihan" className="self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white">
+        Mulai latihan
+      </Link>
+
       <section aria-labelledby="jenis-acara" className="flex flex-col gap-3">
         <h2 id="jenis-acara" className="text-xl font-medium">
           Jenis acara yang bisa dilatih
@@ -26,7 +32,12 @@ export default function Home() {
         </ul>
       </section>
 
-      <p className="text-neutral-600">Sedang dikembangkan.</p>
+      <footer className="flex flex-wrap gap-x-4 gap-y-1 text-neutral-600">
+        <span>Sedang dikembangkan.</span>
+        <Link href="/kebijakan-privasi" className="underline">
+          Kebijakan privasi
+        </Link>
+      </footer>
     </main>
   );
 }

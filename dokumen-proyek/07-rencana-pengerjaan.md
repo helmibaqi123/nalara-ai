@@ -20,15 +20,17 @@
 - [x] `lib/env`, `lib/errors`, `lib/logger`
 - [x] Loader `modul-penilaian/` dengan validasi zod + test (bobot berjumlah 1)
 - [x] `GET /api/v1/health`, `GET /api/v1/modules`, halaman beranda sederhana
-- [ ] Deploy Vercel (manual)
+- [x] Deploy Vercel (manual) — https://pitchlab-ai-two.vercel.app
 
 Selesai jika lint, typecheck, test, build hijau dan link publik bisa dibuka.
 
 ## Langkah 3 — Database + login
-- [ ] Migration 0001–0005 ([04-database.md](04-database.md)) + tipe TypeScript
-- [ ] Client Supabase server/browser/admin, `proxy.ts`
-- [ ] Login Google, halaman persetujuan, `GET /me`, `POST /me/consents`
-- [ ] Test kepemilikan: pengguna A tidak bisa membaca data B
+- [x] Migration 0001–0005 ([04-database.md](04-database.md)) + tipe TypeScript
+- [x] Client Supabase server/browser/admin, `proxy.ts`
+- [x] Login Google, halaman persetujuan, `GET /me`, `POST /me/consents`
+- [x] Test kepemilikan di level aplikasi dan pemeriksaan aturan akses database
+- [ ] Jalankan `supabase/tests/rls.sql` (manual, panduan 3.6)
+- [ ] Konfigurasi Google dan environment variable (manual, panduan 3.2–3.4), lalu uji login
 
 Selesai jika login di link publik berhasil (AC-1, 2, 20).
 
@@ -52,7 +54,7 @@ Selesai jika satu sesi utuh berjalan (AC-14 s.d. 19).
 ## Langkah 6 — Rapikan + submit
 - [ ] Tampilan nyaman di HP dan desktop
 - [ ] Hapus sesi dan akun, cron cleanup, deck contoh
-- [ ] Halaman kebijakan privasi
+- [x] Halaman kebijakan privasi (dibuat di langkah 3; **cocokkan lagi dengan perilaku aplikasi sebelum submit**)
 - [ ] Security headers
 - [ ] README final
 

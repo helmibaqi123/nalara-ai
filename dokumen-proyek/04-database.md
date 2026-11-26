@@ -51,19 +51,21 @@ Index: (`user_id`, `created_at` desc).
 `id` · `session_id` · `user_id` · `seq` unique per sesi · `parent_turn_id` null · `question_text` · `slide_nos` jsonb · `is_challenge` boolean · `status` enum(`asked`,`answered`,`evaluated`,`failed`) · `answer_text` null · `silence_before_ms` null · `evaluation` jsonb (ceklis `{value, evidence}`) · `llm_meta` · `asked_at` · `answered_at`
 
 ### `aspect_scores`
-`session_id` · `user_id` · `aspect_id` · `group` enum(`tanya_jawab`,`penyampaian`,`slide`) · `score` numeric(5,2) null (null = gagal diukur) · `weight` numeric(5,4) · `is_estimate` · `evidence` jsonb `[{type, text, at_ms?, slide_no?}]` · unique(`session_id`,`aspect_id`)
+`session_id` · `user_id` · `aspect_id` · `aspect_group` enum(`tanya_jawab`,`penyampaian`,`slide`) · `score` numeric(5,2) null (null = gagal diukur) · `weight` numeric(5,4) · `is_estimate` · `evidence` jsonb `[{type, text, at_ms?, slide_no?}]` · unique(`session_id`,`aspect_id`)
 
 ### `reports` (1:1)
 `session_id` PK · `user_id` · `total_score` · `summary` · `advice` jsonb · `weight_basis` jsonb (label dan sumber bobot saat dihitung) · `scoring_version` · `llm_meta`
 
 ### `api_usage`
-`id` · `user_id` null · `session_id` null · `kind` (`llm`/`stt`) · `provider` · `model` · `prompt_id` · `tokens_in` · `tokens_out` · `audio_seconds` · `latency_ms` · `status` · `created_at`
+`id` · `user_id` null · `session_id` null · `kind` (`llm`/`stt`/`session`; baris `session` dipakai menghitung kuota, tetap ada walau sesi dihapus) · `provider` · `model` · `prompt_id` · `tokens_in` · `tokens_out` · `audio_seconds` · `latency_ms` · `status` · `created_at`
 
 ### `idempotency_keys`
 `user_id` + `key` (PK) · `endpoint` · `request_hash` · `response_status` · `response_body` jsonb · `locked_until` · `created_at`
 
 ## 2. Akses dan RLS
-- RLS aktif di **semua** tabel.
+- RLS aktif di **semua** tabel; hak akses diberikan eksplisit (Data API tidak memberi akses otomatis).
+- Tabel turunan memakai foreign key gabungan (`session_id`, `user_id`) sehingga barisnya tidak bisa menempel ke sesi milik orang lain.
+- Uji: `supabase/tests/rls.sql`.
 - `authenticated`: hanya `SELECT` baris miliknya (`user_id = auth.uid()`; `profiles`: `id = auth.uid()`).
 - Semua `INSERT`/`UPDATE`/`DELETE` lewat server (secret key) setelah cek kepemilikan. Tujuannya pengguna tidak bisa memalsukan skor.
 - `api_usage`, `idempotency_keys`: tanpa akses `authenticated`.
@@ -79,6 +81,7 @@ draft → deck_checked → analyzing_presentation → qa_in_progress → scoring
 Transisi dicek kode; update memakai `WHERE id = $1 AND status = $expected`.
 
 ## 4. Migration
+Sudah diterapkan 26 Nov ke proyek `seventx`; file di `supabase/migrations/` berawalan waktu.
 1. `0001_enums_core.sql` — enum, profiles, consents, sessions, trigger buat profil
 2. `0002_deck_recording.sql` — deck_slides, deck_reviews, recordings, transcripts, slide_events, presentation_analyses
 3. `0003_qa_report.sql` — qa_turns, aspect_scores, reports, api_usage, idempotency_keys

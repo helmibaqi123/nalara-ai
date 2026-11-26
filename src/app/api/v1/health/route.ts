@@ -1,13 +1,12 @@
-import { getEnv } from "@/lib/env";
 import { handleRoute } from "@/lib/errors";
+import { checkDatabase } from "@/lib/health";
 
-export const GET = handleRoute("GET /api/v1/health", () => {
-  getEnv(); // gagal keras bila ada environment variable yang salah format
+export const GET = handleRoute("GET /api/v1/health", async () => {
+  const db = await checkDatabase();
 
   return Response.json({
-    status: "ok",
-    // Pengecekan database ditambahkan di langkah 3.
-    db: "not_configured",
+    status: db === "error" ? "degraded" : "ok",
+    db,
     version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "lokal",
   });
 });

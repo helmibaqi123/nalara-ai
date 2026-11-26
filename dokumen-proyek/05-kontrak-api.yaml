@@ -308,7 +308,7 @@ components:
           properties:
             code:
               type: string
-              enum: [VALIDATION_ERROR, UNAUTHENTICATED, CONSENT_REQUIRED, NOT_FOUND, INVALID_STATE, IDEMPOTENCY_CONFLICT, QUOTA_EXCEEDED, PROVIDER_BUSY, AUDIO_MISSING, DECK_NO_TEXT, UPSTREAM_FAILED, INTERNAL]
+              enum: [VALIDATION_ERROR, UNAUTHENTICATED, CONSENT_REQUIRED, FORBIDDEN, NOT_FOUND, INVALID_STATE, IDEMPOTENCY_CONFLICT, QUOTA_EXCEEDED, PROVIDER_BUSY, AUDIO_MISSING, DECK_NO_TEXT, UPSTREAM_FAILED, INTERNAL]
             message: { type: string, description: Pesan bahasa Indonesia untuk pengguna }
             request_id: { type: string }
 
