@@ -311,11 +311,13 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
 
   /internal/cleanup:
-    post:
-      summary: Cron harian - hapus audio yatim > 24 jam, tandai abandoned, hapus teks deck
+    get:
+      summary: Cron harian (vercel.json) - respons tersimpan dan audio > 24 jam; sesi tanpa tanya jawab > 24 jam dan tanya jawab tak aktif > 7 hari ditandai abandoned lalu isinya dikosongkan
       security: [{ cronSecret: [] }]
+      parameters:
+        - { name: dry, in: query, schema: { type: string, enum: ['1'] }, description: Hanya menghitung }
       responses:
-        '200': { description: Ringkasan pembersihan }
+        '200': { description: 'Jumlah {dry_run, idempotency_keys, audio_files, abandoned_sessions}' }
         '401': { $ref: '#/components/responses/Error' }
 
 components:
