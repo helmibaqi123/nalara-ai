@@ -1,0 +1,188 @@
+import { z } from "zod";
+
+import { analyzeSlide } from "@/lib/analysis/deck-metrics";
+import { CONSENT_KINDS, CONSENT_VERSION } from "@/lib/consent";
+import { getEnv } from "@/lib/env";
+import { AppError } from "@/lib/errors";
+import { content, EVENT_TYPE_IDS, readabilityThresholds, ROLE_IDS, THEME_IDS } from "@/lib/modules";
+import type { AdminClient } from "@/lib/supabase/admin";
+import type { SessionRow } from "@/lib/supabase/types";
+
+// Klien admin melewati RLS: setiap query di sini WAJIB memfilter user_id.
+
+export const createSessionSchema = z.strictObject({
+  event_type_id: z.enum(EVENT_TYPE_IDS),
+  role_id: z.enum(ROLE_IDS),
+  theme_id: z.enum(THEME_IDS),
+  target_duration_sec: z.number().int().min(60).max(900).multipleOf(60),
+});
+
+export const deckSchema = z.strictObject({
+  file_hash: z.string().regex(/^[a-f0-9]{64}$/),
+  slide_count: z.number().int().min(1).max(40),
+  slides: z
+    .array(
+      z.strictObject({
+        slide_no: z.number().int().min(1).max(40),
+        title: z.string().max(300).nullable(),
+        text: z.string().max(5000),
+        min_font_size_pt: z.number().positive().max(1000).nullable(),
+      }),
+    )
+    .min(1)
+    .max(40),
+});
+
+const AUDIO_EXTENSIONS = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/ogg": "ogg", "audio/wav": "wav" } as const;
+const MAX_RECORDINGS_PER_SESSION = 10;
+
+export const recordingSchema = z.strictObject({
+  // Rekaman jawaban ditambahkan bersama fitur tanya jawab.
+  kind: z.literal("presentation"),
+  mime_type: z.enum(["audio/webm", "audio/mp4", "audio/ogg", "audio/wav"]),
+  size_bytes: z.number().int().min(1).max(26_214_400),
+  duration_ms: z.number().int().min(1000).max(1_080_000),
+});
+
+function check(error: unknown): void {
+  if (error) throw new AppError("INTERNAL", "Data tidak bisa diproses.");
+}
+
+export function publicSession(row: SessionRow) {
+  const { id, status, event_type_id, role_id, theme_id, target_duration_sec } = row;
+  const { failed_stage, deck_override, total_score, created_at } = row;
+  return {
+    id, status, event_type_id, role_id, theme_id, target_duration_sec,
+    failed_stage, deck_override, total_score, created_at,
+  };
+}
+
+// Sesi milik orang lain diperlakukan sama dengan sesi yang tidak ada (404).
+export async function getOwnedSession(db: AdminClient, userId: string, sessionId: string): Promise<SessionRow> {
+  const notFound = new AppError("NOT_FOUND", "Sesi tidak ditemukan.");
+  if (!z.uuid().safeParse(sessionId).success) throw notFound;
+
+  const { data, error } = await db.from("sessions").select("*").eq("id", sessionId).eq("user_id", userId).maybeSingle();
+  check(error);
+  if (!data) throw notFound;
+  return data;
+}
+
+export async function createSession(db: AdminClient, userId: string, input: z.infer<typeof createSessionSchema>) {
+  const eventType = content.eventTypes.find((item) => item.id === input.event_type_id);
+  const role = content.roles.find((item) => item.id === input.role_id);
+  if (!eventType || !role || !eventType.allowed_roles.includes(role.id)) {
+    throw new AppError("VALIDATION_ERROR", "Role ini tidak tersedia untuk jenis acara tersebut.");
+  }
+
+  const consents = await db.from("consents").select("kind").eq("user_id", userId).eq("version", CONSENT_VERSION);
+  check(consents.error);
+  const accepted = new Set((consents.data ?? []).map((row) => row.kind));
+  if (!CONSENT_KINDS.every((kind) => accepted.has(kind))) {
+    throw new AppError("CONSENT_REQUIRED", "Setujui pemrosesan data terlebih dahulu.");
+  }
+
+  const { data, error } = await db.rpc("create_session_with_quota", {
+    p_user_id: userId,
+    p_event_type_id: input.event_type_id,
+    p_role_id: input.role_id,
+    p_theme_id: input.theme_id,
+    p_target_duration_sec: input.target_duration_sec,
+    p_content_version: content.rubric.version,
+    p_qa_question_target: role.qa_question_target,
+  });
+  if (error?.message.includes("QUOTA_EXCEEDED")) {
+    throw new AppError("QUOTA_EXCEEDED", "Kuota sesi 24 jam ini sudah habis. Coba lagi nanti.");
+  }
+  check(error);
+  return publicSession(data as SessionRow);
+}
+
+export async function submitDeck(db: AdminClient, userId: string, sessionId: string, input: z.infer<typeof deckSchema>) {
+  const session = await getOwnedSession(db, userId, sessionId);
+  if (session.status !== "draft" && session.status !== "deck_checked") {
+    throw new AppError("INVALID_STATE", "Deck tidak bisa diganti pada tahap ini.");
+  }
+
+  const numbers = new Set(input.slides.map((slide) => slide.slide_no));
+  const complete = input.slides.length === input.slide_count && numbers.size === input.slide_count;
+  if (!complete || Math.max(...numbers) !== input.slide_count) {
+    throw new AppError("VALIDATION_ERROR", "Nomor slide tidak lengkap.");
+  }
+  if (input.slides.every((slide) => !slide.text.trim())) {
+    throw new AppError("DECK_NO_TEXT", "Deck tidak memiliki teks yang bisa dibaca. Ekspor ulang sebagai PDF teks.");
+  }
+
+  const thresholds = readabilityThresholds();
+  const metrics = input.slides.map((slide) => analyzeSlide(slide, thresholds));
+
+  const removed = await db.from("deck_slides").delete().eq("session_id", sessionId).eq("user_id", userId);
+  check(removed.error);
+  const inserted = await db.from("deck_slides").insert(
+    input.slides.map((slide, index) => ({
+      session_id: sessionId,
+      user_id: userId,
+      slide_no: slide.slide_no,
+      title: slide.title,
+      text: slide.text,
+      word_count: metrics[index].word_count,
+      min_font_size_pt: slide.min_font_size_pt,
+      numbers: metrics[index].numbers,
+      flags: metrics[index].flags,
+    })),
+  );
+  check(inserted.error);
+
+  // Penilaian relevansi dan susunan oleh LLM menyusul; statusnya "pending".
+  const review = await db.from("deck_reviews").upsert({ session_id: sessionId, user_id: userId, status: "pending" });
+  check(review.error);
+
+  const updated = await db
+    .from("sessions")
+    .update({ status: "deck_checked", deck_file_hash: input.file_hash, deck_slide_count: input.slide_count })
+    .eq("id", sessionId)
+    .eq("user_id", userId)
+    .eq("status", session.status);
+  check(updated.error);
+
+  return { status: "pending" as const, relevance: null, relevance_reason: null, slides: metrics, structure_items: [] };
+}
+
+export async function createRecordingUpload(
+  db: AdminClient,
+  userId: string,
+  sessionId: string,
+  input: z.infer<typeof recordingSchema>,
+) {
+  const session = await getOwnedSession(db, userId, sessionId);
+  if (session.status !== "deck_checked") {
+    throw new AppError("INVALID_STATE", "Periksa deck terlebih dahulu sebelum presentasi.");
+  }
+
+  const existing = await db.from("recordings").select("id").eq("session_id", sessionId).eq("user_id", userId);
+  check(existing.error);
+  if ((existing.data?.length ?? 0) >= MAX_RECORDINGS_PER_SESSION) {
+    throw new AppError("QUOTA_EXCEEDED", "Terlalu banyak unggahan untuk sesi ini. Buat sesi baru.");
+  }
+
+  // Path ditentukan server, sehingga pengguna tidak bisa menulis ke folder orang lain.
+  const recordingId = crypto.randomUUID();
+  const path = `${userId}/${sessionId}/${recordingId}.${AUDIO_EXTENSIONS[input.mime_type]}`;
+  const signed = await db.storage.from(getEnv().SUPABASE_AUDIO_BUCKET).createSignedUploadUrl(path);
+  check(signed.error);
+  if (!signed.data) throw new AppError("INTERNAL", "Tautan unggah tidak bisa dibuat.");
+
+  const inserted = await db.from("recordings").insert({
+    id: recordingId,
+    session_id: sessionId,
+    user_id: userId,
+    kind: input.kind,
+    storage_path: path,
+    mime_type: input.mime_type,
+    size_bytes: input.size_bytes,
+    duration_ms: input.duration_ms,
+  });
+  check(inserted.error);
+
+  return { recording_id: recordingId, path, upload_url: signed.data.signedUrl, token: signed.data.token };
+}

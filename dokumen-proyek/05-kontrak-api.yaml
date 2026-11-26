@@ -175,9 +175,10 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [recording_id, upload_url, token]
+                required: [recording_id, path, upload_url, token]
                 properties:
                   recording_id: { type: string, format: uuid }
+                  path: { type: string, description: Dipakai bersama token untuk uploadToSignedUrl }
                   upload_url: { type: string }
                   token: { type: string }
         '400': { $ref: '#/components/responses/Error' }
@@ -439,6 +440,12 @@ components:
               title: { type: [string, 'null'] }
               word_count: { type: integer }
               min_font_size_pt: { type: [number, 'null'] }
+              numbers: { type: array, items: { type: string } }
+              flags:
+                type: object
+                properties:
+                  dense: { type: boolean }
+                  small_font: { type: boolean }
         structure_items:
           type: array
           items:

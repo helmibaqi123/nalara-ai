@@ -148,6 +148,19 @@ export const rawContent = {
 
 export const content = buildContent(rawContent);
 
+export function readabilityThresholds(): { maxWords: number; minFontPt: number } {
+  const scoring = content.rubric.aspects.find((aspect) => aspect.id === "keterbacaan_slide")?.scoring;
+  const full = (name: string) =>
+    scoring?.method === "linear_per_slide" ? scoring.metrics.find((m) => m.metric === name)?.full : undefined;
+  const maxWords = full("word_count");
+  const minFontPt = full("min_font_size_pt");
+
+  if (maxWords === undefined || minFontPt === undefined) {
+    throw new Error("modul-penilaian tidak valid: ambang keterbacaan_slide tidak ditemukan");
+  }
+  return { maxWords, minFontPt };
+}
+
 // Hanya field yang aman untuk dikirim ke browser (persona dan bobot tidak ikut).
 export function publicModules() {
   return {
