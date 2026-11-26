@@ -5,8 +5,8 @@ Brief tampilan, diperbarui **27 November 2026**. Tenggat submit lomba: **30 Nove
 Alur dan logika aplikasi sudah **final** di `main` dengan tampilan sederhana. **Tugasmu hanya desain tampilannya.** Kirim PR bertahap (satu atau beberapa komponen), jangan tunggu semuanya selesai.
 
 ## 0. Aturan emas
-1. **Yang boleh berubah hanya desain:** tata letak, warna, huruf, jarak, ikon pendamping, ilustrasi, dan animasi ringan.
-2. **Isi tetap sama persis** dengan tampilan sementara sekarang (kolom "Contoh sekarang" di §4): semua teks, label, tombol, isian, pilihan, pesan, urutan langkah, dan apa yang terjadi saat tombol ditekan. Tidak boleh ditambah, dihapus, diganti kata-katanya, atau dipindah ke langkah lain. Pengecualian hanya landing page (§6).
+1. **Yang boleh berubah hanya desain**, dengan batas kelonggaran di §0a. Acuannya tampilan sementara sekarang (kolom "Contoh sekarang" di §4). Pengecualian hanya landing page (§6).
+2. Apa yang terjadi saat tombol ditekan, urutan langkah, dan isi tiap layar ditentukan logika dan tidak berubah.
 3. Jangan menambah dialog, konfirmasi, langkah, atau layar baru. Konfirmasi yang sudah ada ("Akhiri tanya jawab?", "Hapus latihan ...?") memakai dialog browser dan ditangani logika.
 4. Kamu membuat **komponen tampilan**; data, login, PDF, rekaman, dan AI sudah ditangani backend. Komponen menerima **props** dan memanggil **callback**; tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
 5. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
@@ -15,6 +15,23 @@ Alur dan logika aplikasi sudah **final** di `main` dengan tampilan sederhana. **
 8. Jangan menampilkan data karangan (skor, langkah proses, grafik) di aplikasi asli.
 
 Ragu apakah sesuatu termasuk desain? Tanyakan ke backend dulu.
+
+## 0a. Batas kelonggaran
+| Hal | Bebas | Boleh, dengan syarat | Tetap (tidak boleh diubah) |
+|---|---|---|---|
+| **Gaya** | Warna, huruf (file lokal), ukuran, jarak, sudut, bayangan, ilustrasi, latar | Kontras WCAG AA; satu tema terang | — |
+| **Teks tombol dan tautan** | — | Ikon di samping teks | **Semua kata-katanya**, termasuk teks saat sibuk ("Memeriksa deck...", "Menghapus..."). Panduan pengguna, video demo, dan proposal menyebut tombol dengan nama ini |
+| **Teks yang dikutip di §5** | — | — | Persis, termasuk angka dan tanda baca: persetujuan, peringatan, status, label skor ("perkiraan", "Tidak bisa diukur"), "HAPUS" |
+| **Teks dari props** (pertanyaan, pesan error, laporan, `message`, nama) | — | — | Ditampilkan apa adanya, tanpa dipotong, diringkas, atau ditulis ulang |
+| **Teks lain** (judul bagian, petunjuk, keadaan kosong, penjelasan kecil) | — | Boleh ditulis ulang asal artinya sama, bahasa Indonesia, menyapa "kamu", tanpa janji atau fakta baru. Contoh: "Hasil pemeriksaan deck" → "Hasil cek deck" boleh; "Info (tidak dinilai)" harus tetap menyebut tidak dinilai | Kalimat yang dihapus seluruhnya |
+| **Posisi tombol dan elemen** | Susunan di dalam satu layar: kiri/kanan, atas/bawah, kolom di desktop, kartu atau daftar | Aksi utama paling menonjol. Tombol hapus terpisah dari aksi utama dan tidak berwarna seperti aksi utama. Di HP, "Selesai presentasi" dan "Selesai jawab" terlihat tanpa menggulir (bilah bawah yang menempel boleh) | Elemen tidak pindah ke layar atau langkah lain. Contoh: kartu riwayat tetap hanya punya "Buka" |
+| **Urutan** | Urutan bagian laporan dan isi layar lainnya | Laporan: skor total dan ringkasan paling atas, `disclaimer` tetap tampil. Peringatan "Jangan unggah..." dekat isian file | Urutan isian form: jenis acara → role → tema → durasi → deck. Urutan langkah latihan |
+| **Tampil atau sembunyi** | Navigasi dilipat di HP | Boleh dilipat (buka-tutup): transkrip, daftar tanya jawab di laporan, daftar slide di hasil deck | Selain itu, semua yang tampil sekarang tetap tampil pada keadaan yang sama. Skor, bobot, dan bukti tiap aspek selalu terlihat |
+| **Visual dari data props** | — | Batang skor, lingkaran skor total, bilah waktu (`elapsedMs`/`targetMs`/`maxMs`), progres pertanyaan, meter mikrofon (`level`). Angkanya tetap tertulis, tidak hanya warna | Grafik perbandingan antarpercobaan atau "naik/turun sekian poin" |
+| **Penanda langkah** | — | Penanda statis di layar latihan: Form → Cek deck → Mikrofon → Presentasi → Analisis | Langkah baru |
+| **Ikon dan animasi** | Ikon pendamping teks; animasi hiasan | Tombol hanya-ikon hanya untuk tutup/menu, wajib `aria-label`. Animasi singkat, tidak menunda aksi, hormati `prefers-reduced-motion` | Ikon atau animasi yang menyiratkan data yang tidak ada (mis. gelombang yang seolah merekam saat tidak merekam) |
+| **Format angka** | — | — | Skor dibulatkan tanpa desimal, waktu `m:ss`, bobot dalam persen, tanggal dari `formatDate` |
+| **Keadaan tombol** | Gaya saat mati, fokus, ditekan | — | Kapan tombol mati atau aktif |
 
 ## 1. Memindahkan desain yang sudah kamu buat
 Branch `frontend` lama berbasis `main` yang sudah jauh berbeda. **Jangan di-merge.** Ambil file tampilannya saja:
@@ -114,6 +131,8 @@ Backend hanya mengisi props di `types.ts`. Komponen lamamu punya props tambahan;
 Bentuk gelombang atau animasi suara boleh, asal hanya hiasan dan tidak menyiratkan data yang tidak ada.
 
 ## 5. Aturan isi per komponen
+Teks dalam tanda kutip di bagian ini wajib persis (§0a). Teks tombol yang tidak dikutip di sini tetap wajib sama dengan "Contoh sekarang".
+
 **AppShellView** — kerangka semua halaman setelah login: navigasi lalu `children` di dalam `<main>`. Navigasi: logo (`/logo.png`) ke `/`, "Latihan baru" (`/latihan`), "Riwayat" (`/riwayat`), "Akun" (`/akun`). Di HP menu boleh dilipat, tetapi keempatnya tetap bisa dicapai. Tombol keluar ada di halaman Akun.
 
 **AuthLayoutView** — kerangka `/masuk` dan `/persetujuan`: judul `title` sebagai `<h1>`, lalu `children`. Tanpa navigasi aplikasi; tautan ke beranda dan kebijakan privasi boleh. Panel samping desainmu (`auth-split-layout.tsx`) bisa dipakai di sini.
