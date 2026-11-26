@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { PracticeFlow } from "@/features/practice/practice-flow";
@@ -20,11 +21,14 @@ export default async function LatihanPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
-          <p className="text-neutral-600">
-            Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.
-          </p>
+        <div className="flex items-center gap-3">
+          <Image src="/logo.png" alt="" width={44} height={44} priority />
+          <div>
+            <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
+            <p className="text-neutral-600">
+              Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.
+            </p>
+          </div>
         </div>
         <form action="/auth/keluar" method="post">
           <button type="submit" className="rounded-lg border border-neutral-400 px-4 py-2">
