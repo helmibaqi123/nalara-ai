@@ -21,6 +21,7 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
   function from(name: string) {
     const filters: [string, unknown][] = [];
     const upper: [string, string][] = [];
+    const sets: [string, unknown[]][] = [];
     let action: "select" | "insert" | "update" | "upsert" | "delete" = "select";
     let payload: Row[] = [];
     let order: { column: string; ascending: boolean } | null = null;
@@ -28,7 +29,8 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
 
     const rows = () => (tables[name] ??= []);
     const matches = (row: Row) =>
-      filters.every(([column, value]) => row[column] === value) &&
+      filters.every(([column, value]) => (row[column] ?? null) === value) &&
+      sets.every(([column, values]) => values.includes(row[column])) &&
       upper.every(([column, value]) => String(row[column]) < value);
     const compare = (a: unknown, b: unknown) =>
       typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""));
@@ -94,6 +96,10 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
         upper.push([column, value]);
         return builder;
       },
+      in(column: string, values: unknown[]) {
+        sets.push([column, values]);
+        return builder;
+      },
       limit(count: number) {
         limit = count;
         return builder;
@@ -109,6 +115,27 @@ export function memoryDb(initial: Record<string, Row[]> = {}, files: Record<stri
 
   const db = {
     from,
+    // Meniru create_session_with_quota (tanpa kuota).
+    rpc: async (_name: string, args: Record<string, unknown>) => {
+      const session = {
+        id: `99999999-9999-4999-8999-${String(++counter).padStart(12, "0")}`,
+        user_id: args.p_user_id,
+        status: "draft",
+        event_type_id: args.p_event_type_id,
+        role_id: args.p_role_id,
+        theme_id: args.p_theme_id,
+        target_duration_sec: args.p_target_duration_sec,
+        qa_question_target: args.p_qa_question_target,
+        repeat_of: null,
+        title: null,
+        total_score: null,
+        failed_stage: null,
+        deck_override: false,
+        created_at: new Date().toISOString(),
+      };
+      (tables.sessions ??= []).push(session);
+      return { data: structuredClone(session), error: null };
+    },
     storage: {
       from: () => ({
         download: async (path: string) => {

@@ -1,5 +1,5 @@
 // Data tiruan untuk merancang tampilan di /pratinjau. Bukan data pengguna sungguhan.
-import type { AspectScore, Report, SessionSummary, SlideMetric, StructureItem } from "@/components/types";
+import type { AspectScore, Practice, Report, SlideMetric, StructureItem } from "@/components/types";
 
 export const mockSlides: SlideMetric[] = [
   { slide_no: 1, title: "Latar Belakang", word_count: 22, min_font_size_pt: 24, numbers: [], flags: { dense: false, small_font: false } },
@@ -59,7 +59,32 @@ export const mockReport: Report = {
   disclaimer: "Penilaian ini umpan balik latihan, bisa keliru, dan bukan pengganti penilaian dosen atau juri.",
 };
 
-export const mockHistory: SessionSummary[] = [
-  { id: "00000000-0000-4000-8000-000000000001", status: "completed", event_type_id: "sidang", role_id: "dosen", theme_id: "teknik", target_duration_sec: 300, total_score: 74.8, created_at: "2026-11-27T02:00:00Z" },
-  { id: "00000000-0000-4000-8000-000000000002", status: "failed", event_type_id: "lomba", role_id: "juri", theme_id: "ekonomi", target_duration_sec: 600, total_score: null, created_at: "2026-11-26T08:00:00Z" },
+export const mockPractices: Practice[] = [
+  {
+    id: "00000000-0000-4000-8000-000000000001",
+    title: "PantauKolam",
+    event_type_id: "sidang",
+    role_id: "dosen",
+    theme_id: "teknik",
+    target_duration_sec: 300,
+    created_at: "2026-11-26T02:00:00Z",
+    last_attempt_at: "2026-11-27T02:00:00Z",
+    attempts: [
+      { session_id: "00000000-0000-4000-8000-000000000012", number: 2, status: "completed", total_score: 74.8, created_at: "2026-11-27T02:00:00Z", answered_count: 4, target_count: 4 },
+      { session_id: "00000000-0000-4000-8000-000000000011", number: 1, status: "completed", total_score: 62, created_at: "2026-11-26T02:00:00Z", answered_count: 4, target_count: 4 },
+    ],
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000002",
+    title: null,
+    event_type_id: "lomba",
+    role_id: "juri",
+    theme_id: "ekonomi",
+    target_duration_sec: 600,
+    created_at: "2026-11-26T08:00:00Z",
+    last_attempt_at: "2026-11-26T08:00:00Z",
+    attempts: [
+      { session_id: "00000000-0000-4000-8000-000000000002", number: 1, status: "qa_in_progress", total_score: null, created_at: "2026-11-26T08:00:00Z", answered_count: 1, target_count: 4 },
+    ],
+  },
 ];

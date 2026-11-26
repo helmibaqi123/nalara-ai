@@ -1,75 +1,70 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 
-import type { Report, SessionStatus } from "@/components/types";
-import { getJson, postJson, toApiError } from "@/features/practice/api";
+import type { SessionStatus } from "@/components/types";
+import { postJson, toApiError } from "@/features/practice/api";
 import { QaSession } from "@/features/qa/qa-session";
-import { ReportView } from "@/features/report/report-view";
+import { ReportLoader } from "@/features/report/report-loader";
+import { FinishView } from "@/features/session/finish-view";
 
-function ReportLoader({ sessionId, completed }: { sessionId: string; completed: boolean }) {
-  const [report, setReport] = useState<Report | null>(null);
+type Props = { sessionId: string; status: SessionStatus; practiceId: string; practiceName: string };
+
+// Setelah laporan: ulangi, atau selesai sambil memberi nama.
+function FinishActions({ practiceId, practiceName }: { practiceId: string; practiceName: string }) {
+  const router = useRouter();
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState(practiceName);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const started = useRef(false);
-  const key = useRef<string | null>(null);
 
-  const load = useCallback(async () => {
-    const url = `/api/v1/sessions/${sessionId}/report`;
+  async function save() {
+    setSaving(true);
+    setError(null);
     try {
-      key.current ??= crypto.randomUUID();
-      setReport(completed ? await getJson<Report>(url) : await postJson<Report>(url, {}, key.current));
+      await postJson(`/api/v1/practices/${practiceId}`, { title: name }, undefined, "PATCH");
+      router.push("/riwayat");
+      return;
     } catch (cause) {
       setError(toApiError(cause).message);
     }
-  }, [sessionId, completed]);
+    setSaving(false);
+  }
 
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    const timer = setTimeout(() => void load(), 0);
-    return () => {
-      clearTimeout(timer);
-      started.current = false;
-    };
-  }, [load]);
-
-  if (report) return <ReportView report={report} />;
   return (
-    <section className="flex flex-col gap-3">
-      <p role="status">{error ?? "Menyusun laporan. Bisa memakan waktu sekitar setengah menit."}</p>
-      {error && (
-        <button
-          type="button"
-          className="self-start rounded-lg border border-neutral-400 px-5 py-3"
-          onClick={() => {
-            setError(null);
-            void load();
-          }}
-        >
-          Coba lagi
-        </button>
-      )}
-    </section>
+    <FinishView
+      naming={naming}
+      name={name}
+      saving={saving}
+      error={error}
+      onNameChange={setName}
+      onRepeat={() => router.push(`/latihan?ulang=${practiceId}`)}
+      onFinish={() => setNaming(true)}
+      onSave={() => void save()}
+    />
   );
 }
 
-export function SessionScreen({ sessionId, status }: { sessionId: string; status: SessionStatus }) {
+export function SessionScreen({ sessionId, status, practiceId, practiceName }: Props) {
   const [current, setCurrent] = useState(status);
   const finished = useCallback(() => setCurrent("scoring"), []);
 
   if (current === "qa_in_progress") return <QaSession sessionId={sessionId} onFinished={finished} />;
   if (current === "scoring" || current === "completed") {
-    return <ReportLoader sessionId={sessionId} completed={current === "completed"} />;
+    return (
+      <ReportLoader
+        sessionId={sessionId}
+        completed={current === "completed"}
+        footer={<FinishActions practiceId={practiceId} practiceName={practiceName} />}
+      />
+    );
   }
   return (
     <section className="flex flex-col gap-3">
-      <p>
-        Sesi ini belum sampai ke tanya jawab dan tidak bisa dilanjutkan dari sini, karena file PDF tidak disimpan.
-      </p>
-      <Link href="/latihan" className="underline">
-        Mulai latihan baru
-      </Link>
+      <p>Sesi ini belum sampai ke tanya jawab dan tidak bisa dilanjutkan dari sini, karena file PDF tidak disimpan.</p>
+      <Link href="/latihan" className="underline">Mulai latihan baru</Link>
     </section>
   );
 }

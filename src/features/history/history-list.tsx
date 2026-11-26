@@ -1,62 +1,63 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import type { Option, SessionSummary } from "@/components/types";
+import type { Option, Practice } from "@/components/types";
 import { HistoryView } from "@/features/history/history-view";
 import { getJson, toApiError } from "@/features/practice/api";
+import { practiceName } from "@/lib/practice-name";
 
-type Page = { items: SessionSummary[]; next_cursor: string | null };
+type Props = { eventTypes: Option[]; roles: Option[]; themes: Option[] };
 
-const url = (cursor: string | null) =>
-  cursor ? `/api/v1/sessions?cursor=${encodeURIComponent(cursor)}` : "/api/v1/sessions";
-
-export function HistoryList({ eventTypes }: { eventTypes: Option[] }) {
+export function HistoryList({ eventTypes, roles, themes }: Props) {
   const router = useRouter();
-  const [items, setItems] = useState<SessionSummary[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [practices, setPractices] = useState<Practice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const show = useCallback((page: Page, append: boolean) => {
-    setItems((current) => (append ? [...current, ...page.items] : page.items));
-    setCursor(page.next_cursor);
-    setError(null);
-    setLoading(false);
-  }, []);
-
-  const fail = useCallback((cause: unknown) => {
-    setError(toApiError(cause).message);
-    setLoading(false);
-  }, []);
+  const [query, setQuery] = useState("");
+  const [eventFilter, setEventFilter] = useState("");
 
   useEffect(() => {
     let active = true;
-    getJson<Page>(url(null)).then(
-      (page) => active && show(page, false),
-      (cause) => active && fail(cause),
+    getJson<{ items: Practice[] }>("/api/v1/practices").then(
+      (data) => {
+        if (!active) return;
+        setPractices(data.items);
+        setLoading(false);
+      },
+      (cause) => {
+        if (!active) return;
+        setError(toApiError(cause).message);
+        setLoading(false);
+      },
     );
     return () => {
       active = false;
     };
-  }, [show, fail]);
+  }, []);
 
-  function loadMore() {
-    setLoading(true);
-    getJson<Page>(url(cursor)).then((page) => show(page, true), fail);
-  }
+  const label = (options: Option[], id: string) => options.find((item) => item.id === id)?.label ?? id;
+  const needle = query.trim().toLowerCase();
+  const items = practices.filter((practice) => {
+    const name = practiceName(practice, label(eventTypes, practice.event_type_id), label(themes, practice.theme_id));
+    return (!eventFilter || practice.event_type_id === eventFilter) && name.toLowerCase().includes(needle);
+  });
 
   return (
     <HistoryView
       items={items}
       eventTypes={eventTypes}
+      roles={roles}
+      themes={themes}
       loading={loading}
       error={error}
-      hasMore={cursor !== null}
-      onLoadMore={loadMore}
-      onOpen={(id) => router.push(`/sesi/${id}`)}
-      onDelete={() => undefined}
+      noMatch={practices.length > 0 && items.length === 0}
+      query={query}
+      eventFilter={eventFilter}
+      onQueryChange={setQuery}
+      onEventFilterChange={setEventFilter}
+      onOpen={(id) => router.push(`/riwayat/${id}`)}
     />
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 
+import type { PreviousAdvice } from "@/components/types";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
 import { ApiError, postJson } from "@/features/practice/api";
 import { MicTest } from "@/features/recording/mic-test";
@@ -11,12 +13,46 @@ import type { SlideMetric } from "@/lib/analysis/deck-metrics";
 import { createClient } from "@/lib/supabase/browser";
 
 type Option = { id: string; label: string };
+
+/** Latihan yang diulang: pengaturannya terkunci, hanya deck yang dipilih lagi. */
+export type RepeatSource = {
+  practiceId: string;
+  name: string;
+  eventTypeId: string;
+  roleId: string;
+  themeId: string;
+  minutes: number;
+  previous: PreviousAdvice | null;
+};
+
 type Props = {
   eventTypes: (Option & { allowed_roles: string[] })[];
   roles: Option[];
   themes: Option[];
   referenceHeight: number;
+  repeat?: RepeatSource;
 };
+
+function Focus({ previous }: { previous: PreviousAdvice }) {
+  return (
+    <section aria-label="Saran dari percobaan sebelumnya" className="rounded-lg border border-neutral-300 p-3">
+      <p className="font-medium">
+        Fokus latihan kali ini (percobaan {previous.attempt_number}, skor {Math.round(previous.total_score)})
+      </p>
+      {previous.items.length > 0 ? (
+        <ol className="list-decimal pl-5 text-sm">
+          {previous.items.map((item) => (
+            <li key={item.label}>
+              <strong>{item.label}.</strong> {item.advice}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm">Tidak ada saran khusus pada percobaan itu.</p>
+      )}
+    </section>
+  );
+}
 
 type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze";
 
@@ -34,13 +70,13 @@ const field = "rounded-lg border border-neutral-400 bg-white px-3 py-2 disabled:
 const primary = "self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50";
 const secondary = "rounded-lg border border-neutral-400 px-5 py-3 disabled:opacity-50";
 
-export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Props) {
+export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repeat }: Props) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("form");
-  const [eventType, setEventType] = useState("");
-  const [role, setRole] = useState("");
-  const [theme, setTheme] = useState("");
-  const [minutes, setMinutes] = useState("");
+  const [eventType, setEventType] = useState(repeat?.eventTypeId ?? "");
+  const [role, setRole] = useState(repeat?.roleId ?? "");
+  const [theme, setTheme] = useState(repeat?.themeId ?? "");
+  const [minutes, setMinutes] = useState(repeat ? String(repeat.minutes) : "");
   const [file, setFile] = useState<File | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [deck, setDeck] = useState<ExtractedDeck | null>(null);
@@ -76,12 +112,12 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
       const extracted = await extractDeck(file, referenceHeight);
       let id = sessionId;
       if (!id) {
-        const session = await postJson<{ id: string }>("/api/v1/sessions", {
-          event_type_id: eventType,
-          role_id: role,
-          theme_id: theme,
-          target_duration_sec: duration * 60,
-        });
+        const session = await postJson<{ id: string }>(
+          "/api/v1/sessions",
+          repeat
+            ? { repeat_of: repeat.practiceId }
+            : { event_type_id: eventType, role_id: role, theme_id: theme, target_duration_sec: duration * 60 },
+        );
         id = session.id;
         setSessionId(id);
       }
@@ -180,10 +216,20 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
     setStep("mic");
   }
 
-  const locked = sessionId !== null;
+  const locked = sessionId !== null || repeat !== undefined;
 
   return (
     <div className="flex flex-col gap-5">
+      {repeat && (step === "form" || step === "mic") && (
+        <>
+          <p>
+            Mengulang <strong>{repeat.name}</strong>. Pengaturannya sama; unggah deck (boleh yang sudah diperbaiki).{" "}
+            <Link href="/latihan" className="underline">Buat latihan baru</Link> bila ingin pengaturan lain.
+          </p>
+          {repeat.previous && <Focus previous={repeat.previous} />}
+        </>
+      )}
+
       {step === "form" && (
         <form onSubmit={checkDeck} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1">

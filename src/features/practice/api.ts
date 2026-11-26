@@ -26,9 +26,9 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
 export const getJson = <T>(url: string) => request<T>(url, { cache: "no-store" });
 
 // idempotencyKey: dipakai ulang untuk permintaan yang sama agar AI tidak dipanggil dua kali.
-export const postJson = <T>(url: string, body: unknown, idempotencyKey?: string) =>
+export const postJson = <T>(url: string, body: unknown, idempotencyKey?: string, method = "POST") =>
   request<T>(url, {
-    method: "POST",
+    method,
     headers: {
       "Content-Type": "application/json",
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),

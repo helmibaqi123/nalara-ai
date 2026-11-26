@@ -6,7 +6,7 @@ import { POST as endRoute } from "@/app/api/v1/sessions/[sessionId]/qa/end/route
 import { GET as qaRoute } from "@/app/api/v1/sessions/[sessionId]/qa/route";
 import { POST as recordingRoute } from "@/app/api/v1/sessions/[sessionId]/recordings/route";
 import { GET as getReportRoute, POST as postReportRoute } from "@/app/api/v1/sessions/[sessionId]/report/route";
-import { GET as historyRoute } from "@/app/api/v1/sessions/route";
+import { GET as practicesRoute } from "@/app/api/v1/practices/route";
 import { InvalidOutputError } from "@/lib/ai/llm";
 import { transcribe } from "@/lib/ai/stt";
 import { runAnswerEval } from "@/lib/ai/tasks/answer-eval";
@@ -277,23 +277,7 @@ describe("menjawab", () => {
     expect((await postReportRoute(request("POST"), context)).status).toBe(404);
     const response = await answer(state.current_turn.id, uuid());
     expect(response.status).toBe(404);
-    const history = await (await historyRoute(new Request("http://localhost/api/v1/sessions"), undefined)).json();
+    const history = await (await practicesRoute(request("GET"), undefined)).json();
     expect(history.items).toEqual([]);
-  });
-});
-
-describe("riwayat", () => {
-  it("mengurutkan terbaru dulu dan memberi kursor halaman berikutnya", async () => {
-    const row = (n: number) => ({ id: `s${n}`, user_id: "user-a", created_at: `2026-11-2${n}T00:00:00+00:00` });
-    const db = memoryDb({ sessions: [row(1), row(3), row(2)] }).db;
-    vi.mocked(createAdminClient).mockReturnValue(db as unknown as ReturnType<typeof createAdminClient>);
-    const get = async (query: string) =>
-      (await historyRoute(new Request(`http://localhost/api/v1/sessions${query}`), undefined)).json();
-
-    const first = await get("?limit=2");
-    expect(first.items.map((item: { id: string }) => item.id)).toEqual(["s3", "s2"]);
-    const second = await get(`?limit=2&cursor=${encodeURIComponent(first.next_cursor)}`);
-    expect(second.items.map((item: { id: string }) => item.id)).toEqual(["s1"]);
-    expect(second.next_cursor).toBeNull();
   });
 });

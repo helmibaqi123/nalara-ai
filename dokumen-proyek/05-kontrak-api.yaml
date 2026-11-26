@@ -86,12 +86,9 @@ paths:
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
 
-  /sessions:
+  /practices:
     get:
-      summary: Riwayat sesi milik pengguna, terbaru dulu
-      parameters:
-        - { name: cursor, in: query, schema: { type: string } }
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      summary: Riwayat per latihan, terakhir dilatih dulu. Percobaan tanpa tanya jawab tidak disertakan
       responses:
         '200':
           description: OK
@@ -99,16 +96,50 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [items, next_cursor]
+                required: [items]
                 properties:
-                  items: { type: array, items: { $ref: '#/components/schemas/Session' } }
-                  next_cursor: { type: [string, 'null'] }
+                  items: { type: array, items: { $ref: '#/components/schemas/Practice' } }
         '401': { $ref: '#/components/responses/Error' }
-    post:
-      summary: Buat sesi (cek persetujuan, role terhadap acara, kuota 24 jam)
+
+  /practices/{practiceId}:
+    parameters: [{ $ref: '#/components/parameters/PracticeId' }]
+    get:
+      summary: Satu latihan beserta percobaannya (practiceId = id percobaan pertama)
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/Practice' } } }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Ganti nama latihan
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/SessionCreate' } } }
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [title]
+              properties: { title: { type: string, maxLength: 200, description: Dibersihkan dan dipotong 80 karakter } }
+      responses:
+        '200': { description: 'OK, {id, title}' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /sessions:
+    post:
+      summary: Buat sesi baru, atau ulangi latihan dengan {repeat_of} (pengaturan disalin server)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - { $ref: '#/components/schemas/SessionCreate' }
+                - type: object
+                  additionalProperties: false
+                  required: [repeat_of]
+                  properties: { repeat_of: { type: string, format: uuid } }
       responses:
         '201':
           description: Dibuat (draft)
@@ -294,6 +325,7 @@ components:
 
   parameters:
     SessionId: { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+    PracticeId: { name: practiceId, in: path, required: true, schema: { type: string, format: uuid } }
     IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
 
   responses:
@@ -399,10 +431,39 @@ components:
         deck_override: { type: boolean }
         total_score: { type: [number, 'null'] }
         created_at: { type: string, format: date-time }
+        practice_id: { type: string, format: uuid }
         deck_review:
           oneOf:
             - { $ref: '#/components/schemas/DeckReview' }
             - { type: 'null' }
+
+    Practice:
+      type: object
+      required: [id, title, event_type_id, role_id, theme_id, target_duration_sec, created_at, last_attempt_at, attempts]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: [string, 'null'] }
+        event_type_id: { $ref: '#/components/schemas/EventTypeId' }
+        role_id: { $ref: '#/components/schemas/RoleId' }
+        theme_id: { $ref: '#/components/schemas/ThemeId' }
+        target_duration_sec: { type: integer }
+        created_at: { type: string, format: date-time }
+        last_attempt_at: { type: string, format: date-time }
+        attempts:
+          type: array
+          minItems: 1
+          description: Terbaru dulu
+          items:
+            type: object
+            required: [session_id, number, status, total_score, created_at, answered_count, target_count]
+            properties:
+              session_id: { type: string, format: uuid }
+              number: { type: integer }
+              status: { type: string, enum: [qa_in_progress, scoring, completed] }
+              total_score: { type: [number, 'null'] }
+              created_at: { type: string, format: date-time }
+              answered_count: { type: integer }
+              target_count: { type: integer }
 
     DeckSubmit:
       type: object

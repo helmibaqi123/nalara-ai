@@ -9,18 +9,23 @@ import { AppError } from "@/lib/errors";
 import { ANSWER_MAX_MS } from "@/lib/limits";
 import { log } from "@/lib/logger";
 import { content, EVENT_TYPE_IDS, readabilityThresholds, ROLE_IDS, THEME_IDS } from "@/lib/modules";
+import { cleanTitle } from "@/lib/practice-name";
+import { getPractice } from "@/lib/practices";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { SessionRow } from "@/lib/supabase/types";
 import { hasAiBudget, usageRecorder } from "@/lib/usage";
 
 // Klien admin melewati RLS: setiap query di sini WAJIB memfilter user_id.
 
-export const createSessionSchema = z.strictObject({
+const settingsSchema = z.strictObject({
   event_type_id: z.enum(EVENT_TYPE_IDS),
   role_id: z.enum(ROLE_IDS),
   theme_id: z.enum(THEME_IDS),
   target_duration_sec: z.number().int().min(60).max(900).multipleOf(60),
 });
+
+// Mengulang latihan hanya mengirim id-nya; pengaturan disalin server dari percobaan pertama (AC-22).
+export const createSessionSchema = z.union([settingsSchema, z.strictObject({ repeat_of: z.uuid() })]);
 
 export const deckSchema = z.strictObject({
   file_hash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -68,6 +73,7 @@ export function publicSession(row: SessionRow) {
   return {
     id, status, event_type_id, role_id, theme_id, target_duration_sec,
     failed_stage, deck_override, total_score, created_at,
+    practice_id: row.repeat_of ?? row.id,
   };
 }
 
@@ -82,7 +88,20 @@ export async function getOwnedSession(db: AdminClient, userId: string, sessionId
   return data;
 }
 
-export async function createSession(db: AdminClient, userId: string, input: z.infer<typeof createSessionSchema>) {
+// Pengaturan percobaan pertama, untuk latihan yang diulang.
+async function repeatedSettings(db: AdminClient, userId: string, practiceId: string) {
+  const practice = await getPractice(db, userId, practiceId);
+  return settingsSchema.parse({
+    event_type_id: practice.event_type_id,
+    role_id: practice.role_id,
+    theme_id: practice.theme_id,
+    target_duration_sec: practice.target_duration_sec,
+  });
+}
+
+export async function createSession(db: AdminClient, userId: string, request: z.infer<typeof createSessionSchema>) {
+  const repeatOf = "repeat_of" in request ? request.repeat_of : null;
+  const input = "repeat_of" in request ? await repeatedSettings(db, userId, request.repeat_of) : request;
   const eventType = content.eventTypes.find((item) => item.id === input.event_type_id);
   const role = content.roles.find((item) => item.id === input.role_id);
   if (!eventType || !role || !eventType.allowed_roles.includes(role.id)) {
@@ -109,7 +128,13 @@ export async function createSession(db: AdminClient, userId: string, input: z.in
     throw new AppError("QUOTA_EXCEEDED", "Kuota sesi 24 jam ini sudah habis. Coba lagi nanti.");
   }
   check(error);
-  return publicSession(data as SessionRow);
+  const created = data as SessionRow;
+  if (repeatOf) {
+    // Kunci gabungan di database menolak penautan ke latihan milik pengguna lain.
+    const linked = await db.from("sessions").update({ repeat_of: repeatOf }).eq("id", created.id).eq("user_id", userId);
+    check(linked.error);
+  }
+  return publicSession({ ...created, repeat_of: repeatOf });
 }
 
 // Penilaian AI atas deck tidak menghalangi latihan: bila gagal, statusnya "failed" dan pengguna tetap lanjut.
@@ -171,6 +196,9 @@ export async function submitDeck(db: AdminClient, userId: string, sessionId: str
   );
   check(inserted.error);
 
+  // Nama latihan diambil dari judul slide pertama; percobaan ulang tidak menimpanya.
+  const firstSlide = input.slides.find((slide) => slide.slide_no === 1);
+  const naming = session.repeat_of ? {} : { title: cleanTitle(firstSlide?.title) };
   const updated = await db
     .from("sessions")
     .update({
@@ -178,6 +206,7 @@ export async function submitDeck(db: AdminClient, userId: string, sessionId: str
       deck_file_hash: input.file_hash,
       deck_slide_count: input.slide_count,
       deck_override: false,
+      ...naming,
     })
     .eq("id", sessionId)
     .eq("user_id", userId)
@@ -248,26 +277,6 @@ async function assertOpenQuestion(db: AdminClient, userId: string, session: Sess
   if (session.status !== "qa_in_progress" || turn.data.status !== "asked") {
     throw new AppError("INVALID_STATE", "Pertanyaan ini sudah tidak menerima jawaban.");
   }
-}
-
-export const historyQuerySchema = z.strictObject({
-  cursor: z.iso.datetime({ offset: true }).optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
-});
-
-// Riwayat sesi milik pengguna, terbaru dulu.
-export async function listSessions(db: AdminClient, userId: string, query: z.infer<typeof historyQuerySchema>) {
-  let request = db
-    .from("sessions")
-    .select("id, status, event_type_id, role_id, theme_id, target_duration_sec, total_score, created_at")
-    .eq("user_id", userId);
-  if (query.cursor) request = request.lt("created_at", query.cursor);
-
-  const { data, error } = await request.order("created_at", { ascending: false }).limit(query.limit + 1);
-  check(error);
-  const rows = data ?? [];
-  const items = rows.slice(0, query.limit);
-  return { items, next_cursor: rows.length > query.limit ? items[items.length - 1].created_at : null };
 }
 
 export async function createRecordingUpload(

@@ -13,6 +13,7 @@ import { audioMissing, downloadAudio, removeAudio } from "@/lib/audio-storage";
 import { AppError } from "@/lib/errors";
 import { ANSWER_GRACE_MS, ANSWER_MAX_MS } from "@/lib/limits";
 import { log } from "@/lib/logger";
+import { countAnswered, isPending } from "@/lib/qa-turns";
 import { getOwnedSession } from "@/lib/sessions";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { Json, SessionRow } from "@/lib/supabase/types";
@@ -57,7 +58,6 @@ async function loadTurns(db: AdminClient, userId: string, sessionId: string) {
 
 type Turn = Awaited<ReturnType<typeof loadTurns>>[number];
 
-const isPending = (turn: Turn) => turn.status === "asked" || turn.status === "answered";
 
 // Menentukan giliran berikutnya. Aman dipanggil berulang: nomor urut unik mencegah giliran ganda.
 async function advance(db: AdminClient, userId: string, session: SessionRow, turns: Turn[]): Promise<SessionRow["status"]> {
@@ -130,12 +130,9 @@ export async function getQaState(db: AdminClient, userId: string, session: Sessi
     pendingRecording = found.data?.at(-1)?.id ?? null;
   }
 
-  const mains = turns.filter((turn) => turn.parent_turn_id === null);
   return {
     session_status: status,
-    answered_count: mains.filter(
-      (main) => !isPending(main) && !turns.some((turn) => turn.parent_turn_id === main.id && isPending(turn)),
-    ).length,
+    answered_count: countAnswered(turns),
     target_count: session.qa_question_target,
     current_turn: current
       ? {
