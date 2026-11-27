@@ -1,10 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 
-import type { PreviousAdvice } from "@/components/types";
+import { AnalyzingView } from "@/components/analyzing-view";
+import { DeckReviewView } from "@/components/deck-review-view";
+import { RepeatNoticeView } from "@/components/repeat-notice-view";
+import { SessionFormView } from "@/components/session-form-view";
+import type { PreviousAdvice, SessionFormValues } from "@/components/types";
+import { UploadView } from "@/components/upload-view";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
 import { ApiError, postJson } from "@/features/practice/api";
 import { MicTest } from "@/features/recording/mic-test";
@@ -30,29 +34,10 @@ type Props = {
   roles: Option[];
   themes: Option[];
   referenceHeight: number;
+  /** Ambang keterbacaan dari rubrik, untuk garis "ideal" di hasil cek deck. */
+  readability: { maxWords: number; minFontPt: number };
   repeat?: RepeatSource;
 };
-
-function Focus({ previous }: { previous: PreviousAdvice }) {
-  return (
-    <section aria-label="Saran dari percobaan sebelumnya" className="rounded-lg border border-neutral-300 p-3">
-      <p className="font-medium">
-        Fokus latihan kali ini (percobaan {previous.attempt_number}, skor {Math.round(previous.total_score)})
-      </p>
-      {previous.items.length > 0 ? (
-        <ol className="list-decimal pl-5 text-sm">
-          {previous.items.map((item) => (
-            <li key={item.label}>
-              <strong>{item.label}.</strong> {item.advice}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="text-sm">Tidak ada saran khusus pada percobaan itu.</p>
-      )}
-    </section>
-  );
-}
 
 type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze";
 
@@ -64,16 +49,10 @@ type DeckReview = {
   structure_items: { id: string; label: string; pass: boolean; slide_no: number | null; note: string }[];
 };
 
-const RELEVANCE_LABEL = { sesuai: "Sesuai", sebagian: "Sebagian sesuai", tidak: "Tidak sesuai" };
-
 // Dibuat oleh scripts/buat-deck-contoh.mjs.
 const SAMPLE_DECK = "contoh-deck.pdf";
 
-const field = "rounded-lg border border-neutral-400 bg-white px-3 py-2 disabled:opacity-60";
-const primary = "self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50";
-const secondary = "rounded-lg border border-neutral-400 px-5 py-3 disabled:opacity-50";
-
-export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repeat }: Props) {
+export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, readability, repeat }: Props) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("form");
   const [eventType, setEventType] = useState(repeat?.eventTypeId ?? "");
@@ -91,10 +70,9 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
   const [error, setError] = useState<ApiError | null>(null);
   const deckRequest = useRef<{ hash: string; key: string } | null>(null);
 
-  const allowed = eventTypes.find((item) => item.id === eventType)?.allowed_roles ?? [];
   const duration = Number(minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
-  const ready = eventType && role && theme && durationValid && file;
+  const ready = Boolean(eventType && role && theme && durationValid && file);
 
   const fail = (cause: unknown, fallback = "Terjadi kesalahan.") =>
     setError(cause instanceof ApiError ? cause : new ApiError(cause instanceof Error ? cause.message : fallback));
@@ -103,6 +81,13 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
     setEventType(id);
     const choices = eventTypes.find((item) => item.id === id)?.allowed_roles ?? [];
     setRole(choices.length === 1 ? choices[0] : "");
+  }
+
+  function changeField(field: keyof SessionFormValues, value: string) {
+    if (field === "eventType") chooseEventType(value);
+    else if (field === "role") setRole(value);
+    else if (field === "theme") setTheme(value);
+    else setMinutes(value);
   }
 
   async function loadSampleDeck() {
@@ -116,9 +101,8 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
     }
   }
 
-  async function checkDeck(event: FormEvent) {
-    event.preventDefault();
-    if (!ready) return;
+  async function checkDeck() {
+    if (!ready || !file) return;
     setBusy(true);
     setError(null);
     try {
@@ -231,132 +215,54 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
   }
 
   const locked = sessionId !== null || repeat !== undefined;
+  const labelOf = (list: Option[], id: string) => list.find((item) => item.id === id)?.label ?? id;
+  const meta = [labelOf(eventTypes, eventType), labelOf(roles, role), labelOf(themes, theme), durationValid ? `${duration} menit` : null]
+    .filter(Boolean)
+    .join(" · ");
+  const message = error?.message ?? null;
 
   return (
-    <div className="flex flex-col gap-5 break-words">
-      {repeat &&(step === "form" || step === "mic") && (
-        <>
-          <p>
-            Mengulang <strong>{repeat.name}</strong>. Pengaturannya sama; unggah deck (boleh yang sudah diperbaiki).{" "}
-            <Link href="/latihan" className="underline">Buat latihan baru</Link> bila ingin pengaturan lain.
-          </p>
-          {repeat.previous && <Focus previous={repeat.previous} />}
-        </>
-      )}
+    <div className="flex flex-col gap-6 break-words">
+      {repeat && (step === "form" || step === "mic") && <RepeatNoticeView name={repeat.name} previous={repeat.previous} />}
 
       {step === "form" && (
-        <form onSubmit={checkDeck} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
-            Jenis acara
-            <select className={field} value={eventType} disabled={locked} onChange={(e) => chooseEventType(e.target.value)} required>
-              <option value="">Pilih jenis acara</option>
-              {eventTypes.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Role penguji
-            <select className={field} value={role} disabled={locked || !eventType} onChange={(e) => setRole(e.target.value)} required>
-              <option value="">{eventType ? "Pilih role" : "Pilih jenis acara dulu"}</option>
-              {roles.filter((item) => allowed.includes(item.id)).map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Tema
-            <select className={field} value={theme} disabled={locked} onChange={(e) => setTheme(e.target.value)} required>
-              <option value="">Pilih tema</option>
-              {themes.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Durasi latihan (menit, 1–15)
-            <input className={field} type="number" inputMode="numeric" min={1} max={15} step={1} value={minutes} disabled={locked} onChange={(e) => setMinutes(e.target.value)} required />
-          </label>
-          <label className="flex flex-col gap-1">
-            Deck (PDF, maksimal 20 MB dan 40 slide)
-            <input className={field} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required={!file} />
-          </label>
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <button type="button" className="rounded-lg border border-neutral-400 px-4 py-2" onClick={() => void loadSampleDeck()}>
-              Pakai deck contoh
-            </button>
-            <a href={`/${SAMPLE_DECK}`} download className="py-2 underline">Unduh deck contoh</a>
-          </div>
-          {file?.name === SAMPLE_DECK && (
-            <p role="status" className="text-sm">
-              Deck contoh dipilih (data karangan). Cocok dicoba dengan Lomba, Juri lomba, tema Teknik.
-            </p>
-          )}
-          <p className="text-sm text-neutral-600">Jangan unggah materi rahasia atau data pribadi.</p>
-          <button type="submit" className={primary} disabled={!ready || busy}>
-            {busy ? "Memeriksa deck..." : "Periksa deck"}
-          </button>
-        </form>
+        <SessionFormView
+          eventTypes={eventTypes}
+          roles={roles}
+          themes={themes}
+          values={{ eventType, role, theme, minutes }}
+          locked={locked}
+          busy={busy}
+          canSubmit={ready}
+          error={message}
+          fileName={file?.name ?? null}
+          sampleHref={`/${SAMPLE_DECK}`}
+          onUseSample={() => void loadSampleDeck()}
+          onChange={changeField}
+          onFileChange={setFile}
+          onSubmit={() => void checkDeck()}
+        />
       )}
 
       {step === "review" && deck && review && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-xl font-medium">Hasil pemeriksaan deck</h2>
-
-          {review.relevance ? (
-            <div role="status" className="rounded-lg border border-neutral-300 p-3">
-              <p className="font-medium">Kesesuaian deck: {RELEVANCE_LABEL[review.relevance]}</p>
-              <p className="text-sm text-neutral-700">{review.relevance_reason}</p>
-            </div>
-          ) : (
-            <p role="status">Penilaian AI untuk deck belum tersedia. Kamu tetap bisa lanjut.</p>
-          )}
-
-          {review.structure_items.length > 0 && (
-            <div>
-              <h3 className="font-medium">Susunan deck</h3>
-              <ul className="list-disc pl-5 text-sm">
-                {review.structure_items.map((item) => (
-                  <li key={item.id}>
-                    {item.label}:{" "}
-                    {item.id === "sections_ordered"
-                      ? item.pass ? "runtut" : "perlu dirapikan"
-                      : item.pass ? `ada${item.slide_no ? ` (slide ${item.slide_no})` : ""}` : "tidak terbaca"}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <ul className="flex flex-col gap-2">
-            {review.slides.map((slide) => (
-              <li key={slide.slide_no} className="rounded-lg border border-neutral-300 p-3">
-                <p className="font-medium">
-                  Slide {slide.slide_no}
-                  {slide.title ? ` — ${slide.title}` : ""}
-                </p>
-                <p className="text-sm text-neutral-700">
-                  {slide.word_count} kata
-                  {slide.min_font_size_pt !== null && `, huruf terkecil ${slide.min_font_size_pt} pt`}
-                </p>
-                {slide.flags.dense && <p className="text-sm text-amber-800">Perhatian: teks terlalu padat.</p>}
-                {slide.flags.small_font && <p className="text-sm text-amber-800">Perhatian: ada huruf terlalu kecil.</p>}
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className={secondary} disabled={busy} onClick={() => setStep("form")}>
-              Ganti deck
-            </button>
-            <button type="button" className={primary} disabled={busy} onClick={() => void continueFromReview()}>
-              {review.relevance === "tidak" ? "Tetap lanjut" : "Lanjut tes mikrofon"}
-            </button>
-          </div>
-        </section>
+        <DeckReviewView
+          slides={review.slides}
+          relevance={review.relevance}
+          relevanceReason={review.relevance_reason}
+          structureItems={review.structure_items}
+          busy={busy}
+          error={message}
+          meta={meta}
+          idealWords={readability.maxWords}
+          idealFontPt={readability.minFontPt}
+          onReplaceDeck={() => setStep("form")}
+          onContinue={() => void continueFromReview()}
+        />
       )}
 
       {step === "mic" && (
         <MicTest
+          error={message}
           onReady={(next) => {
             setError(null);
             setStream(next);
@@ -370,42 +276,17 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
       )}
 
       {step === "upload" && (
-        <section className="flex flex-col gap-3">
-          <p role="status">{busy ? "Mengunggah rekaman..." : "Rekaman belum terunggah."}</p>
-          {!busy && recording && (
-            <button type="button" className={primary} onClick={() => void upload(recording)}>
-              Coba unggah lagi
-            </button>
-          )}
-        </section>
+        <UploadView busy={busy} error={message} onRetry={() => recording && void upload(recording)} />
       )}
 
       {step === "analyze" && (
-        <section className="flex flex-col gap-3">
-          <p role="status">
-            {busy
-              ? "Menganalisis presentasimu. Bisa memakan waktu sekitar satu menit; jangan tutup halaman ini."
-              : "Analisis belum selesai."}
-          </p>
-          {!busy && uploaded && (
-            <div className="flex flex-wrap gap-3">
-              {error?.code !== "AUDIO_MISSING" && (
-                <button type="button" className={primary} onClick={() => void analyze(uploaded)}>
-                  Coba analisis lagi
-                </button>
-              )}
-              <button type="button" className={secondary} onClick={recordAgain}>
-                Rekam ulang
-              </button>
-            </div>
-          )}
-        </section>
-      )}
-
-      {error && (
-        <p role="alert" className="text-red-700">
-          {error.message}
-        </p>
+        <AnalyzingView
+          busy={busy}
+          error={message}
+          canRetry={uploaded !== null && error?.code !== "AUDIO_MISSING"}
+          onRetry={() => uploaded && void analyze(uploaded)}
+          onRecordAgain={recordAgain}
+        />
       )}
     </div>
   );

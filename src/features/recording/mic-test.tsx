@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { MicTestView } from "@/components/mic-test-view";
 import { canRecord } from "@/features/recording/media";
 
 const SPEECH_LEVEL = 0.02;
 const FRAMES_NEEDED = 15;
 
-export function MicTest({ onReady }: { onReady: (stream: MediaStream) => void }) {
+/** `error` = pesan dari alur latihan (mis. rekaman terlalu singkat); ditampilkan bila tes ini sendiri tidak punya pesan. */
+export function MicTest({ onReady, error: flowError = null }: { onReady: (stream: MediaStream) => void; error?: string | null }) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [level, setLevel] = useState(0);
   const [detected, setDetected] = useState(false);
@@ -54,38 +56,18 @@ export function MicTest({ onReady }: { onReady: (stream: MediaStream) => void })
   }, [stream]);
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-medium">Tes mikrofon</h2>
-      {!stream && (
-        <button type="button" onClick={start} className="self-start rounded-lg bg-neutral-900 px-5 py-3 text-white">
-          Aktifkan mikrofon
-        </button>
-      )}
-      {stream && (
-        <>
-          <p>Ucapkan satu kalimat. Batang di bawah harus bergerak.</p>
-          <div className="h-3 w-full overflow-hidden rounded bg-neutral-200" aria-hidden>
-            <div className="h-full bg-neutral-900" style={{ width: `${level * 100}%` }} />
-          </div>
-          <p role="status">{detected ? "Suara terdeteksi." : "Belum ada suara yang cukup keras."}</p>
-          <button
-            type="button"
-            disabled={!detected}
-            onClick={() => {
-              handedOver.current = true;
-              onReady(stream);
-            }}
-            className="self-start rounded-lg bg-neutral-900 px-5 py-3 text-white disabled:opacity-50"
-          >
-            Lanjut ke presentasi
-          </button>
-        </>
-      )}
-      {error && (
-        <p role="alert" className="text-red-700">
-          {error}
-        </p>
-      )}
-    </section>
+    <div className="flex justify-center">
+      <MicTestView
+        status={!stream ? "idle" : detected ? "detected" : "listening"}
+        level={level}
+        error={error ?? flowError}
+        onStart={() => void start()}
+        onContinue={() => {
+          if (!stream) return;
+          handedOver.current = true;
+          onReady(stream);
+        }}
+      />
+    </div>
   );
 }
