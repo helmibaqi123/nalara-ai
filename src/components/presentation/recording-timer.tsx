@@ -26,7 +26,7 @@ export function RecordingTimer({
     return (
       <div
         role="status"
-        className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#b92b1e] px-4 py-1.5 text-xs font-semibold text-white"
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#b92b1e] px-5 py-2 text-base font-semibold text-white"
       >
         <span>Waktu presentasi telah habis.</span>
       </div>
@@ -37,7 +37,7 @@ export function RecordingTimer({
     return (
       <div
         role="status"
-        className="inline-flex min-h-9 items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90"
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-white/10 px-5 py-2 text-base font-semibold text-white/90"
       >
         <span>Siap merekam · Target {formatMmSs(targetMs)}</span>
       </div>
@@ -50,10 +50,10 @@ export function RecordingTimer({
       <div
         role="status"
         aria-live="off"
-        className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#b92b1e] px-4 py-1.5 text-xs font-semibold text-white transition-colors duration-200"
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#b92b1e] px-5 py-2 text-base font-semibold text-white transition-colors duration-200"
       >
-        <span aria-hidden="true" className="size-2 rounded-full bg-white" />
-        <span className="tabular-nums">Lewat waktu +{formatMmSs(overtimeMs)}</span>
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-white" />
+        <span className="tabular-nums">Melewati waktu <b className="ml-2 font-display font-extrabold">+{formatMmSs(overtimeMs)}</b></span>
       </div>
     );
   }
@@ -63,11 +63,13 @@ export function RecordingTimer({
       <div
         role="status"
         aria-live="off"
-        className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#92580a] px-4 py-1.5 text-xs font-semibold text-white transition-colors duration-200"
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#8A5A00] px-5 py-2 text-base font-semibold text-white transition-colors duration-200"
       >
-        <span aria-hidden="true" className="size-2 rounded-full bg-white" />
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-white" />
         <span className="tabular-nums">
-          Merekam {formatMmSs(elapsedMs)} / {formatMmSs(targetMs)} · Sisa 1 menit
+          Merekam <span className="ml-2">{formatMmSs(elapsedMs)} / {formatMmSs(targetMs)}</span>
+          <span aria-hidden="true" className="mx-3 inline-block h-5 w-px bg-white/40 align-middle" />
+          Sisa 1 menit
         </span>
       </div>
     );
@@ -77,9 +79,9 @@ export function RecordingTimer({
     <div
       role="status"
       aria-live="off"
-      className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#b92b1e] px-4 py-1.5 text-xs font-semibold text-white transition-colors duration-200"
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#b92b1e] px-5 py-2 text-base font-semibold text-white transition-colors duration-200"
     >
-      <span aria-hidden="true" className="size-2 rounded-full bg-white" />
+      <span aria-hidden="true" className="size-2.5 rounded-full bg-white" />
       <span className="tabular-nums">
         Merekam {formatMmSs(elapsedMs)} / {formatMmSs(targetMs)}
       </span>

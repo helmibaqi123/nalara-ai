@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { FormEvent } from "react";
 
+import { StepIndicator } from "@/components/auth-split-layout";
 import type { ConsentViewProps } from "@/components/types";
 
 function DeckIcon() {
@@ -123,8 +124,9 @@ export function ConsentView({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-[2.1rem]">
+      <header className="flex flex-col gap-3">
+        <StepIndicator step={2} />
+        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
           Sebelum mulai
         </h1>
         <p className="text-sm leading-relaxed text-muted">
@@ -139,7 +141,7 @@ export function ConsentView({
           return (
             <li
               key={card.id}
-              className="flex items-start gap-3.5 rounded-2xl border border-warm-border bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(26,34,56,0.03)]"
+              className="flex items-start gap-3.5 rounded-[24px] bg-white px-5 py-4 text-base"
             >
               <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-rust-soft">
                 <Icon />
@@ -228,7 +230,7 @@ export function ConsentView({
         type="submit"
         disabled={!canContinue}
         aria-busy={busy}
-        className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold text-white transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+        className={`inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold text-white transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
           canContinue
             ? "cursor-pointer bg-navy shadow-[0_6px_18px_rgba(51,70,116,0.2)] hover:bg-navy-dark active:scale-[0.99]"
             : "cursor-not-allowed bg-disabled text-white/95"

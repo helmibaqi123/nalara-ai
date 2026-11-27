@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { AuthSplitLayout } from "@/components/auth-split-layout";
 import { ConsentView } from "@/components/consent-view";
+import { ProfileSetupView } from "@/components/profile-setup-view";
 import { AppNavbar } from "@/components/dashboard/app-navbar";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import type { DashboardData } from "@/components/dashboard/types";
@@ -92,7 +93,7 @@ const MOCK_DASHBOARD_EXHAUSTED: DashboardData = {
 };
 
 export function AuthPreview({ consentText }: { consentText: string }) {
-  const [screen, setScreen] = useState<"masuk" | "persetujuan" | "dashboard">("dashboard");
+  const [screen, setScreen] = useState<"masuk" | "persetujuan" | "kenalan" | "dashboard">("dashboard");
   const [dashboardState, setDashboardState] = useState<
     "default" | "kosong" | "kuota_habis" | "loading" | "error"
   >("default");
@@ -136,6 +137,15 @@ export function AuthPreview({ consentText }: { consentText: string }) {
             }`}
           >
             A2 · Persetujuan
+          </button>
+          <button
+            type="button"
+            onClick={() => setScreen("kenalan")}
+            className={`min-h-9 rounded-full px-3.5 py-1 font-medium transition ${
+              screen === "kenalan" ? "bg-navy text-white" : "bg-cream text-ink hover:bg-warm-border/60"
+            }`}
+          >
+            A3 · Kenalan dulu
           </button>
           <button
             type="button"
@@ -256,6 +266,8 @@ export function AuthPreview({ consentText }: { consentText: string }) {
                 setLoginError(null);
               }}
             />
+          ) : screen === "kenalan" ? (
+            <ProfileSetupView onSubmit={() => setScreen("dashboard")} />
           ) : (
             <ConsentView
               text={consentText}

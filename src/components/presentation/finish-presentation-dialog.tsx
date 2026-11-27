@@ -6,12 +6,21 @@ type FinishPresentationDialogProps = {
   open: boolean;
   onContinuePresenting: () => void;
   onConfirmFinish: () => void;
+  title?: string;
+  description?: string;
+  confirmLabel?: string;
+  /** true = tombol konfirmasi merah (mis. akhiri sesi tanpa dinilai). */
+  danger?: boolean;
 };
 
 export function FinishPresentationDialog({
   open,
   onContinuePresenting,
   onConfirmFinish,
+  title = "Sudah selesai presentasi?",
+  description = "Rekaman presentasimu akan diproses sebelum masuk ke sesi tanya jawab.",
+  confirmLabel = "Selesai presentasi",
+  danger = false,
 }: FinishPresentationDialogProps) {
   const titleId = useId();
   const descId = useId();
@@ -42,30 +51,33 @@ export function FinishPresentationDialog({
         aria-labelledby={titleId}
         aria-describedby={descId}
         onClick={(e) => e.stopPropagation()}
-        className="animate-fade-up w-full max-w-md rounded-[1.5rem] border border-warm-border bg-white p-6 text-ink shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
+        className="animate-fade-up w-full max-w-lg rounded-[28px] bg-white p-8 text-ink shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
       >
-        <h2 id={titleId} className="font-display text-xl font-extrabold text-ink">
-          Sudah selesai presentasi?
+        <h2 id={titleId} className="font-display text-3xl font-extrabold tracking-tight text-ink">
+          {title}
         </h2>
-        <p id={descId} className="mt-2 text-sm leading-relaxed text-muted">
-          Rekaman presentasimu akan diproses sebelum masuk ke sesi tanya jawab.
+        <p id={descId} className="mt-3 text-base leading-relaxed text-muted">
+          {description}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onContinuePresenting}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-warm-border bg-white px-5 py-2 text-sm font-semibold text-ink transition hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-          >
-            Lanjut presentasi
-          </button>
-
+        <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
           <button
             type="button"
             onClick={onConfirmFinish}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white transition hover:bg-navy-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className={`inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full px-7 text-base font-semibold text-white transition ${
+              danger ? "bg-[#B3261E] hover:bg-[#9c2218]" : "bg-navy hover:bg-navy-dark"
+            }`}
           >
-            Selesai presentasi
+            {confirmLabel}
+          </button>
+          <button
+            type="button"
+            onClick={onContinuePresenting}
+            className={`inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full px-7 text-base font-semibold transition ${
+              danger ? "bg-navy text-white hover:bg-navy-dark" : "border-[1.5px] border-warm-border text-ink hover:bg-cream"
+            }`}
+          >
+            Lanjut presentasi
           </button>
         </div>
       </div>

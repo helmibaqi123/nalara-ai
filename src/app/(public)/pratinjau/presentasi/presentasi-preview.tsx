@@ -10,7 +10,8 @@ type PreviewMode =
   | "lewat_waktu"
   | "max_reached"
   | "mic_disconnected"
-  | "finish_dialog";
+  | "finish_dialog"
+  | "hening_lama";
 
 export function PresentasiPreview() {
   const [mode, setMode] = useState<PreviewMode>("default");
@@ -46,7 +47,7 @@ export function PresentasiPreview() {
 
   return (
     <div className="relative min-h-dvh">
-      <div className="fixed top-16 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#252d40]/95 px-3 py-1.5 text-xs text-white shadow-lg">
+      <div className="fixed top-5 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#252d40]/95 px-3 py-1.5 text-xs text-white shadow-lg">
         {(
           [
             "default",
@@ -55,6 +56,7 @@ export function PresentasiPreview() {
             "max_reached",
             "mic_disconnected",
             "finish_dialog",
+            "hening_lama",
           ] as const
         ).map((next) => (
           <button
@@ -81,6 +83,8 @@ export function PresentasiPreview() {
         micDisconnected={mode === "mic_disconnected"}
         maxReached={mode === "max_reached"}
         confirmOpen={mode === "finish_dialog"}
+        silenceSec={mode === "hening_lama" ? 8 : null}
+        onEndSession={() => setMode("default")}
         onConfirmOpenChange={(open) => setMode(open ? "finish_dialog" : "default")}
         onStart={() => setMode("default")}
         onStop={() => setMode("default")}

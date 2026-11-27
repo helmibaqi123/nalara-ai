@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { AnalyzingView } from "@/components/analyzing-view";
 import {
@@ -8,6 +8,7 @@ import {
   type DeckAnalysisStage,
 } from "@/components/deck/deck-analysis-loading";
 import { DeckReviewView } from "@/components/deck-review-view";
+import { NewPracticeForm } from "@/components/practice/new-practice-form";
 import type { Relevance, SlideMetric, StructureItem } from "@/components/types";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
 import { postJson } from "@/features/practice/api";
@@ -16,7 +17,7 @@ import { Presenter, type Recording } from "@/features/recording/presenter";
 import { UploadView } from "@/components/upload-view";
 import { createClient } from "@/lib/supabase/browser";
 
-type Option = { id: string; label: string };
+type Option = { id: string; label: string; description?: string };
 type Props = {
   eventTypes: (Option & { allowed_roles: string[] })[];
   roles: Option[];
@@ -33,8 +34,6 @@ type DeckReviewResponse = {
   structure_items: StructureItem[];
 };
 
-const field = "rounded-lg border border-neutral-400 bg-white px-3 py-2 disabled:opacity-60";
-const primary = "self-start rounded-lg bg-neutral-900 px-5 py-3 font-medium text-white disabled:opacity-50";
 
 function buildStages(
   slideCount: number | null,
@@ -68,6 +67,8 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
   const [theme, setTheme] = useState("");
   const [minutes, setMinutes] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  // ponytail: rubrik belum dikirim ke API (skema sesi belum punya field-nya); sambungkan saat endpoint menerima `custom_rubric`.
+  const [rubric, setRubric] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [deck, setDeck] = useState<ExtractedDeck | null>(null);
   const [metrics, setMetrics] = useState<SlideMetric[]>([]);
@@ -87,16 +88,9 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const allowed = eventTypes.find((item) => item.id === eventType)?.allowed_roles ?? [];
   const duration = Number(minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
   const ready = eventType && role && theme && durationValid && file;
-
-  function chooseEventType(id: string) {
-    setEventType(id);
-    const choices = eventTypes.find((item) => item.id === id)?.allowed_roles ?? [];
-    setRole(choices.length === 1 ? choices[0] : "");
-  }
 
   async function runDeckAnalysis() {
     if (!ready || !file) return;
@@ -157,11 +151,6 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
       }
     }
     setBusy(false);
-  }
-
-  function checkDeck(event: FormEvent) {
-    event.preventDefault();
-    void runDeckAnalysis();
   }
 
   async function handleContinueFromReview() {
@@ -256,47 +245,23 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
   return (
     <div className="flex flex-col gap-5">
       {step === "form" && (
-        <form onSubmit={checkDeck} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
-            Jenis acara
-            <select className={field} value={eventType} disabled={locked} onChange={(e) => chooseEventType(e.target.value)} required>
-              <option value="">Pilih jenis acara</option>
-              {eventTypes.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Role penguji
-            <select className={field} value={role} disabled={locked || !eventType} onChange={(e) => setRole(e.target.value)} required>
-              <option value="">{eventType ? "Pilih role" : "Pilih jenis acara dulu"}</option>
-              {roles.filter((item) => allowed.includes(item.id)).map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Tema
-            <select className={field} value={theme} disabled={locked} onChange={(e) => setTheme(e.target.value)} required>
-              <option value="">Pilih tema</option>
-              {themes.map((item) => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Durasi latihan (menit, 1–15)
-            <input className={field} type="number" inputMode="numeric" min={1} max={15} step={1} value={minutes} disabled={locked} onChange={(e) => setMinutes(e.target.value)} required />
-          </label>
-          <label className="flex flex-col gap-1">
-            Deck (PDF, maksimal 20 MB dan 40 slide)
-            <input className={field} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required />
-          </label>
-          <p className="text-sm text-neutral-600">Jangan unggah materi rahasia atau data pribadi.</p>
-          <button type="submit" className={primary} disabled={!ready || busy}>
-            {busy ? "Memeriksa deck..." : "Periksa deck"}
-          </button>
-        </form>
+        <NewPracticeForm
+          eventTypes={eventTypes}
+          roles={roles}
+          themes={themes}
+          values={{ eventType, role, theme, minutes, rubric, file }}
+          onChange={(patch) => {
+            if (patch.eventType !== undefined) setEventType(patch.eventType);
+            if (patch.role !== undefined) setRole(patch.role);
+            if (patch.theme !== undefined) setTheme(patch.theme);
+            if (patch.minutes !== undefined) setMinutes(patch.minutes);
+            if (patch.rubric !== undefined) setRubric(patch.rubric);
+            if (patch.file !== undefined) setFile(patch.file);
+          }}
+          onSubmit={() => void runDeckAnalysis()}
+          busy={busy}
+          locked={locked}
+        />
       )}
 
       {step === "analyzing_deck" && (
@@ -314,6 +279,14 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
 
       {step === "review" && deck && (
         <DeckReviewView
+          meta={[
+            eventTypes.find((o) => o.id === eventType)?.label,
+            roles.find((o) => o.id === role)?.label,
+            themes.find((o) => o.id === theme)?.label,
+            `${minutes} menit`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           slides={metrics}
           relevance={relevance}
           relevanceReason={relevanceReason}

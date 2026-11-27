@@ -1,5 +1,7 @@
 "use client";
 
+import { ExaminerOrb } from "@/components/qa/examiner-orb";
+
 export type DeckStageStatus = "pending" | "processing" | "completed" | "failed";
 
 export type DeckAnalysisStage = {
@@ -81,26 +83,18 @@ export function DeckAnalysisLoading({
   onBack,
 }: DeckAnalysisLoadingProps) {
   return (
-    <section aria-labelledby="deck-loading-heading" className="animate-fade-up flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
-        <h1
-          id="deck-loading-heading"
-          className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-[2.1rem]"
-        >
-          Memeriksa deck kamu...
-        </h1>
-        {slideCount !== null && (
-          <p className="text-sm text-muted">
-            Terdeteksi {slideCount} slide pada file PDF kamu.
-          </p>
-        )}
-      </div>
+    <section
+      aria-labelledby="deck-loading-heading"
+      className="animate-fade-up mx-auto flex w-full max-w-2xl flex-col items-center gap-6 rounded-[28px] bg-white px-6 py-10 text-center sm:px-12"
+    >
+      <ExaminerOrb mood={error ? "quiet" : "thinking"} />
+      <p className="-mt-4 text-sm font-semibold text-ink">{error ? "Pemeriksaan terhenti" : "Penguji lagi mikir..."}</p>
+      <h1 id="deck-loading-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-5xl">
+        Lagi memeriksa deck-mu.
+      </h1>
+      {slideCount !== null && <p className="sr-only">Terdeteksi {slideCount} slide.</p>}
 
-      <div
-        role="status"
-        aria-live="polite"
-        className="w-full max-w-lg rounded-[1.5rem] border border-warm-border bg-white p-6 shadow-[0_8px_26px_rgba(32,37,52,0.04)]"
-      >
+      <div role="status" aria-live="polite" className="text-left">
         <ul className="flex flex-col gap-4">
           {stages.map((stage) => {
             const textClass =
@@ -115,7 +109,7 @@ export function DeckAnalysisLoading({
             return (
               <li key={stage.id} className="flex items-center gap-3.5">
                 <StageIcon status={stage.status} />
-                <span className={`text-sm sm:text-[15px] ${textClass}`}>{stage.label}</span>
+                <span className={`text-lg ${textClass}`}>{stage.label}</span>
               </li>
             );
           })}

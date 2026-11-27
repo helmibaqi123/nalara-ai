@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { AppNavbar } from "@/components/dashboard/app-navbar";
 import { PracticeFlow } from "@/features/practice/practice-flow";
 import { getOptionalUser } from "@/lib/auth";
 import { CONSENT_VERSION } from "@/lib/consent";
@@ -18,31 +19,22 @@ export default async function LatihanPage() {
   const modules = publicModules();
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
-          <p className="text-neutral-600">
-            Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.
+    <div className="min-h-dvh bg-cream text-ink">
+      <AppNavbar activePath="/latihan" />
+      <main className="mx-auto w-[min(var(--content-width),calc(100%-var(--page-gutter)*2))] py-8 sm:py-10">
+        {remaining === 0 ? (
+          <p role="status" className="rounded-[28px] bg-butter p-8 text-lg font-semibold text-ink">
+            Kuota hari ini habis. Coba lagi setelah 24 jam dari sesi pertama hari ini.
           </p>
-        </div>
-        <form action="/auth/keluar" method="post">
-          <button type="submit" className="rounded-lg border border-neutral-400 px-4 py-2">
-            Keluar
-          </button>
-        </form>
-      </header>
-
-      {remaining === 0 ? (
-        <p role="status">Kuota habis. Coba lagi setelah 24 jam dari sesi pertama hari ini.</p>
-      ) : (
-        <PracticeFlow
-          eventTypes={modules.event_types}
-          roles={modules.roles}
-          themes={modules.themes}
-          referenceHeight={content.rubric.pdf_font_normalization_height_pt}
-        />
-      )}
-    </main>
+        ) : (
+          <PracticeFlow
+            eventTypes={modules.event_types}
+            roles={modules.roles}
+            themes={modules.themes}
+            referenceHeight={content.rubric.pdf_font_normalization_height_pt}
+          />
+        )}
+      </main>
+    </div>
   );
 }
