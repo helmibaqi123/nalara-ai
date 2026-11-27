@@ -8,10 +8,7 @@ type PreviewMode =
   | "default"
   | "sisa_1_menit"
   | "lewat_waktu"
-  | "max_reached"
-  | "mic_disconnected"
-  | "finish_dialog"
-  | "hening_lama";
+  | "siap";
 
 export function PresentasiPreview() {
   const [mode, setMode] = useState<PreviewMode>("default");
@@ -41,8 +38,8 @@ export function PresentasiPreview() {
       ? 6 * 60 * 1000
       : mode === "lewat_waktu"
         ? 7 * 60 * 1000 + 45 * 1000
-        : mode === "max_reached"
-          ? 10 * 60 * 1000
+        : mode === "siap"
+          ? 0
           : 4 * 60 * 1000 + 12 * 1000;
 
   return (
@@ -53,10 +50,7 @@ export function PresentasiPreview() {
             "default",
             "sisa_1_menit",
             "lewat_waktu",
-            "max_reached",
-            "mic_disconnected",
-            "finish_dialog",
-            "hening_lama",
+            "siap",
           ] as const
         ).map((next) => (
           <button
@@ -78,16 +72,9 @@ export function PresentasiPreview() {
         totalSlides={12}
         elapsedMs={elapsedMs}
         targetMs={targetMs}
-        recording={mode !== "max_reached"}
-        micLevel={mode === "mic_disconnected" ? 0 : 0.45}
-        micDisconnected={mode === "mic_disconnected"}
-        maxReached={mode === "max_reached"}
-        confirmOpen={mode === "finish_dialog"}
-        silenceSec={mode === "hening_lama" ? 8 : null}
-        onEndSession={() => setMode("default")}
-        onConfirmOpenChange={(open) => setMode(open ? "finish_dialog" : "default")}
+        recording={mode !== "siap"}
         onStart={() => setMode("default")}
-        onStop={() => setMode("default")}
+        onStop={() => setMode("siap")}
         onPrevious={() => setSlide((s) => Math.max(1, s - 1))}
         onNext={() => setSlide((s) => Math.min(12, s + 1))}
       />

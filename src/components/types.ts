@@ -27,9 +27,6 @@ export type ConsentViewProps = {
 /** Kerangka halaman setelah login: navigasi (logo, Latihan baru, Riwayat, Akun) lalu isi. */
 export type AppShellViewProps = { children: ReactNode };
 
-/** Kerangka halaman masuk dan persetujuan (tanpa navigasi aplikasi). */
-export type AuthLayoutViewProps = { title: string; children: ReactNode };
-
 /** Pesan satu baris untuk memuat, gagal, atau keadaan khusus, dengan satu tombol/tautan opsional. */
 export type StatusViewProps = {
   message: string;

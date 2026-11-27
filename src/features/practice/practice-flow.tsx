@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AnalyzingView } from "@/components/analyzing-view";
 import { DeckReviewView } from "@/components/deck-review-view";
-import { NewPracticeForm } from "@/components/practice/new-practice-form";
+import { PracticeStepsView } from "@/components/practice-steps-view";
+import { useToast } from "@/components/toast";
+import { RepeatNoticeView } from "@/components/repeat-notice-view";
+import { SessionFormView } from "@/components/session-form-view";
+import type { PreviousAdvice, SessionFormValues } from "@/components/types";
 import { UploadView } from "@/components/upload-view";
-import type { PreviousAdvice } from "@/components/types";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
 import { ApiError, postJson } from "@/features/practice/api";
 import { MicTest } from "@/features/recording/mic-test";
@@ -34,31 +36,14 @@ type Props = {
   roles: Option[];
   themes: Option[];
   referenceHeight: number;
+  /** Ambang keterbacaan dari rubrik, untuk garis "ideal" di hasil cek deck. */
+  readability: { maxWords: number; minFontPt: number };
   repeat?: RepeatSource;
 };
 
-function Focus({ previous }: { previous: PreviousAdvice }) {
-  return (
-    <section aria-label="Saran dari percobaan sebelumnya" className="rounded-lg border border-neutral-300 p-3">
-      <p className="font-medium">
-        Fokus latihan kali ini (percobaan {previous.attempt_number}, skor {Math.round(previous.total_score)})
-      </p>
-      {previous.items.length > 0 ? (
-        <ol className="list-decimal pl-5 text-sm">
-          {previous.items.map((item) => (
-            <li key={item.label}>
-              <strong>{item.label}.</strong> {item.advice}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="text-sm">Tidak ada saran khusus pada percobaan itu.</p>
-      )}
-    </section>
-  );
-}
-
 type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze";
+
+const STEP_INDEX: Record<Step, number> = { form: 0, review: 1, mic: 2, present: 3, upload: 4, analyze: 4 };
 
 type DeckReview = {
   status: "done" | "failed";
@@ -71,9 +56,20 @@ type DeckReview = {
 // Dibuat oleh scripts/buat-deck-contoh.mjs.
 const SAMPLE_DECK = "contoh-deck.pdf";
 
-export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repeat }: Props) {
+export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, readability, repeat }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const [step, setStep] = useState<Step>("form");
+  const firstStep = useRef(true);
+
+  // Setiap pindah langkah, mulai dari atas halaman (form panjang membuat langkah berikutnya terbuka di tengah).
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [step]);
   const [eventType, setEventType] = useState(repeat?.eventTypeId ?? "");
   const [role, setRole] = useState(repeat?.roleId ?? "");
   const [theme, setTheme] = useState(repeat?.themeId ?? "");
@@ -91,7 +87,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
 
   const duration = Number(minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
-  const ready = eventType && role && theme && durationValid && file;
+  const ready = Boolean(eventType && role && theme && durationValid && file);
 
   const fail = (cause: unknown, fallback = "Terjadi kesalahan.") =>
     setError(cause instanceof ApiError ? cause : new ApiError(cause instanceof Error ? cause.message : fallback));
@@ -102,19 +98,27 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
     setRole(choices.length === 1 ? choices[0] : "");
   }
 
+  function changeField(field: keyof SessionFormValues, value: string) {
+    if (field === "eventType") chooseEventType(value);
+    else if (field === "role") setRole(value);
+    else if (field === "theme") setTheme(value);
+    else setMinutes(value);
+  }
+
   async function loadSampleDeck() {
     setError(null);
     try {
       const response = await fetch(`/${SAMPLE_DECK}`);
       if (!response.ok) throw new ApiError("Deck contoh tidak bisa dimuat.");
       setFile(new File([await response.blob()], SAMPLE_DECK, { type: "application/pdf" }));
+      toast.success("Deck contoh dipilih.", { duration: 3500, dedupeKey: "deck-contoh" });
     } catch (cause) {
       fail(cause, "Deck contoh tidak bisa dimuat.");
     }
   }
 
   async function checkDeck() {
-    if (!ready) return;
+    if (!ready || !file) return;
     setBusy(true);
     setError(null);
     try {
@@ -177,6 +181,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
         target.key,
       );
       // Tanya jawab dan laporan ada di halaman sesi; tetap "sibuk" sampai berpindah.
+      toast.success("Analisis selesai. Saatnya tanya jawab.", { duration: 5000 });
       router.push(`/sesi/${sessionId}`);
       return;
     } catch (cause) {
@@ -227,73 +232,79 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, repea
   }
 
   const locked = sessionId !== null || repeat !== undefined;
+  const labelOf = (list: Option[], id: string) => list.find((item) => item.id === id)?.label ?? id;
+  const meta = [labelOf(eventTypes, eventType), labelOf(roles, role), labelOf(themes, theme), durationValid ? `${duration} menit` : null]
+    .filter(Boolean)
+    .join(" · ");
+  const message = error?.message ?? null;
 
   return (
-    <div className="flex flex-col gap-5 break-words">
-      {repeat &&(step === "form" || step === "mic") && (
-        <>
-          <p>
-            Mengulang <strong>{repeat.name}</strong>. Pengaturannya sama; unggah deck (boleh yang sudah diperbaiki).{" "}
-            <Link href="/latihan" className="underline">Buat latihan baru</Link> bila ingin pengaturan lain.
-          </p>
-          {repeat.previous && <Focus previous={repeat.previous} />}
-        </>
-      )}
+    <div className="flex flex-col gap-6 break-words">
+      {step !== "present" && <PracticeStepsView current={STEP_INDEX[step]} />}
+      {repeat && (step === "form" || step === "mic") && <RepeatNoticeView name={repeat.name} previous={repeat.previous} />}
 
       {step === "form" && (
-        <NewPracticeForm
+        <SessionFormView
           eventTypes={eventTypes}
           roles={roles}
           themes={themes}
-          values={{ eventType, role, theme, minutes, file, rubric: "" }}
+          values={{ eventType, role, theme, minutes }}
           locked={locked}
           busy={busy}
-          onChange={(patch) => {
-            if (patch.eventType !== undefined) chooseEventType(patch.eventType);
-            if (patch.role !== undefined) setRole(patch.role);
-            if (patch.theme !== undefined) setTheme(patch.theme);
-            if (patch.minutes !== undefined) setMinutes(patch.minutes);
-            if (patch.file !== undefined) setFile(patch.file);
-          }}
-          onSubmit={() => void checkDeck()}
+          canSubmit={ready}
+          error={message}
+          fileName={file?.name ?? null}
           sampleHref={`/${SAMPLE_DECK}`}
           onUseSample={() => void loadSampleDeck()}
+          onChange={changeField}
+          onFileChange={setFile}
+          onSubmit={() => void checkDeck()}
         />
       )}
 
-      {step === "review" && review && (
+      {step === "review" && deck && review && (
         <DeckReviewView
           slides={review.slides}
           relevance={review.relevance}
           relevanceReason={review.relevance_reason}
           structureItems={review.structure_items}
           busy={busy}
-          error={error?.message ?? null}
-          onReplaceDeck={() => { setError(null); setStep("form"); }}
+          error={message}
+          meta={meta}
+          idealWords={readability.maxWords}
+          idealFontPt={readability.minFontPt}
+          onReplaceDeck={() => setStep("form")}
           onContinue={() => void continueFromReview()}
         />
       )}
 
       {step === "mic" && (
-        <MicTest onReady={(value) => { setError(null); setStream(value); setStep("present"); }} />
+        <MicTest
+          error={message}
+          onReady={(next) => {
+            setError(null);
+            setStream(next);
+            setStep("present");
+          }}
+        />
       )}
+
       {step === "present" && deck && stream && (
         <Presenter pdf={deck.pdf} targetSec={duration * 60} stream={stream} onFinish={finishPresentation} />
       )}
+
       {step === "upload" && (
-        <UploadView busy={busy} error={error?.message ?? null} onRetry={() => recording && void upload(recording)} />
+        <UploadView busy={busy} error={message} onRetry={() => recording && void upload(recording)} />
       )}
+
       {step === "analyze" && (
         <AnalyzingView
           busy={busy}
-          error={error?.message ?? null}
+          error={message}
           canRetry={uploaded !== null && error?.code !== "AUDIO_MISSING"}
           onRetry={() => uploaded && void analyze(uploaded)}
           onRecordAgain={recordAgain}
         />
-      )}
-      {error && !["review", "upload", "analyze"].includes(step) && (
-        <p role="alert" className="rounded-2xl bg-red-50 p-4 text-red-800">{error.message}</p>
       )}
     </div>
   );

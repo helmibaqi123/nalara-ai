@@ -24,7 +24,7 @@ export function ConsentForm({ version, text }: { version: string; text: string }
         body: JSON.stringify({ age_18: age, data_processing: data, version }),
       });
       if (response.ok) {
-        toast.success("Persetujuan tersimpan.");
+        toast.success("Persetujuan tersimpan. Selamat berlatih!");
         router.replace("/latihan");
         return;
       }
@@ -45,7 +45,7 @@ export function ConsentForm({ version, text }: { version: string; text: string }
       error={error}
       onAgeChange={setAge}
       onDataChange={setData}
-      onSubmit={submit}
+      onSubmit={() => void submit()}
     />
   );
 }

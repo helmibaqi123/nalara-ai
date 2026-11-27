@@ -52,7 +52,7 @@ export function GoogleButtonView({ busy, failed, onSignIn }: GoogleButtonViewPro
         {busy ? (
           <>
             <Spinner />
-            <span>Menghubungkan ke Google...</span>
+            <span>Menghubungkan...</span>
           </>
         ) : (
           <>
@@ -76,7 +76,7 @@ export function GoogleButtonView({ busy, failed, onSignIn }: GoogleButtonViewPro
               clipRule="evenodd"
             />
           </svg>
-          <span>Tidak dapat terhubung ke Google. Periksa koneksimu lalu coba lagi.</span>
+          <span>Tidak bisa menghubungi Google. Coba lagi.</span>
         </div>
       )}
     </div>

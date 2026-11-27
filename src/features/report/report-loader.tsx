@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { ReportView } from "@/components/report-view";
+import { StatusView } from "@/components/status-view";
 import type { Report } from "@/components/types";
 import { getJson, postJson, toApiError } from "@/features/practice/api";
-import { ReportView } from "@/features/report/report-view";
 
 /** Menyusun laporan (bila belum ada) lalu menampilkannya. */
 export function ReportLoader({ sessionId, completed, footer }: { sessionId: string; completed: boolean; footer?: ReactNode }) {
@@ -35,27 +36,25 @@ export function ReportLoader({ sessionId, completed, footer }: { sessionId: stri
 
   if (report) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-8">
         <ReportView report={report} />
         {footer}
       </div>
     );
   }
-  return (
-    <section className="flex flex-col gap-3">
-      <p role="status">{error ?? "Menyiapkan laporan. Bisa memakan waktu sekitar setengah menit."}</p>
-      {error && (
-        <button
-          type="button"
-          className="self-start rounded-lg border border-neutral-400 px-5 py-3"
-          onClick={() => {
-            setError(null);
-            void load();
-          }}
-        >
-          Coba lagi
-        </button>
-      )}
-    </section>
+  return error ? (
+    <StatusView
+      message={error}
+      tone="alert"
+      action={{
+        label: "Coba lagi",
+        onAction: () => {
+          setError(null);
+          void load();
+        },
+      }}
+    />
+  ) : (
+    <StatusView message="Menyiapkan laporan. Bisa memakan waktu sekitar setengah menit." tone="status" busy />
   );
 }

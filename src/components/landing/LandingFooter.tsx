@@ -10,7 +10,7 @@ export function LandingFooter() {
         <div className={styles.sdg}><span aria-hidden="true">4</span><p>Mendukung SDG 4:<br /><strong>Pendidikan Berkualitas</strong></p></div>
       </div>
       <div className={styles.footerBottom}>
-        <p>© 2026 nalara</p>
+        <p>© 2026 nalara · Alat latihan, bukan penilaian resmi.</p>
         <nav aria-label="Informasi layanan"><Link href="/kebijakan-privasi" className={styles.footerLink}>Kebijakan privasi</Link><Link href="/kebijakan-privasi#hak-dan-kontak" className={styles.footerLink}>Kontak</Link></nav>
         <span className={styles.footerCredit}>Dibuat untuk mahasiswa Indonesia.</span>
       </div>

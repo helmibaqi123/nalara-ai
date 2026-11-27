@@ -12,21 +12,16 @@ export function GoogleButton() {
   async function signIn() {
     setBusy(true);
     setFailed(false);
-    try {
-      const { error } = await createClient().auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
-      });
-      // Bila berhasil, browser berpindah ke Google.
-      if (error) {
-        setBusy(false);
-        setFailed(true);
-      }
-    } catch {
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    // Bila berhasil, browser berpindah ke Google.
+    if (error) {
       setBusy(false);
       setFailed(true);
     }
   }
 
-  return <GoogleButtonView busy={busy} failed={failed} onSignIn={signIn} />;
+  return <GoogleButtonView busy={busy} failed={failed} onSignIn={() => void signIn()} />;
 }

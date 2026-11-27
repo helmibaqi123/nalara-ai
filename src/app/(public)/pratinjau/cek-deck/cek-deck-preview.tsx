@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { AppNavbar } from "@/components/dashboard/app-navbar";
 import { DeckAnalysisLoading, type DeckAnalysisStage } from "@/components/deck/deck-analysis-loading";
-import { DeckReviewView, type DeckTermFinding } from "@/components/deck-review-view";
+import { DeckReviewView } from "@/components/deck-review-view";
 import type { SlideMetric, StructureItem } from "@/components/types";
 
 const MOCK_SLIDES: SlideMetric[] = [
@@ -28,11 +28,6 @@ const MOCK_STRUCTURE: StructureItem[] = [
   { id: "section:metode sebelum hasil", label: "Metode sebelum hasil", pass: true, slide_no: null, note: "Urutan metode mendahului hasil." },
   { id: "section:ada data/bukti", label: "Ada data/bukti", pass: false, slide_no: 6, note: "baru muncul di slide 6" },
   { id: "section:ada kesimpulan", label: "Ada kesimpulan", pass: true, slide_no: null, note: "Ringkasan penutup tersedia." },
-];
-
-const MOCK_FINDINGS: DeckTermFinding[] = [
-  { term: "akurasi tinggi", slideNo: 7, advice: "sebutkan angkanya, mis. akurasi 92%" },
-  { term: "user friendly", slideNo: 3, advice: "mudah digunakan" },
 ];
 
 const LOADING_STAGES: DeckAnalysisStage[] = [
@@ -105,7 +100,6 @@ export function CekDeckPreview() {
                     : "Materi pada deck membahas topik pemasaran, sedangkan tema yang dipilih adalah Teknik."
             }
             structureItems={mode === "ai_null" ? [] : MOCK_STRUCTURE}
-            findings={mode === "ai_null" ? [] : MOCK_FINDINGS}
             onReplaceDeck={() => setMode("loading")}
             onContinue={() => setMode("sesuai")}
           />

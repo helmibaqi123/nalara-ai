@@ -99,7 +99,7 @@ const DATA_CARDS = [
   {
     id: "transcript",
     title: "Transkrip & skor",
-    description: "Disimpan di akunmu sampai kamu menghapus sesi latihan atau menghapus akun.",
+    description: "Disimpan di akunmu sampai kamu menghapus latihan atau menghapus akun.",
     icon: TranscriptIcon,
   },
 ] as const;
@@ -125,8 +125,8 @@ export function ConsentView({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <header className="flex flex-col gap-3">
-        <StepIndicator step={2} total={2} />
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+        <StepIndicator step={2} />
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Sebelum mulai
         </h1>
         <p className="text-sm leading-relaxed text-muted">
@@ -202,9 +202,7 @@ export function ConsentView({
           >
             {dataChecked && <CheckIcon />}
           </span>
-          <span className="text-sm leading-snug text-ink">
-            Saya setuju teks slide dan rekaman suara saya diproses oleh layanan AI pihak ketiga (Groq dan Google Gemini) sesuai ketentuan di atas.
-          </span>
+          <span className="text-sm leading-snug text-ink">Saya setuju data saya diproses seperti dijelaskan di atas.</span>
         </label>
       </div>
 
@@ -230,7 +228,7 @@ export function ConsentView({
         type="submit"
         disabled={!canContinue}
         aria-busy={busy}
-        className={`inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold text-white transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+        className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold text-white transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
           canContinue
             ? "cursor-pointer bg-navy shadow-[0_6px_18px_rgba(51,70,116,0.2)] hover:bg-navy-dark active:scale-[0.99]"
             : "cursor-not-allowed bg-disabled text-white/95"
@@ -242,7 +240,7 @@ export function ConsentView({
             <span>Menyimpan...</span>
           </>
         ) : (
-          <span>Lanjut</span>
+          <span>Setuju dan lanjut</span>
         )}
       </button>
     </form>

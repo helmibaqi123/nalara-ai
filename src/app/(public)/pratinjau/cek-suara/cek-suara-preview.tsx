@@ -2,28 +2,23 @@
 
 import { useEffect, useState } from "react";
 
-import { type AudioLevelCategory, type MicErrorKind, MicTestView } from "@/components/mic-test-view";
+import { MicTestView } from "@/components/mic-test-view";
 import { SessionHeader } from "@/components/session/session-header";
 import type { MicStatus } from "@/components/types";
 
 type ModeCfg = {
   status: MicStatus;
-  category?: AudioLevelCategory;
   level?: number;
-  requesting?: boolean;
-  errorKind?: MicErrorKind;
+  error?: string;
 };
 
 const MODES = {
   awal: { status: "idle" },
-  "minta izin": { status: "idle", requesting: true },
   "siap (default)": { status: "listening" },
-  mendengarkan: { status: "detected", category: "ok", level: 0.58 },
-  "terlalu pelan": { status: "detected", category: "low", level: 0.16 },
-  "terlalu keras": { status: "detected", category: "high", level: 0.92 },
-  "izin ditolak": { status: "idle", errorKind: "permission_denied" },
-  "browser tak didukung": { status: "idle", errorKind: "unsupported" },
-  "mic tak ada": { status: "idle", errorKind: "device_missing" },
+  mendengarkan: { status: "detected", level: 0.58 },
+  "terlalu pelan": { status: "detected", level: 0.16 },
+  "terlalu keras": { status: "detected", level: 0.92 },
+  "izin ditolak": { status: "idle", error: "Izin mikrofon ditolak atau mikrofon tidak ditemukan. Izinkan akses mikrofon lalu coba lagi." },
 } satisfies Record<string, ModeCfg>;
 
 type PreviewMode = keyof typeof MODES;
@@ -66,14 +61,8 @@ export function CekSuaraPreview() {
         <MicTestView
           status={cfg.status}
           level={level}
-          levelCategory={cfg.category ?? "none"}
-          requesting={!!cfg.requesting}
-          error={null}
-          errorKind={cfg.errorKind ?? null}
-          sessionMeta={{ durationMinutes: 7, roleLabel: "Juri lomba", slideCount: 12 }}
+          error={cfg.error ?? null}
           onStart={() => setMode("siap (default)")}
-          onRetest={() => setMode("siap (default)")}
-          onReload={() => setMode("awal")}
           onContinue={() => {}}
         />
       </main>

@@ -4,7 +4,6 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PresenterView } from "@/components/presenter-view";
-
 import { pickMimeType, type AudioMime } from "@/features/recording/media";
 
 const GRACE_SEC = 180;

@@ -30,7 +30,7 @@ describe("penghubung tampilan frontend dengan alur main", () => {
       ...qa, phase: "recording", elapsedMs: ANSWER_MAX_MS - ANSWER_WARNING_MS,
     }));
     expect(html).toContain("Waktu hampir habis: jawaban terkirim otomatis.");
-    expect(html).toContain("dari 02:00");
+    expect(html).toContain("dari 2:00");
   });
 
   it("hanya menawarkan rekam ulang ketika audio analisis sudah tidak tersedia", () => {
@@ -55,7 +55,7 @@ describe("penghubung tampilan frontend dengan alur main", () => {
     expect(html).toContain("Tetap lanjut");
     expect(html).toContain("77 kata");
     expect(html).toContain("Urutan bagian");
-    expect(html).toContain("Belum runtut");
+    expect(html).toContain("perlu dirapikan");
     expect(html).toContain("Hasil mendahului metode.");
   });
 });

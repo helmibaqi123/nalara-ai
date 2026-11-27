@@ -25,14 +25,15 @@ export function AuthSplitLayout({
         <div className="mx-auto flex w-full max-w-lg flex-col gap-6 lg:mx-0">
           <Link
             href="/"
+            aria-label="Nalara, beranda"
             className="inline-flex w-fit items-center gap-1.5 rounded-md font-display text-lg font-extrabold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter sm:text-xl"
           >
-            <span>Nalara</span>
+            <span>nalara</span>
             <span aria-hidden="true" className="inline-block size-2 translate-y-0.5 rounded-full bg-butter" />
           </Link>
-          <h2 className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Satu langkah lagi sebelum disidang.
-          </h2>
+          <p className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            Satu langkah lagi sebelum mulai berlatih.
+          </p>
           <ul aria-label="Pilihan penguji AI" className="flex flex-wrap gap-3">
             {EXAMINERS.map((role) => (
               <li key={role} className="rounded-full bg-butter px-5 py-2 text-base font-semibold text-ink">
@@ -78,8 +79,8 @@ export function AuthSplitLayout({
   );
 }
 
-/** "Langkah 2 dari 3" + tiga garis. */
-export function StepIndicator({ step, total = 3 }: { step: number; total?: number }) {
+/** "Langkah 1 dari 2" + garis per langkah (masuk, persetujuan). */
+export function StepIndicator({ step, total = 2 }: { step: number; total?: number }) {
   return (
     <p className="flex items-center gap-3 text-sm font-semibold text-muted">
       Langkah {step} dari {total}

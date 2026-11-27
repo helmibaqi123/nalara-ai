@@ -3,6 +3,7 @@ import { ScrollReveal } from "./ScrollReveal";
 import styles from "./landing.module.css";
 
 // Tempo adalah informasi, bukan aspek skor. Jeda hanya sebelum menjawab (PRD).
+// Nama aspek sama dengan modul-penilaian/rubrik-dan-bobot.json. Tempo bicara hanya info, tidak dinilai.
 const calculated = ["Kesigapan menjawab", "Waktu dan proporsi", "Terpaku pada slide", "Kata penambal (perkiraan)", "Keterbacaan dan keringkasan slide"];
 const assessed = ["Ketepatan jawaban", "Penguasaan materi", "Cara menjawab", "Struktur dan alur", "Bahasa dan sikap", "Cakupan materi dan angka"];
 
@@ -16,7 +17,7 @@ export function EvaluationSection() {
             <div className={styles.evaluationColumn}><div className={styles.evaluationColumnTitle}><span className={styles.evaluationIcon}><LandingIcon name="report" size={22} /></span><h3>Dihitung oleh sistem</h3></div><ul>{calculated.map((item) => <li key={item}><LandingIcon name="check" size={17} /><span>{item}</span></li>)}</ul></div>
             <div className={styles.evaluationColumn}><div className={styles.evaluationColumnTitle}><span className={styles.evaluationIcon}><LandingIcon name="wave" size={22} /></span><h3>Dinilai AI, selalu dengan bukti</h3></div><ul>{assessed.map((item) => <li key={item}><LandingIcon name="check" size={17} /><span>{item}</span></li>)}</ul></div>
           </div>
-          <div className={styles.evaluationFootnote}><span className={styles.estimateLabel}>Umpan balik latihan</span><p>Tempo bicara hanya informasi, tidak dinilai. AI bisa keliru. Hasil ini membantu kamu berlatih, bukan penilaian resmi atau validasi kebenaran karya.</p></div>
+          <div className={styles.evaluationFootnote}><span className={styles.estimateLabel}>Umpan balik latihan</span><p>AI bisa keliru. Hasil ini membantu kamu berlatih, bukan penilaian resmi atau validasi kebenaran karya.</p></div>
         </div>
       </ScrollReveal>
     </section>

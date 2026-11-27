@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BrandLogo } from "@/components/support/brand-logo";
+
 export const metadata: Metadata = { title: "Kebijakan Privasi — Nalara" };
 
 // Alamat kontak diatur lewat environment variable agar tidak tersimpan di repo publik.
 const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
+// Gaya mengikuti desain frontend (logo, kartu putih); teks kebijakan tidak diubah.
 function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="flex flex-col gap-2">
-      <h2 className="text-xl font-medium">{title}</h2>
+    <section id={id} className="flex flex-col gap-3 rounded-[28px] bg-white p-6 leading-relaxed sm:p-8 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
+      <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -17,11 +20,12 @@ function Section({ id, title, children }: { id?: string; title: string; children
 
 export default function KebijakanPrivasiPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-12 text-neutral-800">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold">Kebijakan Privasi</h1>
-        <p className="text-neutral-600">Nalara · berlaku sejak 27 November 2026</p>
-        <p>
+    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8 text-ink sm:py-12">
+      <BrandLogo />
+      <header className="flex flex-col gap-3 py-4">
+        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Kebijakan Privasi</h1>
+        <p className="text-muted">Nalara · berlaku sejak 27 November 2026</p>
+        <p className="text-lg">
           Nalara adalah aplikasi latihan presentasi dan tanya jawab untuk pengguna berusia 18 tahun
           atau lebih.
         </p>
@@ -92,7 +96,7 @@ export default function KebijakanPrivasiPage() {
           {contact ? (
             <>
               {" "}
-              di <a className="underline" href={`mailto:${contact}`}>{contact}</a>.
+              di <a className="font-semibold text-navy underline" href={`mailto:${contact}`}>{contact}</a>.
             </>
           ) : (
             "."
@@ -100,7 +104,7 @@ export default function KebijakanPrivasiPage() {
         </p>
       </Section>
 
-      <Link href="/" className="underline">
+      <Link href="/" className="self-start py-2 font-semibold text-navy underline underline-offset-4">
         Kembali ke beranda
       </Link>
     </main>

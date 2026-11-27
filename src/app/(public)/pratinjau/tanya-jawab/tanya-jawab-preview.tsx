@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import type { AnalysisStepItem } from "@/components/analysis/analysis-step-indicator";
-import { type MicIssue, QaView } from "@/components/qa-view";
+import { QaView } from "@/components/qa-view";
 import { SessionHeader } from "@/components/session/session-header";
 import type { QaPhase } from "@/components/types";
 
@@ -13,35 +12,14 @@ const MODES = {
   menjawab: { phase: "recording" },
   mikir: { phase: "thinking" },
   lanjutan: { phase: "speaking", followup: true },
-  "suara pelan": { phase: "ready", micIssue: "quiet" },
-  "mic mati": { phase: "ready", micIssue: "no-mic" },
-  selesai: { phase: "ready", completed: true },
   error: { phase: "ready", error: true },
-} satisfies Record<
-  string,
-  { phase: QaPhase; followup?: boolean; micIssue?: MicIssue; completed?: boolean; error?: boolean }
->;
+} satisfies Record<string, { phase: QaPhase; followup?: boolean; error?: boolean }>;
 
 type PreviewMode = keyof typeof MODES;
 
-const EVAL_STEPS: AnalysisStepItem[] = [
-  { id: "grade", label: "Menilai 4 jawaban", status: "completed" },
-  { id: "score", label: "Menghitung skor...", status: "processing" },
-  { id: "advice", label: "Menulis saran", status: "pending" },
-];
-
 export function TanyaJawabPreview() {
   const [mode, setMode] = useState<PreviewMode>("siap");
-  const [micLevel, setMicLevel] = useState(0.4);
-  const cfg: { phase: QaPhase; followup?: boolean; micIssue?: MicIssue; completed?: boolean; error?: boolean } =
-    MODES[mode];
-
-  // Simulasi level mic supaya cincin "Mendengarkan" bergerak.
-  useEffect(() => {
-    if (cfg.phase !== "recording") return;
-    const id = setInterval(() => setMicLevel(Math.random()), 160);
-    return () => clearInterval(id);
-  }, [cfg.phase]);
+  const cfg: { phase: QaPhase; followup?: boolean; error?: boolean } = MODES[mode];
 
   return (
     <div className="flex min-h-dvh flex-col bg-cream text-ink">
@@ -70,7 +48,7 @@ export function TanyaJawabPreview() {
           maxMs={120_000}
           canResend={false}
           onResend={() => {}}
-          answeredCount={cfg.completed ? 4 : 1}
+          answeredCount={1}
           targetCount={4}
           roleLabel="Juri lomba"
           questionText={
@@ -79,21 +57,13 @@ export function TanyaJawabPreview() {
               : "Bagaimana Anda memvalidasi angka 45% pada slide 5?"
           }
           isFollowup={!!cfg.followup}
-          slideNos={[5]}
           phase={cfg.phase}
           elapsedMs={38_000}
-          micLevel={micLevel}
-          micIssue={cfg.micIssue ?? null}
           error={cfg.error ? "Gagal memproses jawaban. Rekamanmu aman, coba lagi." : null}
-          completed={!!cfg.completed}
-          evaluationSteps={EVAL_STEPS}
-          evaluationBusy
           onReplay={() => setMode("bicara")}
           onStartAnswer={() => setMode("menjawab")}
           onStopAnswer={() => setMode("mikir")}
-          onEnd={() => setMode("selesai")}
-          onRetry={() => setMode("siap")}
-          onViewReport={() => {}}
+          onEnd={() => setMode("siap")}
         />
       </main>
     </div>

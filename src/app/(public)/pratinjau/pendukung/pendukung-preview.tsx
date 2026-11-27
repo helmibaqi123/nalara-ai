@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import { DemoStrip, MobileGateView, NotFoundView, ServerErrorView } from "@/components/support/status-pages";
+import { NotFoundView, ServerErrorView } from "@/components/support/status-pages";
 import { type ToastItem, ToastStack } from "@/components/support/toast";
 
-const MODES = ["404", "500", "buka di laptop", "strip demo", "toast"] as const;
+const MODES = ["404", "500", "toast"] as const;
 type Mode = (typeof MODES)[number];
 
 const SAMPLE_TOASTS: ToastItem[] = [
@@ -43,17 +43,6 @@ export function PendukungPreview() {
 
       {mode === "404" && <NotFoundView />}
       {mode === "500" && <ServerErrorView onRetry={() => {}} />}
-      {mode === "buka di laptop" && (
-        <div className="mx-auto my-6 max-w-[390px] overflow-hidden rounded-[32px] border border-warm-border">
-          <MobileGateView />
-        </div>
-      )}
-      {mode === "strip demo" && (
-        <>
-          <DemoStrip />
-          <p className="p-8 text-sm text-muted">Strip ini dipasang di atas navbar halaman Profil saat mode demo aktif.</p>
-        </>
-      )}
       {mode === "toast" && (
         <>
           <p className="p-8 text-sm text-muted">Toast muncul di pojok kanan atas. Klik × untuk menutup.</p>
