@@ -33,9 +33,17 @@ const DEFAULT_EVAL_STEPS: AnalysisStepItem[] = [
   { id: "advice", label: "Menulis saran", status: "pending" },
 ];
 
-const MIC_ISSUE_TEXT: Record<MicIssue, { label: string; banner: string }> = {
-  quiet: { label: "Suara pelan", banner: "Suaramu nggak kedengeran. Cek mikrofon, lalu jawab lagi." },
-  "no-mic": { label: "Mic nggak terdeteksi", banner: "Mikrofon nggak terdeteksi. Sambungkan lagi, lalu jawab lagi." },
+const MIC_ISSUE_TEXT: Record<MicIssue, { label: string; banner: string; pill: string }> = {
+  quiet: {
+    label: "Suaramu kecil banget",
+    banner: "Suaramu nggak kedengeran. Cek mikrofon, lalu jawab lagi.",
+    pill: "bg-[#F8ECD6] text-[#8A5A00]",
+  },
+  "no-mic": {
+    label: "Mic nggak terdeteksi",
+    banner: "Mikrofon nggak terdeteksi. Sambungkan lagi, lalu jawab lagi.",
+    pill: "bg-[#F7E0DE] text-[#B3261E]",
+  },
 };
 
 const MicIcon = () => (
@@ -136,7 +144,15 @@ export function QaView({
         className="mx-auto flex w-full max-w-3xl flex-col items-center text-center"
       >
         <ExaminerOrb mood={mood} micLevel={micLevel} />
-        <p role="status" aria-live="polite" className="text-sm font-semibold text-ink">
+        <p
+          role="status"
+          aria-live="polite"
+          className={`mt-6 text-sm font-semibold ${
+            micIssue && !isRecording && !micBusy
+              ? `rounded-full px-3.5 py-1 ${MIC_ISSUE_TEXT[micIssue].pill}`
+              : "text-ink"
+          }`}
+        >
           {status}
         </p>
 
@@ -167,7 +183,7 @@ export function QaView({
           )}
 
           <h1
-            className={`font-display text-2xl leading-[1.2] font-extrabold tracking-tight text-balance transition-colors sm:text-[2.5rem] ${
+            className={`font-display text-2xl leading-[1.2] font-extrabold tracking-tight text-pretty transition-colors sm:text-[2.5rem] ${
               isThinking ? "text-ink/40" : "text-ink"
             }`}
           >
