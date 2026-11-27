@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
+import { AppShellView } from "@/components/app-shell-view";
 import { PracticeScreen } from "@/features/history/practice-screen";
-import { AppNav } from "@/features/nav/app-nav";
 import { getOptionalUser } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 import { describePractice } from "@/lib/practice-labels";
@@ -21,9 +21,8 @@ export default async function LatihanDetailPage({ params }: { params: Promise<{ 
   const { name, settings } = describePractice(practice);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
-      <AppNav />
+    <AppShellView>
       <PracticeScreen practice={practice} initialName={name} settings={settings} />
-    </main>
+    </AppShellView>
   );
 }

@@ -9,10 +9,12 @@ Alur dan logika aplikasi sudah **final** di `main` dengan tampilan sederhana. **
 > - Judul tab di `layout.tsx` persis: `Nalara — Latihan presentasi dan tanya jawab dengan penguji AI`.
 > - Frasa "penguji AI" sebagai penjelasan tetap boleh. Logo `public/logo.png` ("n.") tidak berubah.
 
+> **Status 27 November 2026:** desain dari branch `frontend` sudah dipasang backend di branch `integrasi-desain` (tanpa merge). Komponen yang belum ada di `frontend` (laporan, riwayat, halaman latihan, akun, pesan status, selesai, header) dibuat backend dengan gaya yang sama. Kolom "Dipasang di" pada §4 menunjukkan tempat tiap komponen dipakai. Perubahan desain berikutnya tetap mengikuti aturan di bawah.
+
 ## 0. Aturan emas
-1. **Yang boleh berubah hanya desain**, dengan batas kelonggaran di §0a. Acuannya tampilan sementara sekarang (kolom "Contoh sekarang" di §4). Pengecualian hanya landing page (§6).
+1. **Yang boleh berubah hanya desain**, dengan batas kelonggaran di §0a. Acuannya tampilan yang terpasang sekarang (kolom "Dipasang di" di §4). Pengecualian hanya landing page (§6).
 2. Apa yang terjadi saat tombol ditekan, urutan langkah, dan isi tiap layar ditentukan logika dan tidak berubah.
-3. Jangan menambah dialog, konfirmasi, langkah, atau layar baru. Konfirmasi yang sudah ada ("Akhiri tanya jawab?", "Hapus latihan ...?") memakai dialog browser dan ditangani logika.
+3. Jangan menambah dialog, konfirmasi, langkah, atau layar baru. Konfirmasi yang sudah ada ("Akhiri tanya jawab?", "Hapus latihan ...?") memakai modal `useConfirm()` dari `components/confirm/confirm-provider.tsx` (bukan dialog browser). Umpan balik aksi yang hasilnya tidak langsung terlihat memakai toast `useToast()` dari `components/toast`; pesan toast tanpa data pribadi.
 4. Kamu membuat **komponen tampilan**; data, login, PDF, rekaman, dan AI sudah ditangani backend. Komponen menerima **props** dan memanggil **callback**; tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
 5. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
 6. Jangan menyentuh file terlarang (§3) dan jangan menambah library tanpa persetujuan.
@@ -96,13 +98,13 @@ Node.js 22.13+ atau 24+. Asisten AI yang kamu pakai juga wajib mengikuti `CLAUDE
 **Pemasangan ke aplikasi dikerjakan backend.** Kamu cukup menyerahkan komponennya.
 
 ## 4. Komponen
-Satu file per komponen di `src/components/`, nama file dan named export **persis** seperti tabel. Props memakai tipe `<Komponen>Props`. Kolom "Contoh sekarang" menunjukkan tampilan sementara yang sedang berjalan: baca untuk melihat perilakunya, jangan diubah.
+Satu file per komponen di `src/components/`, nama file dan named export **persis** seperti tabel. Props memakai tipe `<Komponen>Props`. Kolom "Dipasang di" menunjukkan file logika yang memakai komponen itu: baca untuk melihat perilakunya, jangan diubah.
 
 **Urutan:** (1) yang sudah ada di branch-mu, (2) form dan laporan, (3) sisanya, (4) landing page.
 
-| File | Ekspor | Keadaan yang wajib | Contoh sekarang (`src/`) | Urutan |
+| File | Ekspor | Keadaan yang wajib | Dipasang di (`src/`) | Urutan |
 |---|---|---|---|---|
-| `auth-layout-view.tsx` | `AuthLayoutView` | dengan isi tombol Google, dengan isi persetujuan | `app/(public)/masuk/page.tsx` | 1 |
+| `auth-split-layout.tsx` | `AuthSplitLayout`, `StepIndicator` | dengan isi tombol Google, dengan isi persetujuan | `app/(public)/masuk/page.tsx`, `app/(app)/persetujuan/page.tsx` | 1 |
 | `google-button-view.tsx` | `GoogleButtonView` | normal, sibuk, gagal | `features/auth/google-button.tsx` | 1 |
 | `consent-view.tsx` | `ConsentView` | belum dicentang, sibuk, error | `features/consent/consent-form.tsx` | 1 |
 | `deck-review-view.tsx` | `DeckReviewView` | tanpa penilaian AI, sesuai/sebagian/tidak, slide bermasalah, 40 slide, sibuk, error | `features/practice/practice-flow.tsx` | 1 |
@@ -110,20 +112,22 @@ Satu file per komponen di `src/components/`, nama file dan named export **persis
 | `presenter-view.tsx` | `PresenterView` | belum mulai, merekam, lewat waktu, slide pertama/terakhir | `features/recording/presenter.tsx` | 1 |
 | `upload-view.tsx` | `UploadView` | mengunggah, gagal | `features/practice/practice-flow.tsx` | 1 |
 | `analyzing-view.tsx` | `AnalyzingView` | memproses, gagal (bisa/tidak bisa coba lagi) | `features/practice/practice-flow.tsx` | 1 |
-| `qa-view.tsx` | `QaView` | `speaking`, `ready`, `recording`, peringatan waktu, `thinking`, lanjutan, kirim ulang, error | `features/qa/qa-view.tsx` | 1 |
+| `qa-view.tsx` | `QaView` | `speaking`, `ready`, `recording`, peringatan waktu, `thinking`, lanjutan, kirim ulang, error | `features/qa/qa-session.tsx` | 1 |
 | `session-form-view.tsx` | `SessionFormView` | kosong, terisi, deck contoh, terkunci, sibuk, error | `features/practice/practice-flow.tsx` | 2 |
-| `report-view.tsx` | `ReportView` | lengkap, aspek gagal diukur, aspek perkiraan, teks panjang | `features/report/report-view.tsx` | 2 |
-| `app-shell-view.tsx` | `AppShellView` | isi pendek, isi panjang | `features/nav/app-nav.tsx` + `<main>` di `app/(app)/*/page.tsx` | 2 |
+| `report-view.tsx` | `ReportView` | lengkap, aspek gagal diukur, aspek perkiraan, teks panjang | `features/report/report-loader.tsx` | 2 |
+| `app-shell-view.tsx` | `AppShellView` | isi pendek, isi panjang | `app/(app)/*/page.tsx` (navigasi: `dashboard/app-navbar.tsx`) | 2 |
 | `practice-header-view.tsx` | `PracticeHeaderView` | kuota ada, kuota 0, nama panjang | `app/(app)/latihan/page.tsx` | 2 |
 | `session-header-view.tsx` | `SessionHeaderView` | nama pendek, nama panjang | `app/(app)/sesi/[sessionId]/page.tsx` | 2 |
 | `status-view.tsx` | `StatusView` | status, memuat, gagal + tombol, dengan tautan | `features/report/report-loader.tsx`, `features/qa/qa-session.tsx`, `features/session/session-screen.tsx`, `features/history/practice-screen.tsx` | 2 |
-
-Halaman milikmu juga mengikuti aturan isi yang sama: `not-found.tsx`, `error.tsx`, dan `kebijakan-privasi` (teks dan tombolnya tetap, hanya tampilannya). Untuk teks di luar `features/`: header sesi di `app/(app)/sesi/[sessionId]/page.tsx`, kuota habis di `app/(app)/latihan/page.tsx`, judul halaman masuk dan persetujuan di `app/(public)/masuk/page.tsx` dan `app/(app)/persetujuan/page.tsx`.
-| `history-view.tsx` | `HistoryView` | memuat, kosong, tidak ada yang cocok, berisi, error | `features/history/history-view.tsx` | 3 |
-| `practice-view.tsx` | `PracticeView` | 1 percobaan, banyak percobaan, ubah nama, error | `features/history/practice-view.tsx` | 3 |
-| `finish-view.tsx` | `FinishView` | pilihan, memberi nama, menyimpan, error | `features/session/finish-view.tsx` | 3 |
+| `history-view.tsx` | `HistoryView` | memuat, kosong, tidak ada yang cocok, berisi, error | `features/history/history-list.tsx` | 3 |
+| `practice-view.tsx` | `PracticeView` | 1 percobaan, banyak percobaan, ubah nama, error | `features/history/practice-screen.tsx` | 3 |
+| `finish-view.tsx` | `FinishView` | pilihan, memberi nama, menyimpan, error | `features/session/session-screen.tsx` | 3 |
 | `repeat-notice-view.tsx` | `RepeatNoticeView` | ada saran, tanpa saran, belum ada laporan | `features/practice/practice-flow.tsx` | 3 |
-| `account-view.tsx` | `AccountView` | normal, teks konfirmasi benar, menghapus, error | `features/account/account-view.tsx` | 3 |
+| `account-view.tsx` | `AccountView` | normal, teks konfirmasi benar, menghapus, error | `features/account/account-screen.tsx` | 3 |
+
+Halaman milikmu juga mengikuti aturan isi yang sama: `not-found.tsx`, `error.tsx`, dan `kebijakan-privasi` (teks dan tombolnya tetap, hanya tampilannya). Untuk teks di luar `features/`: header sesi di `app/(app)/sesi/[sessionId]/page.tsx`, kuota habis di `practice-header-view.tsx`, judul halaman masuk di `app/(public)/masuk/page.tsx`, judul persetujuan di `consent-view.tsx`.
+
+Props opsional tambahan yang diisi backend (didefinisikan di file komponennya, bukan di `types.ts`): `DeckReviewView` — `meta`, `idealWords`, `idealFontPt`; `QaView` — `roleLabel`, `warningMs`.
 
 ### Props di luar `types.ts`
 Backend hanya mengisi props di `types.ts`. Komponen lamamu punya props tambahan; **hapus props itu beserta elemen yang memakainya**, karena menambah informasi, tombol, atau langkah yang tidak ada di aplikasi. Contohnya:
@@ -140,7 +144,7 @@ Teks dalam tanda kutip di bagian ini wajib persis (§0a). Teks tombol yang tidak
 
 **AppShellView** — kerangka semua halaman setelah login: navigasi lalu `children` di dalam `<main>`. Navigasi: logo (`/logo.png`) ke `/`, "Latihan baru" (`/latihan`), "Riwayat" (`/riwayat`), "Akun" (`/akun`). Di HP menu boleh dilipat, tetapi keempatnya tetap bisa dicapai. Tombol keluar ada di halaman Akun.
 
-**AuthLayoutView** — kerangka `/masuk` dan `/persetujuan`: judul `title` sebagai `<h1>`, lalu `children`. Tanpa navigasi aplikasi; tautan ke beranda dan kebijakan privasi boleh. Panel samping desainmu (`auth-split-layout.tsx`) bisa dipakai di sini.
+**AuthSplitLayout** — kerangka `/masuk` dan `/persetujuan`: panel merek di samping, lalu `children`. Tanpa navigasi aplikasi; tautan ke beranda dan kebijakan privasi boleh. Judul `<h1>` tetap "Masuk ke Nalara" (halaman masuk) dan "Sebelum mulai" (`ConsentView`); `StepIndicator` menandai langkah 1 dan 2 dari 2.
 
 **GoogleButtonView** — hanya Google. Sibuk: "Menghubungkan...". `failed` juga dipakai saat proses masuk gagal setelah kembali dari Google.
 

@@ -1,0 +1,106 @@
+.toastCard {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  border: 1px solid transparent;
+  border-radius: 1.5rem;
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  animation: toast-enter 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toastCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface) 38%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 10%, transparent) 32%,
+    transparent 60%
+  );
+}
+
+.toastCard[data-closing="true"] {
+  opacity: 0;
+  transform: translateX(16px) scale(0.97);
+  transition:
+    opacity 220ms cubic-bezier(0.4, 0, 1, 1),
+    transform 220ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.toastLight {
+  color: var(--color-ink);
+  border-color: color-mix(in srgb, var(--color-navy) 18%, transparent);
+  background-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-cream) 90%, var(--color-navy) 10%) 78%,
+    transparent
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-surface) 90%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-navy) 10%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--color-surface) 24%, transparent),
+    0 12px 30px color-mix(in srgb, var(--color-navy-deep) 14%, transparent),
+    0 2px 8px color-mix(in srgb, var(--color-navy-deep) 8%, transparent);
+}
+
+.toastNavy {
+  color: var(--color-cream);
+  border-color: color-mix(in srgb, var(--color-cream) 22%, transparent);
+  background-color: color-mix(in srgb, var(--color-navy-deep) 74%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-cream) 34%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-cream) 10%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--color-cream) 6%, transparent),
+    0 14px 32px color-mix(in srgb, var(--color-navy-deep) 24%, transparent),
+    0 2px 8px color-mix(in srgb, var(--color-navy-deep) 14%, transparent);
+}
+
+.toastNavy::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface) 20%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 5%, transparent) 30%,
+    transparent 58%
+  );
+}
+
+.toastInner {
+  position: relative;
+  z-index: 1;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toastLight {
+    background-color: color-mix(in srgb, var(--color-cream) 94%, var(--color-navy) 6%);
+  }
+
+  .toastNavy {
+    background-color: color-mix(in srgb, var(--color-navy-deep) 94%, transparent);
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toastCard {
+    animation: none;
+  }
+
+  .toastCard[data-closing="true"] {
+    transition: none;
+  }
+}

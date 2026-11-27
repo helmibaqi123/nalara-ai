@@ -1,5 +1,152 @@
 @import "tailwindcss";
 
+:root {
+  /* Token resmi Design System.png beserta turunan untuk interaksi dan dekorasi. */
+  --color-navy: #3b5183;
+  --color-navy-deep: #192640;
+  --color-navy-hover: #30416b;
+  --color-cream: #fbf8f1;
+  --color-butter: #f5e283;
+  --color-rust: #833514;
+  --color-surface: #ffffff;
+  --color-ink: #202534;
+  --color-muted: #626b80;
+  --color-border: #e3ddd0;
+  --color-navy-tint: #e8ecf5;
+  --color-success: #246a3b;
+  --color-warning: #b45309;
+  --color-danger: #b42318;
+  --color-wave-particle: #aab8ce;
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
+  --radius-pill: 999px;
+  --space-section: clamp(4rem, 7.5vw, 7rem);
+  --page-gutter: clamp(1.25rem, 4.5vw, 4rem);
+  --content-width: 80rem;
+  --motion-fast: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), Arial, sans-serif;
+  --font-heading: var(--font-bricolage), Arial, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), Arial, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+
+  --color-brand: var(--color-navy);
+  --color-background: var(--color-cream);
+  --color-navy: var(--color-navy);
+  --color-navy-dark: var(--color-navy-hover);
+  --color-navy-deep: var(--color-navy-deep);
+  --color-navy-tint: var(--color-navy-tint);
+  --color-surface: var(--color-surface);
+  --color-ink: var(--color-ink);
+  --color-butter: var(--color-butter);
+  --color-cream: var(--color-cream);
+  --color-rust: var(--color-rust);
+  --color-rust-soft: #fbf1ec;
+  --color-warm-border: var(--color-border);
+  --color-muted: var(--color-muted);
+  --color-disabled: #b8c0cc;
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 6.25rem; }
+
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-width: 20rem;
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-jakarta), Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-bricolage), Arial, sans-serif;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+button, input, select, textarea { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), select { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 3px; }
+::selection { color: var(--color-navy-deep); background: var(--color-butter); }
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes orb-drift {
+  from { transform: rotate(0deg) scale(1.05); }
+  to { transform: rotate(360deg) scale(1.05); }
+}
+@keyframes orb-bar {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+@keyframes orb-dot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-orb-drift { animation: orb-drift 14s linear infinite; }
+.animate-orb-bar { animation: orb-bar 0.9s ease-in-out infinite; }
+.animate-orb-dot { animation: orb-dot 1s ease-in-out infinite; }
+
+/* Aplikasi setelah login: animasi kecil yang memberi tahu apa yang berubah. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Bilah progres tak tentu: proses berjalan tanpa menjanjikan persentase. */
+@keyframes slide-x { from { translate: -100% 0; } to { translate: 260% 0; } }
+.animate-indeterminate { animation: slide-x 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+.animate-fade-in { animation: fade-in 0.2s ease-out both; }
+.animate-sheet-up { animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-pop-in { animation: pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Batang skor/kata terisi dari kiri atau dari bawah; pakai bersama style animation-delay untuk efek bertahap. */
+.animate-grow-x { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-grow-y { transform-origin: bottom; animation: grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Respons tekan pada tombol dan kartu yang bisa diklik. */
+/* Memakai properti scale/translate terpisah agar tidak bertabrakan dengan animasi masuk yang memakai transform. */
+.press { transition: scale 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+.press:active:not(:disabled) { scale: 0.97; }
+/* Kartu yang bisa dibuka: sedikit terangkat saat disorot. */
+.lift { transition: translate 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+@media (hover: hover) {
+  .lift:hover { translate: 0 -2px; box-shadow: 0 10px 28px rgba(30, 36, 51, 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-fade-up, .animate-orb-drift, .animate-orb-bar, .animate-orb-dot,
+  .animate-fade-in, .animate-sheet-up, .animate-pop-in, .animate-grow-x, .animate-grow-y { animation: none; }
+  .animate-indeterminate { animation: none; translate: 80% 0; }
+  .press:active:not(:disabled) { scale: none; }
+  .lift:hover { translate: none; }
 }

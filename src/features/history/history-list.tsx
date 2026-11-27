@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import type { Option, Practice } from "@/components/types";
-import { HistoryView } from "@/features/history/history-view";
+import { HistoryView } from "@/components/history-view";
 import { getJson, toApiError } from "@/features/practice/api";
 import { practiceName } from "@/lib/practice-name";
 

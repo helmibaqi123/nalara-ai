@@ -3,7 +3,8 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { formatClock, pickMimeType, type AudioMime } from "@/features/recording/media";
+import { PresenterView } from "@/components/presenter-view";
+import { pickMimeType, type AudioMime } from "@/features/recording/media";
 
 const GRACE_SEC = 180;
 // Batas server: 18 menit dan 400 catatan pindah slide.
@@ -115,43 +116,18 @@ export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
     };
   }, [pdf, slide]);
 
-  const overTime = elapsed > targetSec * 1000;
-  const button = "rounded-lg border border-neutral-400 px-3 py-3 disabled:opacity-40";
-  const main = "w-full rounded-lg px-5 py-3 text-white sm:ml-auto sm:w-auto";
-
   return (
-    <section className="flex flex-col gap-3">
-      <p className="text-lg" aria-live="off">
-        <span className="font-mono">{formatClock(elapsed)}</span> dari {formatClock(targetSec * 1000)}
-        {overTime && <strong className="ml-2 text-red-700">Lewat waktu</strong>}
-      </p>
-      <div className="w-full overflow-hidden rounded-lg border border-neutral-300">
-        <canvas ref={canvas} className="block h-auto w-full" aria-label={`Slide ${slide} dari ${pdf.numPages}`} />
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Tombol pindah slide tetap sebaris di HP karena paling sering ditekan. */}
-        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start sm:gap-3">
-          <button type="button" className={button} onClick={() => go(slide - 1)} disabled={slide === 1}>
-            Sebelumnya
-          </button>
-          <span className="whitespace-nowrap">
-            Slide {slide} / {pdf.numPages}
-          </span>
-          <button type="button" className={button} onClick={() => go(slide + 1)} disabled={slide === pdf.numPages}>
-            Berikutnya
-          </button>
-        </div>
-        {recording ? (
-          <button type="button" onClick={stop} className={`bg-red-700 ${main}`}>
-            Selesai presentasi
-          </button>
-        ) : (
-          <button type="button" onClick={start} className={`bg-neutral-900 ${main}`}>
-            Mulai presentasi
-          </button>
-        )}
-      </div>
-      {recording && <p role="status">Sedang merekam.</p>}
-    </section>
+    <PresenterView
+      canvasRef={canvas}
+      slide={slide}
+      totalSlides={pdf.numPages}
+      elapsedMs={elapsed}
+      targetMs={targetSec * 1000}
+      recording={recording}
+      onStart={start}
+      onStop={stop}
+      onPrevious={() => go(slide - 1)}
+      onNext={() => go(slide + 1)}
+    />
   );
 }

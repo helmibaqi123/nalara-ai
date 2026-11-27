@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
+import { AppShellView } from "@/components/app-shell-view";
 import { AccountScreen } from "@/features/account/account-screen";
-import { AppNav } from "@/features/nav/app-nav";
 import { getOptionalUser } from "@/lib/auth";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { getMe } from "@/lib/me";
@@ -14,14 +14,13 @@ export default async function AkunPage() {
   const me = await getMe(createAdminClient(), user, CONSENT_VERSION);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
-      <AppNav />
+    <AppShellView>
       <AccountScreen
         name={me.display_name ?? "Pengguna"}
         email={me.email}
         remaining={Math.max(me.quota.daily_limit - me.quota.used_last_24h, 0)}
         dailyLimit={me.quota.daily_limit}
       />
-    </main>
+    </AppShellView>
   );
 }

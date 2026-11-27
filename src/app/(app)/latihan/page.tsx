@@ -1,12 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 
-import { AppNav } from "@/features/nav/app-nav";
+import { AppShellView } from "@/components/app-shell-view";
+import { PracticeHeaderView } from "@/components/practice-header-view";
 import { PracticeFlow, type RepeatSource } from "@/features/practice/practice-flow";
 import { getOptionalUser } from "@/lib/auth";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { AppError } from "@/lib/errors";
 import { getMe } from "@/lib/me";
-import { content, publicModules } from "@/lib/modules";
+import { content, publicModules, readabilityThresholds } from "@/lib/modules";
 import { describePractice } from "@/lib/practice-labels";
 import { getPractice, previousAdvice } from "@/lib/practices";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
@@ -41,18 +42,9 @@ export default async function LatihanPage({ searchParams }: { searchParams: Prom
   const modules = publicModules();
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
-      <AppNav />
-      <header className="min-w-0 break-words">
-        <h1 className="text-2xl font-semibold">Halo, {me.display_name ?? me.email}</h1>
-        <p className="text-neutral-600">
-          Sisa sesi latihan 24 jam ini: {remaining} dari {me.quota.daily_limit}.
-        </p>
-      </header>
-
-      {remaining === 0 ? (
-        <p role="status">Kuota habis. Coba lagi setelah 24 jam dari sesi pertama hari ini.</p>
-      ) : (
+    <AppShellView>
+      <PracticeHeaderView name={me.display_name ?? me.email} remaining={remaining} dailyLimit={me.quota.daily_limit} />
+      {remaining > 0 && (
         <PracticeFlow
           key={repeat?.practiceId ?? "baru"}
           repeat={repeat}
@@ -60,8 +52,9 @@ export default async function LatihanPage({ searchParams }: { searchParams: Prom
           roles={modules.roles}
           themes={modules.themes}
           referenceHeight={content.rubric.pdf_font_normalization_height_pt}
+          readability={readabilityThresholds()}
         />
       )}
-    </main>
+    </AppShellView>
   );
 }
