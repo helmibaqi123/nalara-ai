@@ -44,10 +44,11 @@ export function NotFoundView() {
         </span>
         <div className="absolute flex flex-col items-center gap-7 px-2">
           <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-6xl lg:whitespace-nowrap">
-            Halamannya nggak ketemu.
+            Halaman tidak ditemukan
           </h1>
-          <Link href="/profil" className={PRIMARY}>
-            Balik ke profil
+          <p className="max-w-md text-muted">Alamatnya salah, datanya sudah dihapus, atau halaman itu bukan milikmu.</p>
+          <Link href="/latihan" className={PRIMARY}>
+            Ke halaman latihan
           </Link>
         </div>
       </div>
@@ -58,11 +59,12 @@ export function NotFoundView() {
 export function ServerErrorView({ onRetry }: { onRetry?: () => void }) {
   return (
     <Shell>
-      <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">Ada yang error di sisi kami.</h1>
-      <p className="mt-5 text-lg text-muted">Coba muat ulang. Data latihanmu aman.</p>
+      <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">Terjadi kesalahan</h1>
+      <p className="mt-5 text-lg text-muted">Maaf, halaman ini gagal dimuat. Coba lagi sebentar lagi.</p>
       <button type="button" onClick={onRetry ?? (() => window.location.reload())} className={`${PRIMARY} mt-7`}>
-        Muat ulang
+        Coba lagi
       </button>
+      <Link href="/" className="mt-4 min-h-11 px-4 py-3 text-navy underline">Ke beranda</Link>
     </Shell>
   );
 }

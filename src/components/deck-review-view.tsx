@@ -35,12 +35,6 @@ const Check = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-/** "section:ada data/bukti" → "Ada data/bukti" */
-const structureLabel = (id: string) => {
-  const t = id.replace(/^section:/, "");
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
-
 export function DeckReviewView({
   slides,
   relevance,
@@ -81,7 +75,7 @@ export function DeckReviewView({
       ) : (
         <>
           <button type="button" onClick={onContinue} disabled={busy} className={PRIMARY}>
-            {busy ? "Memproses..." : "Lanjut ke cek suara"}
+            {busy ? "Memproses..." : "Lanjut tes mikrofon"}
           </button>
           <button type="button" onClick={onReplaceDeck} disabled={busy} className={LINK}>
             Ganti deck
@@ -113,17 +107,15 @@ export function DeckReviewView({
         {relevanceReason && <p className="max-w-3xl text-lg text-muted">{relevanceReason}</p>}
       </header>
 
+      {relevance === null && <p role="status" className="text-muted">Pemeriksaan AI belum tersedia. Kamu tetap bisa lanjut; data per slide dihitung oleh sistem.</p>}
+
       {error && (
         <p role="alert" className="rounded-[20px] bg-[#F7E0DE] px-5 py-3 text-base text-[#7a1a14]">
           {error}
         </p>
       )}
 
-      {/* Deck yang tidak sesuai: cukup tawarkan ganti atau tetap lanjut. */}
-      {head?.ok === false ? (
-        actions
-      ) : (
-        <>
+      <>
           <section aria-labelledby="kepadatan-heading" className={`${CARD} flex flex-col gap-5 bg-white`}>
             <h2 id="kepadatan-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink">
               Kepadatan slide
@@ -249,10 +241,10 @@ export function DeckReviewView({
                       )}
                       <span className="flex flex-col">
                         <span className={it.pass ? "font-semibold" : "font-semibold text-butter"}>
-                          {structureLabel(it.id)}
-                          {!it.pass && <span className="sr-only"> (belum)</span>}
+                          {it.label}
+                          {it.id === "sections_ordered" ? (it.pass ? " — Runtut" : " — Belum runtut") : it.pass ? ` — Ada${it.slide_no ? ` (slide ${it.slide_no})` : ""}` : " — Belum ada"}
                         </span>
-                        {!it.pass && <span className="text-base text-white/85">{it.note}</span>}
+                        <span className="text-base text-white/85">{it.note}</span>
                       </span>
                     </li>
                   ))}
@@ -280,8 +272,7 @@ export function DeckReviewView({
           </div>
 
           {actions}
-        </>
-      )}
+      </>
     </section>
   );
 }

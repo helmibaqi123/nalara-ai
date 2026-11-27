@@ -1,5 +1,5 @@
 {
-  "name": "pitchlab-ai",
+  "name": "nalara-ai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "coba-ai": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.trial.config.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

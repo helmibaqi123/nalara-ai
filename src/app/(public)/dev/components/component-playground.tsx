@@ -70,9 +70,9 @@ const COLOR_TOKENS = [
 ] as const;
 
 const MOCK_STRUCTURE_ITEMS: StructureItem[] = [
-  { id: "section:masalah di awal", pass: true, slide_no: null, note: "Latar belakang dan masalah dijelaskan sejak awal." },
-  { id: "section:metode sebelum hasil", pass: true, slide_no: null, note: "Urutan metode mendahului hasil." },
-  { id: "section:ada data/bukti", pass: false, slide_no: 6, note: "Tabel akurasi perlu keterangan pembanding." },
+  { id: "section:masalah di awal", label: "Masalah di awal", pass: true, slide_no: null, note: "Latar belakang dan masalah dijelaskan sejak awal." },
+  { id: "section:metode sebelum hasil", label: "Metode sebelum hasil", pass: true, slide_no: null, note: "Urutan metode mendahului hasil." },
+  { id: "section:ada data/bukti", label: "Ada data/bukti", pass: false, slide_no: 6, note: "Tabel akurasi perlu keterangan pembanding." },
 ];
 
 const MISSING_COMPONENTS = [

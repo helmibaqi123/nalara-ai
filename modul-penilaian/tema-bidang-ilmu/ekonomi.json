@@ -1,7 +1,39 @@
 {
-  "id": "ekonomi", "label": "Ekonomi", "status": "aktif", "version": "2026-11-v1",
+  "id": "ekonomi",
+  "label": "Ekonomi",
+  "status": "aktif",
+  "version": "2026-11-v2",
   "description": "Rumpun ekonomi, manajemen, akuntansi, bisnis, kewirausahaan.",
-  "key_terms": ["regresi", "variabel independen", "variabel dependen", "signifikansi", "R-squared", "laporan keuangan", "ROI", "BEP", "pangsa pasar", "TAM SAM SOM", "unit economics", "uji asumsi klasik", "elastisitas"],
-  "evidence_standards": ["sumber data dan periode yang jelas", "uji statistik dan asumsinya", "perhitungan finansial yang bisa ditelusuri", "pembanding pasar/kompetitor"],
-  "common_examiner_concerns": ["asal angka proyeksi", "kelayakan finansial", "kausalitas vs korelasi", "risiko pasar"]
+  "key_terms": ["regresi", "variabel independen", "variabel dependen", "signifikansi", "R-squared", "laporan keuangan", "ROI", "BEP", "pangsa pasar", "TAM SAM SOM", "unit economics", "uji asumsi klasik", "elastisitas", "arus kas"],
+  "accepted_foreign_terms": ["ROI", "BEP", "TAM", "SAM", "SOM", "unit economics", "R-squared", "cash flow", "break even point", "business model canvas", "SWOT", "marketing mix", "startup", "brand", "break-even", "go-to-market"],
+  "evidence_standards": [
+    "sumber data dan periode yang jelas",
+    "uji statistik beserta asumsinya",
+    "perhitungan keuangan yang bisa ditelusuri",
+    "pembanding pasar atau pesaing",
+    "hasil validasi kepada calon pelanggan"
+  ],
+  "common_examiner_concerns": [
+    "asal angka proyeksi",
+    "kelayakan finansial",
+    "sebab-akibat dibanding sekadar hubungan",
+    "risiko pasar dan persaingan",
+    "apakah masalah memang dirasakan pelanggan"
+  ],
+  "work_types": [
+    {"type": "penelitian kuantitatif", "probe": ["alasan pemilihan variabel", "sampel dan periode data", "uji asumsi dan makna hasil", "batas kesimpulan sebab-akibat"]},
+    {"type": "penelitian kualitatif atau studi kasus", "probe": ["alasan memilih kasus dan informan", "cara memeriksa keabsahan data", "sejauh mana temuan berlaku"]},
+    {"type": "rencana bisnis atau kewirausahaan", "probe": ["siapa pelanggan dan buktinya", "asumsi pendapatan dan biaya", "titik impas", "cara mendapatkan pelanggan pertama"]},
+    {"type": "analisis keuangan atau akuntansi", "probe": ["sumber laporan", "alasan memilih rasio atau metode", "penjelasan perubahan antarperiode"]}
+  ],
+  "term_pitfalls": [
+    "korelasi (berhubungan) berbeda dengan kausalitas (menyebabkan)",
+    "pendapatan (uang masuk dari penjualan) berbeda dengan laba (setelah dikurangi biaya)",
+    "signifikansi statistik berbeda dengan besarnya pengaruh",
+    "TAM (seluruh pasar), SAM (pasar yang bisa dilayani), dan SOM (pasar yang realistis diraih) tidak sama"
+  ],
+  "guardrails": [
+    "Jangan memberi nasihat investasi atau keuangan.",
+    "Jangan memastikan angka pasar benar atau salah; tanyakan sumber dan asumsinya."
+  ]
 }

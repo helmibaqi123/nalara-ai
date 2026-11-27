@@ -1,349 +1,225 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { AnalysisStepItem } from "@/components/analysis/analysis-step-indicator";
-import { QaView } from "@/components/qa-view";
 import type { QaPhase } from "@/components/types";
-import { postJson } from "@/features/practice/api";
-import { pickMimeType, type AudioMime } from "@/features/recording/media";
+import { ApiError, getJson, postJson, toApiError } from "@/features/practice/api";
+import { QaView } from "@/features/qa/qa-view";
+import { speak, stopSpeaking } from "@/features/qa/speech";
+import { canRecord, pickMimeType, type AudioMime } from "@/features/recording/media";
+import { ANSWER_MAX_MS } from "@/lib/limits";
+import type { QaState } from "@/lib/qa";
 import { createClient } from "@/lib/supabase/browser";
 
-export type QaTurn = {
-  id: string;
-  seq: number;
-  question_text: string;
-  is_followup: boolean;
-  slide_nos?: number[];
-};
+type Pending = { turnId: string; recordingId: string; delayMs: number; key: string };
 
-export type QaStatePayload = {
-  session_status: string;
-  answered_count: number;
-  target_count: number;
-  current_turn: QaTurn | null;
-};
+export function QaSession({ sessionId, onFinished }: { sessionId: string; onFinished: () => void }) {
+  const [qa, setQa] = useState<QaState | null>(null);
+  const [phase, setPhase] = useState<QaPhase>("speaking");
+  const [elapsed, setElapsed] = useState(0);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const readyAt = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const base = `/api/v1/sessions/${sessionId}`;
+  const turn = qa?.current_turn ?? null;
 
-type QaSessionProps = {
-  sessionId: string;
-  roleLabel: string;
-  initialState: QaStatePayload;
-};
-
-type PendingUpload = {
-  turnId: string;
-  blob: Blob;
-  mime: AudioMime;
-  durationMs: number;
-  preRecordDelayMs: number;
-  idempotencyKey: string;
-  recordingId?: string;
-};
-
-export function QaSession({ sessionId, roleLabel, initialState }: QaSessionProps) {
-  const router = useRouter();
-  const [qaState, setQaState] = useState<QaStatePayload>(initialState);
-  const [phase, setPhase] = useState<QaPhase>("ready");
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const [micLevel, setMicLevel] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [completed, setCompleted] = useState(
-    initialState.session_status === "scoring" || initialState.session_status === "completed",
-  );
-  const [evalBusy, setEvalBusy] = useState(false);
-
-  const speechEndAtRef = useRef<number | null>(null);
-  const recStartAtRef = useRef<number>(0);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const rafRef = useRef<number>(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const pendingUploadRef = useRef<PendingUpload | null>(null);
-  const submittingRef = useRef(false);
-
-  const speechSupported =
-    typeof window !== "undefined" && "speechSynthesis" in window;
-
-  const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }, []);
-
-  const stopRecordingResources = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    if (audioCtxRef.current) {
-      void audioCtxRef.current.close();
-      audioCtxRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    setMicLevel(0);
-  }, []);
-
-  const speakQuestion = useCallback(
-    (text: string) => {
-      if (!speechSupported) {
-        speechEndAtRef.current = Date.now();
-        setPhase("ready");
-        return;
-      }
-
-      stopSpeech();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "id-ID";
-      utterance.onstart = () => setPhase("speaking");
-      utterance.onend = () => {
-        speechEndAtRef.current = Date.now();
-        setPhase((curr) => (curr === "speaking" ? "ready" : curr));
-      };
-      utterance.onerror = () => {
-        speechEndAtRef.current = Date.now();
-        setPhase((curr) => (curr === "speaking" ? "ready" : curr));
-      };
-
-      setPhase("speaking");
-      window.speechSynthesis.speak(utterance);
-    },
-    [speechSupported, stopSpeech],
-  );
-
-  // Bersihkan semua resource audio dan SpeechSynthesis saat komponen unmount.
-  useEffect(() => {
-    return () => {
-      stopSpeech();
-      if (recorderRef.current?.state === "recording") {
-        recorderRef.current.stop();
-      }
-      stopRecordingResources();
-    };
-  }, [stopRecordingResources, stopSpeech]);
-
-  const runFinalReport = useCallback(async () => {
-    setCompleted(true);
-    setEvalBusy(true);
-    setError(null);
-    try {
-      await postJson(`/api/v1/sessions/${sessionId}/report`, {});
-      router.replace(`/sesi/${sessionId}`);
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Penilaian akhir gagal diproses. Coba lagi.",
-      );
-    } finally {
-      setEvalBusy(false);
-    }
-  }, [router, sessionId]);
-
-  const submitPendingUpload = useCallback(
-    async (pending: PendingUpload) => {
-      if (submittingRef.current) return;
-      submittingRef.current = true;
-      setPhase("thinking");
+  const apply = useCallback(
+    (state: QaState) => {
+      setQa(state);
       setError(null);
-
-      try {
-        let recordingId = pending.recordingId;
-        if (!recordingId) {
-          const target = await postJson<{
-            recording_id: string;
-            path: string;
-            token: string;
-          }>(`/api/v1/sessions/${sessionId}/recordings`, {
-            kind: "answer",
-            qa_turn_id: pending.turnId,
-            mime_type: pending.mime,
-            size_bytes: pending.blob.size,
-            duration_ms: pending.durationMs,
-          });
-          const { error: uploadError } = await createClient()
-            .storage.from("audio")
-            .uploadToSignedUrl(target.path, target.token, pending.blob, {
-              contentType: pending.mime,
-            });
-          if (uploadError) throw new Error("Unggah jawaban gagal. Coba lagi.");
-          recordingId = target.recording_id;
-          pending.recordingId = recordingId;
-        }
-
-        const response = await fetch(
-          `/api/v1/sessions/${sessionId}/qa/turns/${pending.turnId}/answer`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Idempotency-Key": pending.idempotencyKey,
-            },
-            body: JSON.stringify({
-              recording_id: recordingId,
-              pre_record_delay_ms: pending.preRecordDelayMs,
-            }),
-          },
-        );
-        const body = await response.json().catch(() => null);
-        if (!response.ok) {
-          throw new Error(body?.error?.message ?? "Gagal memproses jawaban. Coba lagi.");
-        }
-
-        const nextState = body as QaStatePayload;
-        pendingUploadRef.current = null;
-        setQaState(nextState);
-
-        if (nextState.session_status === "scoring" || !nextState.current_turn) {
-          await runFinalReport();
-        } else {
-          speakQuestion(nextState.current_turn.question_text);
-        }
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "Gagal mengirim jawaban.");
-        setPhase("ready");
-      } finally {
-        submittingRef.current = false;
-      }
+      if (state.session_status !== "qa_in_progress") onFinished();
     },
-    [runFinalReport, sessionId, speakQuestion],
+    [onFinished],
   );
 
-  const handleStartAnswer = useCallback(async () => {
-    if (!qaState.current_turn || phase === "recording" || phase === "thinking") return;
-    stopSpeech();
-    setError(null);
+  const load = useCallback(async () => {
+    try {
+      apply(await getJson<QaState>(`${base}/qa`));
+    } catch (cause) {
+      setError(toApiError(cause));
+    }
+  }, [apply, base]);
 
+  useEffect(() => {
+    let active = true;
+    getJson<QaState>(`${base}/qa`).then(
+      (state) => active && apply(state),
+      (cause) => active && setError(toApiError(cause)),
+    );
+    return () => {
+      active = false;
+    };
+  }, [apply, base]);
+
+  const read = useCallback(async (text: string) => {
+    readyAt.current = null;
+    setPhase("speaking");
+    await speak(text);
+    readyAt.current ??= performance.now();
+    setPhase((current) => (current === "speaking" ? "ready" : current));
+  }, []);
+
+  // Bacakan setiap pertanyaan baru sekali.
+  const turnId = turn?.id;
+  const questionText = turn?.question_text;
+  useEffect(() => {
+    if (!turnId || !questionText) return;
+    const start = setTimeout(() => void read(questionText), 0);
+    return () => {
+      clearTimeout(start);
+      stopSpeaking();
+    };
+  }, [turnId, questionText, read]);
+
+  // Matikan mikrofon dan timer saat meninggalkan halaman.
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+      if (recorder.current?.state === "recording") {
+        recorder.current.onstop = null;
+        recorder.current.stop();
+      }
+      stream.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
+
+  async function submit(target: Pending) {
+    setPhase("thinking");
+    setError(null);
+    setPending(target);
+    try {
+      const state = await postJson<QaState>(
+        `${base}/qa/turns/${target.turnId}/answer`,
+        { recording_id: target.recordingId, pre_record_delay_ms: target.delayMs },
+        target.key,
+      );
+      setPending(null);
+      apply(state);
+    } catch (cause) {
+      const failure = toApiError(cause);
+      setError(failure);
+      // Rekaman yang tidak terpakai tidak bisa dikirim ulang.
+      if (failure.code === "AUDIO_MISSING" || failure.code === "VALIDATION_ERROR") setPending(null);
+      setPhase("ready");
+    }
+  }
+
+  async function send(id: string, blob: Blob, mime: AudioMime, durationMs: number, delayMs: number) {
+    setPhase("thinking");
+    try {
+      const target = await postJson<{ recording_id: string; path: string; token: string }>(`${base}/recordings`, {
+        kind: "answer",
+        qa_turn_id: id,
+        mime_type: mime,
+        size_bytes: blob.size,
+        duration_ms: durationMs,
+      });
+      const upload = await createClient()
+        .storage.from("audio")
+        .uploadToSignedUrl(target.path, target.token, blob, { contentType: mime });
+      if (upload.error) throw new ApiError("Unggah jawaban gagal. Rekam ulang jawabanmu.");
+      await submit({ turnId: id, recordingId: target.recording_id, delayMs, key: crypto.randomUUID() });
+    } catch (cause) {
+      setError(toApiError(cause));
+      setPhase("ready");
+    }
+  }
+
+  async function startAnswer() {
+    if (!turn) return;
+    stopSpeaking();
+    setError(null);
+    const delayMs = readyAt.current ? Math.min(Math.round(performance.now() - readyAt.current), 600_000) : 0;
     const mime = pickMimeType();
-    if (!mime) {
-      setError("Browser ini tidak mendukung perekaman audio.");
+    if (!canRecord() || !mime) {
+      setError(new ApiError("Browser ini tidak mendukung perekaman."));
+      return;
+    }
+    try {
+      stream.current ??= await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setError(new ApiError("Izin mikrofon ditolak. Izinkan akses mikrofon lalu coba lagi."));
       return;
     }
 
-    const preRecordDelayMs = speechEndAtRef.current
-      ? Math.max(0, Date.now() - speechEndAtRef.current)
-      : 0;
+    const chunks: Blob[] = [];
+    const instance = new MediaRecorder(stream.current, { mimeType: mime.full, audioBitsPerSecond: 32_000 });
+    const started = performance.now();
+    const id = turn.id;
+    instance.ondataavailable = (event) => chunks.push(event.data);
+    instance.onstop = () => {
+      if (timer.current) clearInterval(timer.current);
+      // Henti otomatis bisa melewati batas beberapa ratus milidetik.
+      const durationMs = Math.min(Math.round(performance.now() - started), ANSWER_MAX_MS);
+      if (durationMs < 1000) {
+        setError(new ApiError("Jawaban terlalu singkat. Coba lagi."));
+        setPhase("ready");
+        return;
+      }
+      void send(id, new Blob(chunks, { type: mime.base }), mime.base, durationMs, delayMs);
+    };
+    recorder.current = instance;
+    instance.start(1000);
+    setElapsed(0);
+    setPhase("recording");
+    timer.current = setInterval(() => {
+      const ms = performance.now() - started;
+      setElapsed(ms);
+      if (ms >= ANSWER_MAX_MS && instance.state === "recording") instance.stop();
+    }, 250);
+  }
 
+  async function end() {
+    if (!window.confirm("Akhiri tanya jawab? Skor dihitung dari jawaban yang sudah ada.")) return;
+    stopSpeaking();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-
-      const ctx = new AudioContext();
-      audioCtxRef.current = ctx;
-      const analyser = ctx.createAnalyser();
-      ctx.createMediaStreamSource(stream).connect(analyser);
-      const samples = new Float32Array(analyser.fftSize);
-
-      const tickWave = () => {
-        analyser.getFloatTimeDomainData(samples);
-        const rms = Math.sqrt(
-          samples.reduce((sum, v) => sum + v * v, 0) / samples.length,
-        );
-        setMicLevel(Math.min(rms * 8, 1));
-        rafRef.current = requestAnimationFrame(tickWave);
-      };
-      tickWave();
-
-      const chunks: Blob[] = [];
-      const instance = new MediaRecorder(stream, {
-        mimeType: mime.full,
-        audioBitsPerSecond: 32_000,
-      });
-      const turnId = qaState.current_turn.id;
-
-      instance.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
-      };
-      instance.onstop = () => {
-        const durationMs = Math.max(1000, Math.round(performance.now() - recStartAtRef.current));
-        stopRecordingResources();
-        const pending: PendingUpload = {
-          turnId,
-          blob: new Blob(chunks, { type: mime.base }),
-          mime: mime.base,
-          durationMs,
-          preRecordDelayMs,
-          idempotencyKey: crypto.randomUUID(),
-        };
-        pendingUploadRef.current = pending;
-        void submitPendingUpload(pending);
-      };
-
-      recorderRef.current = instance;
-      recStartAtRef.current = performance.now();
-      setElapsedMs(0);
-      timerRef.current = setInterval(() => {
-        setElapsedMs(performance.now() - recStartAtRef.current);
-      }, 250);
-
-      instance.start(1000);
-      setPhase("recording");
-    } catch {
-      stopRecordingResources();
-      setError("Mikrofon tidak bisa diakses. Periksa izin mikrofon lalu coba lagi.");
-    }
-  }, [phase, qaState.current_turn, stopRecordingResources, stopSpeech, submitPendingUpload]);
-
-  const handleStopAnswer = useCallback(() => {
-    if (recorderRef.current?.state === "recording") {
-      recorderRef.current.stop();
-    }
-  }, []);
-
-  const handleEndEarly = useCallback(async () => {
-    stopSpeech();
-    setPhase("thinking");
-    setError(null);
-    try {
-      await postJson(`/api/v1/sessions/${sessionId}/qa/end`, {});
-      await runFinalReport();
+      apply(await postJson<QaState>(`${base}/qa/end`, {}));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Gagal mengakhiri tanya jawab.");
-      setPhase("ready");
+      setError(toApiError(cause));
     }
-  }, [runFinalReport, sessionId, stopSpeech]);
+  }
 
-  const evalSteps: AnalysisStepItem[] = [
-    { id: "grade", label: `Menilai ${qaState.answered_count} jawaban`, status: "completed" },
-    { id: "score", label: "Menghitung skor", status: error ? "failed" : "processing" },
-    { id: "advice", label: "Menyiapkan saran perbaikan", status: "pending" },
-  ];
+  if (!qa || !turn) {
+    return (
+      <section className="flex flex-col gap-3">
+        <p role="status">{error ? error.message : "Memuat pertanyaan."}</p>
+        {error && (
+          <button type="button" className="self-start rounded-lg border border-neutral-400 px-5 py-3" onClick={() => void load()}>
+            Muat ulang
+          </button>
+        )}
+      </section>
+    );
+  }
+
+  // Jawaban yang sudah tersimpan tetapi belum dinilai cukup dikirim ulang, tanpa merekam lagi.
+  const retry =
+    pending?.turnId === turn.id
+      ? pending
+      : turn.pending_recording_id
+        ? { turnId: turn.id, recordingId: turn.pending_recording_id, delayMs: 0, key: null }
+        : null;
 
   return (
     <QaView
-      answeredCount={qaState.answered_count}
-      targetCount={qaState.target_count}
-      questionText={qaState.current_turn?.question_text ?? ""}
-      isFollowup={qaState.current_turn?.is_followup ?? false}
-      slideNos={qaState.current_turn?.slide_nos ?? []}
-      roleLabel={roleLabel}
+      answeredCount={qa.answered_count}
+      targetCount={qa.target_count}
+      questionText={turn.question_text}
+      isFollowup={turn.is_followup}
       phase={phase}
-      elapsedMs={elapsedMs}
-      micLevel={micLevel}
-      speechSupported={speechSupported}
-      error={error}
-      completed={completed}
-      evaluationSteps={evalSteps}
-      evaluationBusy={evalBusy}
-      onReplay={() => {
-        if (qaState.current_turn) speakQuestion(qaState.current_turn.question_text);
-      }}
-      onStartAnswer={() => void handleStartAnswer()}
-      onStopAnswer={handleStopAnswer}
-      onEnd={() => void handleEndEarly()}
-      onRetry={() => {
-        if (completed) {
-          void runFinalReport();
-        } else if (pendingUploadRef.current) {
-          void submitPendingUpload(pendingUploadRef.current);
-        }
-      }}
+      elapsedMs={elapsed}
+      maxMs={ANSWER_MAX_MS}
+      error={error?.message ?? null}
+      canResend={retry !== null}
+      onResend={() => retry && void submit({ ...retry, key: retry.key ?? crypto.randomUUID() })}
+      onReplay={() => void read(turn.question_text)}
+      onStartAnswer={() => void startAnswer()}
+      onStopAnswer={() => recorder.current?.stop()}
+      onEnd={() => void end()}
     />
   );
 }

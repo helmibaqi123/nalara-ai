@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { FinishPresentationDialog } from "@/components/presentation/finish-presentation-dialog";
@@ -38,7 +37,7 @@ export function PresenterView({
   onStop,
   onPrevious,
   onNext,
-  micLevel = 0,
+  micLevel,
   micDisconnected = false,
   slideLoading = false,
   slideError = null,
@@ -51,7 +50,6 @@ export function PresenterView({
   onEndSession,
 }: ExtendedPresenterViewProps) {
   const [endOpen, setEndOpen] = useState(false);
-  const router = useRouter();
 
   function handleRequestFinish() {
     if (onConfirmOpenChange) {
@@ -72,13 +70,13 @@ export function PresenterView({
           <Image src="/logo.png" alt="" width={36} height={36} className="rounded-[9px]" />
           nalara
         </span>
-        <button
+        {onEndSession && <button
           type="button"
           onClick={() => setEndOpen(true)}
           className="min-h-11 rounded-full px-3 text-base font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
         >
           Akhiri sesi
-        </button>
+        </button>}
       </div>
 
       {/* Baris atas: penghitung slide & status rekaman */}
@@ -106,7 +104,7 @@ export function PresenterView({
         <div className="relative flex w-full max-w-6xl items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
           <canvas
             ref={canvasRef}
-            className="block h-auto w-full"
+            className="block h-auto max-h-[60dvh] w-full object-contain"
             aria-label={`Slide ${slide} dari ${totalSlides}`}
           />
 
@@ -184,9 +182,7 @@ export function PresenterView({
         onContinuePresenting={() => setEndOpen(false)}
         onConfirmFinish={() => {
           setEndOpen(false);
-          if (onEndSession) onEndSession();
-          // ponytail: tanpa handler, keluar ke profil; rekaman yang belum diunggah ikut dibuang.
-          else router.push("/profil");
+          onEndSession?.();
         }}
       />
     </section>

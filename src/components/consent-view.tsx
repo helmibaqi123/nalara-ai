@@ -125,12 +125,12 @@ export function ConsentView({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <header className="flex flex-col gap-3">
-        <StepIndicator step={2} />
+        <StepIndicator step={2} total={2} />
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
           Sebelum mulai
         </h1>
         <p className="text-sm leading-relaxed text-muted">
-          Pahami bagaimana materimu diproses selama latihan bersama AI Penguji.
+          Pahami bagaimana materimu diproses selama latihan bersama Nalara.
         </p>
       </header>
 

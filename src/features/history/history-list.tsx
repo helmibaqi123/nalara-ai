@@ -1,0 +1,63 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import type { Option, Practice } from "@/components/types";
+import { HistoryView } from "@/features/history/history-view";
+import { getJson, toApiError } from "@/features/practice/api";
+import { practiceName } from "@/lib/practice-name";
+
+type Props = { eventTypes: Option[]; roles: Option[]; themes: Option[] };
+
+export function HistoryList({ eventTypes, roles, themes }: Props) {
+  const router = useRouter();
+  const [practices, setPractices] = useState<Practice[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [eventFilter, setEventFilter] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getJson<{ items: Practice[] }>("/api/v1/practices").then(
+      (data) => {
+        if (!active) return;
+        setPractices(data.items);
+        setLoading(false);
+      },
+      (cause) => {
+        if (!active) return;
+        setError(toApiError(cause).message);
+        setLoading(false);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const label = (options: Option[], id: string) => options.find((item) => item.id === id)?.label ?? id;
+  const needle = query.trim().toLowerCase();
+  const items = practices.filter((practice) => {
+    const name = practiceName(practice, label(eventTypes, practice.event_type_id), label(themes, practice.theme_id));
+    return (!eventFilter || practice.event_type_id === eventFilter) && name.toLowerCase().includes(needle);
+  });
+
+  return (
+    <HistoryView
+      items={items}
+      eventTypes={eventTypes}
+      roles={roles}
+      themes={themes}
+      loading={loading}
+      error={error}
+      noMatch={practices.length > 0 && items.length === 0}
+      query={query}
+      eventFilter={eventFilter}
+      onQueryChange={setQuery}
+      onEventFilterChange={setEventFilter}
+      onOpen={(id) => router.push(`/riwayat/${id}`)}
+    />
+  );
+}

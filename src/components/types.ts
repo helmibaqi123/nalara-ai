@@ -1,6 +1,6 @@
 // KONTRAK antara tampilan (frontend) dan logika (backend). Lihat contract.md.
 // Ubah hanya setelah disepakati berdua: kedua sisi mengimpor tipe dari sini.
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import type { SlideMetric } from "@/lib/analysis/deck-metrics";
 import type { Enums } from "@/lib/supabase/types";
@@ -24,6 +24,25 @@ export type ConsentViewProps = {
   onSubmit: () => void;
 };
 
+/** Kerangka halaman setelah login: navigasi (logo, Latihan baru, Riwayat, Akun) lalu isi. */
+export type AppShellViewProps = { children: ReactNode };
+
+/** Kerangka halaman masuk dan persetujuan (tanpa navigasi aplikasi). */
+export type AuthLayoutViewProps = { title: string; children: ReactNode };
+
+/** Pesan satu baris untuk memuat, gagal, atau keadaan khusus, dengan satu tombol/tautan opsional. */
+export type StatusViewProps = {
+  message: string;
+  /** "status" = info atau memuat (role="status"); "alert" = gagal (role="alert"). */
+  tone: "status" | "alert";
+  busy?: boolean;
+  /** Ada `href` → tautan; ada `onAction` → tombol. */
+  action?: { label: string; href?: string; onAction?: () => void };
+};
+
+/** Bagian atas halaman sesi. settings: "Sidang · Dosen penguji · Teknik · 5 menit"; date sudah berbentuk teks. */
+export type SessionHeaderViewProps = { name: string; settings: string; date: string };
+
 export type PracticeHeaderViewProps = { name: string; remaining: number; dailyLimit: number };
 
 export type SessionFormValues = { eventType: string; role: string; theme: string; minutes: string };
@@ -39,13 +58,22 @@ export type SessionFormViewProps = {
   busy: boolean;
   canSubmit: boolean;
   error: string | null;
+  /** Nama file deck terpilih; null = belum ada. Tampilkan: deck contoh tidak muncul di input file. */
+  fileName: string | null;
+  /** Tautan unduh deck contoh. */
+  sampleHref: string;
+  onUseSample: () => void;
   onChange: (field: keyof SessionFormValues, value: string) => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
 };
 
 export type Relevance = "sesuai" | "sebagian" | "tidak";
-export type StructureItem = { id: string; pass: boolean; slide_no: number | null; note: string };
+/**
+ * label = nama bagian untuk ditampilkan (jangan tampilkan id).
+ * id "sections_ordered" menilai urutan: pass true = runtut, slide_no selalu null.
+ */
+export type StructureItem = { id: string; label: string; pass: boolean; slide_no: number | null; note: string };
 
 export type DeckReviewViewProps = {
   slides: SlideMetric[];
@@ -53,6 +81,8 @@ export type DeckReviewViewProps = {
   relevance: Relevance | null;
   relevanceReason: string | null;
   structureItems: StructureItem[];
+  busy: boolean;
+  error: string | null;
   onReplaceDeck: () => void;
   onContinue: () => void;
 };
@@ -84,7 +114,14 @@ export type PresenterViewProps = {
 
 export type UploadViewProps = { busy: boolean; error: string | null; onRetry: () => void };
 
-export type AnalyzingViewProps = { busy: boolean; error: string | null; onRetry: () => void };
+export type AnalyzingViewProps = {
+  busy: boolean;
+  error: string | null;
+  /** false = rekaman sudah tidak ada, hanya bisa rekam ulang. */
+  canRetry: boolean;
+  onRetry: () => void;
+  onRecordAgain: () => void;
+};
 
 export type QaPhase = "speaking" | "ready" | "recording" | "thinking";
 
@@ -96,7 +133,12 @@ export type QaViewProps = {
   isFollowup: boolean;
   phase: QaPhase;
   elapsedMs: number;
+  /** Batas panjang jawaban; tampilkan hitungan dan peringatan menjelang habis. */
+  maxMs: number;
   error: string | null;
+  /** true = jawaban terakhir sudah tersimpan tetapi belum dinilai; tampilkan "Kirim ulang jawaban terakhir". */
+  canResend: boolean;
+  onResend: () => void;
   onReplay: () => void;
   onStartAnswer: () => void;
   onStopAnswer: () => void;
@@ -141,24 +183,102 @@ export type Report = {
 
 export type ReportViewProps = { report: Report };
 
-export type SessionSummary = {
-  id: string;
+/** Satu percobaan = satu sesi dengan laporan sendiri. */
+export type PracticeAttempt = {
+  session_id: string;
+  /** 1 = percobaan pertama. */
+  number: number;
+  /** Hanya qa_in_progress, scoring, atau completed yang tampil. */
   status: SessionStatus;
+  total_score: number | null;
+  created_at: string;
+  /** Pertanyaan utama yang sudah dijawab (berguna saat qa_in_progress). */
+  answered_count: number;
+  target_count: number;
+};
+
+/** Satu latihan: pengaturan yang sama, satu atau lebih percobaan. */
+export type Practice = {
+  id: string;
+  /** null = belum ada nama; tampilkan nama cadangan (lihat lib/practice-name.ts). */
+  title: string | null;
   event_type_id: string;
   role_id: string;
   theme_id: string;
   target_duration_sec: number;
-  total_score: number | null;
   created_at: string;
+  last_attempt_at: string;
+  /** Terbaru dulu; minimal satu. */
+  attempts: PracticeAttempt[];
 };
 
+/** Saran utama percobaan selesai terakhir, ditampilkan saat mengulang. */
+export type PreviousAdvice = { attempt_number: number; total_score: number; items: { label: string; advice: string }[] };
+
+/** Tampil di atas form dan tes mikrofon saat mengulang latihan. previous null = belum ada laporan. */
+export type RepeatNoticeViewProps = { name: string; previous: PreviousAdvice | null };
+
 export type HistoryViewProps = {
-  items: SessionSummary[];
+  /** Sudah disaring dan diurutkan (terakhir dilatih paling atas). */
+  items: Practice[];
   eventTypes: Option[];
+  roles: Option[];
+  themes: Option[];
   loading: boolean;
   error: string | null;
-  hasMore: boolean;
-  onLoadMore: () => void;
-  onOpen: (sessionId: string) => void;
-  onDelete: (sessionId: string) => void;
+  /** true bila ada latihan, tetapi tidak ada yang cocok dengan pencarian. */
+  noMatch: boolean;
+  query: string;
+  /** "" = semua jenis acara. */
+  eventFilter: string;
+  onQueryChange: (value: string) => void;
+  onEventFilterChange: (value: string) => void;
+  onOpen: (practiceId: string) => void;
+};
+
+/** Halaman satu latihan. `children` = laporan (atau tombol lanjutkan) percobaan terpilih. */
+export type PracticeViewProps = {
+  practice: Practice;
+  name: string;
+  /** Sudah berbentuk teks: "Sidang · Dosen penguji · Teknik · 5 menit". */
+  settings: string;
+  selectedSessionId: string;
+  onSelectAttempt: (sessionId: string) => void;
+  editing: boolean;
+  nameDraft: string;
+  saving: boolean;
+  error: string | null;
+  onEditName: () => void;
+  onNameDraftChange: (value: string) => void;
+  onSaveName: () => void;
+  onCancelEdit: () => void;
+  onRepeat: () => void;
+  onDelete: () => void;
+  children: ReactNode;
+};
+
+/** Halaman akun: info singkat dan hapus akun. */
+export type AccountViewProps = {
+  name: string;
+  email: string;
+  remaining: number;
+  dailyLimit: number;
+  /** Pengguna harus mengetik "HAPUS" persis. */
+  confirmText: string;
+  deleting: boolean;
+  error: string | null;
+  onConfirmTextChange: (value: string) => void;
+  onDelete: () => void;
+};
+
+/** Tombol di bawah laporan setelah latihan. `naming` = kotak nama sedang tampil. */
+export type FinishViewProps = {
+  naming: boolean;
+  name: string;
+  saving: boolean;
+  error: string | null;
+  onNameChange: (value: string) => void;
+  onRepeat: () => void;
+  onFinish: () => void;
+  onSave: () => void;
 };

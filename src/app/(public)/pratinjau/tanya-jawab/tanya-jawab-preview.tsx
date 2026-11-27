@@ -67,6 +67,9 @@ export function TanyaJawabPreview() {
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-4 sm:px-8">
         <QaView
+          maxMs={120_000}
+          canResend={false}
+          onResend={() => {}}
           answeredCount={cfg.completed ? 4 : 1}
           targetCount={4}
           roleLabel="Juri lomba"

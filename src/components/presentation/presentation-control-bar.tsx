@@ -6,7 +6,7 @@ type PresentationControlBarProps = {
   slide: number;
   totalSlides: number;
   recording: boolean;
-  micLevel: number;
+  micLevel?: number;
   micDisconnected?: boolean;
   onPrevious: () => void;
   onNext: () => void;
@@ -38,7 +38,7 @@ export function PresentationControlBar({
           <span>Sebelumnya</span>
         </button>
 
-        <LiveMicIndicator level={micLevel} disconnected={micDisconnected} />
+        {micLevel !== undefined && <LiveMicIndicator level={micLevel} disconnected={micDisconnected} />}
 
         <button
           type="button"

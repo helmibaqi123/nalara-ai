@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-v2",
-  "note": "Hanya bentuk tegun yang jelas (mengacu contoh rubrik Pilmapres: 'apa namanya', 'eeee', 'anu'). Kata umum seperti 'ya', 'jadi', 'terus' sengaja tidak dihitung. Dicocokkan setelah normalisasi huruf kecil dan tanda baca; huruf berulang diringkas (eeee -> eee). Belum diuji terhadap transkrip Whisper, yang cenderung membuang kata penambal.",
-  "single": ["eee", "ee", "eh", "emm", "em", "hmm", "hm", "anu"],
+  "version": "2026-11-v3",
+  "note": "Hanya bentuk tegun yang jelas (mengacu contoh rubrik Pilmapres: 'apa namanya', 'eeee', 'anu'). Kata umum seperti 'ya', 'jadi', 'terus' sengaja tidak dihitung. Dicocokkan setelah normalisasi huruf kecil dan tanda baca; huruf berulang diringkas (eeee -> eee). Whisper membuang kata penambal kecuali dipancing; transkripsi presentasi memakai FILLER_HINT (src/lib/ai/stt.ts). Diuji pada satu rekaman saja (27 Nov 2026).",
+  "single": ["eee", "ee", "aaa", "aa", "eh", "emm", "em", "hmm", "hm", "anu"],
   "phrases": ["apa namanya", "apa ya", "apa sih", "gimana ya"]
 }

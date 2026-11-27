@@ -1,4 +1,4 @@
-// Ringkasan tipe database dari generator Supabase (proyek seventx, migration 20261126103903).
+// Ringkasan tipe database dari generator Supabase (proyek seventx, migration 20261126182809).
 // Perbarui setiap kali ada migration baru.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -48,6 +48,10 @@ export type SessionRow = {
   presentation_duration_ms: number | null;
   total_score: number | null;
   completed_at: string | null;
+  /** Percobaan pertama dari latihan yang diulang; null untuk percobaan pertama. */
+  repeat_of: string | null;
+  /** Nama latihan; diisi pada percobaan pertama. */
+  title: string | null;
   created_at: string;
   updated_at: string;
 };

@@ -43,6 +43,20 @@ describe("modul-penilaian", () => {
     const sent = JSON.stringify(publicModules());
     expect(sent).not.toContain("persona");
     expect(sent).not.toContain("weights");
+    expect(sent).not.toContain("role_guidance");
+    expect(sent).not.toContain("guardrails");
+  });
+
+  it("menolak pasangan acara dan role tanpa arahan", () => {
+    const raw = clone();
+    Reflect.deleteProperty(raw.eventTypes[0].role_guidance, "dosen");
+    expect(() => buildContent(raw)).toThrow("arahan dosen");
+  });
+
+  it("menolak role pemberi sanggahan tanpa cara menyanggah", () => {
+    const raw = clone();
+    raw.roles[0].challenge_style = null;
+    expect(() => buildContent(raw)).toThrow("cara sanggahan dosen");
   });
 
   it("hanya mengizinkan dosen untuk sidang", () => {

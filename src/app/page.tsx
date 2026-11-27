@@ -13,9 +13,8 @@ export default function Home() {
     <>
       <ScrollToTop />
       <a className={styles.skipLink} href="#konten-utama">Lewati ke konten utama</a>
-      <span id="konten-utama" tabIndex={-1} aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", outline: "none" }} />
       <LandingNavbar />
-      <main>
+      <main id="konten-utama" tabIndex={-1}>
         <HeroSection />
         <HowItWorksSection />
         <ExaminerSection />

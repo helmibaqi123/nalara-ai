@@ -1,21 +1,31 @@
 import { z } from "zod";
 
+import { sessionModules } from "@/lib/ai/tasks/context";
+import { runDeckReview, type DeckReviewResult } from "@/lib/ai/tasks/deck-review";
 import { analyzeSlide } from "@/lib/analysis/deck-metrics";
 import { CONSENT_KINDS, CONSENT_VERSION } from "@/lib/consent";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
+import { ANSWER_MAX_MS } from "@/lib/limits";
+import { log } from "@/lib/logger";
 import { content, EVENT_TYPE_IDS, readabilityThresholds, ROLE_IDS, THEME_IDS } from "@/lib/modules";
+import { cleanTitle } from "@/lib/practice-name";
+import { getPractice } from "@/lib/practices";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { SessionRow } from "@/lib/supabase/types";
+import { hasAiBudget, usageRecorder } from "@/lib/usage";
 
 // Klien admin melewati RLS: setiap query di sini WAJIB memfilter user_id.
 
-export const createSessionSchema = z.strictObject({
+const settingsSchema = z.strictObject({
   event_type_id: z.enum(EVENT_TYPE_IDS),
   role_id: z.enum(ROLE_IDS),
   theme_id: z.enum(THEME_IDS),
   target_duration_sec: z.number().int().min(60).max(900).multipleOf(60),
 });
+
+// Mengulang latihan hanya mengirim id-nya; pengaturan disalin server dari percobaan pertama (AC-22).
+export const createSessionSchema = z.union([settingsSchema, z.strictObject({ repeat_of: z.uuid() })]);
 
 export const deckSchema = z.strictObject({
   file_hash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -34,15 +44,24 @@ export const deckSchema = z.strictObject({
 });
 
 const AUDIO_EXTENSIONS = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/ogg": "ogg", "audio/wav": "wav" } as const;
-const MAX_RECORDINGS_PER_SESSION = 10;
+// Presentasi, maksimal 8 jawaban, dan beberapa kali rekam ulang.
+const MAX_RECORDINGS_PER_SESSION = 30;
 
-export const recordingSchema = z.strictObject({
-  // Rekaman jawaban ditambahkan bersama fitur tanya jawab.
-  kind: z.literal("presentation"),
+const audioFile = {
   mime_type: z.enum(["audio/webm", "audio/mp4", "audio/ogg", "audio/wav"]),
   size_bytes: z.number().int().min(1).max(26_214_400),
   duration_ms: z.number().int().min(1000).max(1_080_000),
-});
+};
+
+export const recordingSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("presentation"), ...audioFile }),
+  z.strictObject({
+    kind: z.literal("answer"),
+    qa_turn_id: z.uuid(),
+    ...audioFile,
+    duration_ms: z.number().int().min(1000).max(ANSWER_MAX_MS),
+  }),
+]);
 
 function check(error: unknown): void {
   if (error) throw new AppError("INTERNAL", "Data tidak bisa diproses.");
@@ -54,6 +73,7 @@ export function publicSession(row: SessionRow) {
   return {
     id, status, event_type_id, role_id, theme_id, target_duration_sec,
     failed_stage, deck_override, total_score, created_at,
+    practice_id: row.repeat_of ?? row.id,
   };
 }
 
@@ -68,7 +88,20 @@ export async function getOwnedSession(db: AdminClient, userId: string, sessionId
   return data;
 }
 
-export async function createSession(db: AdminClient, userId: string, input: z.infer<typeof createSessionSchema>) {
+// Pengaturan percobaan pertama, untuk latihan yang diulang.
+async function repeatedSettings(db: AdminClient, userId: string, practiceId: string) {
+  const practice = await getPractice(db, userId, practiceId);
+  return settingsSchema.parse({
+    event_type_id: practice.event_type_id,
+    role_id: practice.role_id,
+    theme_id: practice.theme_id,
+    target_duration_sec: practice.target_duration_sec,
+  });
+}
+
+export async function createSession(db: AdminClient, userId: string, request: z.infer<typeof createSessionSchema>) {
+  const repeatOf = "repeat_of" in request ? request.repeat_of : null;
+  const input = "repeat_of" in request ? await repeatedSettings(db, userId, request.repeat_of) : request;
   const eventType = content.eventTypes.find((item) => item.id === input.event_type_id);
   const role = content.roles.find((item) => item.id === input.role_id);
   if (!eventType || !role || !eventType.allowed_roles.includes(role.id)) {
@@ -95,7 +128,37 @@ export async function createSession(db: AdminClient, userId: string, input: z.in
     throw new AppError("QUOTA_EXCEEDED", "Kuota sesi 24 jam ini sudah habis. Coba lagi nanti.");
   }
   check(error);
-  return publicSession(data as SessionRow);
+  const created = data as SessionRow;
+  if (repeatOf) {
+    // Kunci gabungan di database menolak penautan ke latihan milik pengguna lain.
+    const linked = await db.from("sessions").update({ repeat_of: repeatOf }).eq("id", created.id).eq("user_id", userId);
+    check(linked.error);
+  }
+  return publicSession({ ...created, repeat_of: repeatOf });
+}
+
+// Penilaian AI atas deck tidak menghalangi latihan: bila gagal, statusnya "failed" dan pengguna tetap lanjut.
+async function reviewDeck(
+  db: AdminClient,
+  userId: string,
+  session: SessionRow,
+  slides: z.infer<typeof deckSchema>["slides"],
+): Promise<DeckReviewResult | null> {
+  if (!(await hasAiBudget(db, userId, session.id, "deck-review"))) return null;
+  try {
+    return await runDeckReview({
+      modules: sessionModules(session),
+      slides,
+      record: usageRecorder(db, userId, session.id),
+    });
+  } catch (error) {
+    log("warn", "cek deck oleh AI gagal", {
+      session_id: session.id,
+      code: error instanceof AppError ? error.code : "UNKNOWN",
+      error_name: error instanceof Error ? error.name : typeof error,
+    });
+    return null;
+  }
 }
 
 export async function submitDeck(db: AdminClient, userId: string, sessionId: string, input: z.infer<typeof deckSchema>) {
@@ -133,19 +196,87 @@ export async function submitDeck(db: AdminClient, userId: string, sessionId: str
   );
   check(inserted.error);
 
-  // Penilaian relevansi dan susunan oleh LLM menyusul; statusnya "pending".
-  const review = await db.from("deck_reviews").upsert({ session_id: sessionId, user_id: userId, status: "pending" });
-  check(review.error);
-
+  // Nama latihan diambil dari judul slide pertama; percobaan ulang tidak menimpanya.
+  const firstSlide = input.slides.find((slide) => slide.slide_no === 1);
+  const naming = session.repeat_of ? {} : { title: cleanTitle(firstSlide?.title) };
   const updated = await db
     .from("sessions")
-    .update({ status: "deck_checked", deck_file_hash: input.file_hash, deck_slide_count: input.slide_count })
+    .update({
+      status: "deck_checked",
+      deck_file_hash: input.file_hash,
+      deck_slide_count: input.slide_count,
+      deck_override: false,
+      ...naming,
+    })
     .eq("id", sessionId)
     .eq("user_id", userId)
     .eq("status", session.status);
   check(updated.error);
 
-  return { status: "pending" as const, relevance: null, relevance_reason: null, slides: metrics, structure_items: [] };
+  const review = await reviewDeck(db, userId, session, input.slides);
+  const saved = await db.from("deck_reviews").upsert({
+    session_id: sessionId,
+    user_id: userId,
+    status: review ? "done" : "failed",
+    relevance: review?.relevance ?? null,
+    relevance_reason: review?.relevance_reason ?? null,
+    structure_items: review?.structure_items ?? null,
+    llm_meta: review?.meta ?? null,
+  });
+  check(saved.error);
+
+  return {
+    status: review ? ("done" as const) : ("failed" as const),
+    relevance: review?.relevance ?? null,
+    relevance_reason: review?.relevance_reason ?? null,
+    slides: metrics,
+    structure_items: (review?.structure_items ?? []).map(({ id, label, pass, slide_no, note }) => ({
+      id,
+      label,
+      pass,
+      slide_no,
+      note,
+    })),
+  };
+}
+
+async function deckRelevance(db: AdminClient, userId: string, sessionId: string) {
+  const review = await db
+    .from("deck_reviews")
+    .select("relevance")
+    .eq("session_id", sessionId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  check(review.error);
+  return review.data?.relevance ?? null;
+}
+
+// "Tetap lanjut" walau deck dinilai tidak sesuai (AC-8).
+export async function overrideDeck(db: AdminClient, userId: string, sessionId: string) {
+  const session = await getOwnedSession(db, userId, sessionId);
+  if (session.status !== "deck_checked" || (await deckRelevance(db, userId, sessionId)) !== "tidak") {
+    throw new AppError("INVALID_STATE", "Konfirmasi ini tidak diperlukan pada tahap sekarang.");
+  }
+
+  const updated = await db.from("sessions").update({ deck_override: true }).eq("id", sessionId).eq("user_id", userId);
+  check(updated.error);
+  return publicSession({ ...session, deck_override: true });
+}
+
+// Rekaman jawaban hanya untuk pertanyaan milik sesi ini yang masih menunggu jawaban.
+async function assertOpenQuestion(db: AdminClient, userId: string, session: SessionRow, turnId: string) {
+  const turn = await db
+    .from("qa_turns")
+    .select("status")
+    .eq("id", turnId)
+    .eq("session_id", session.id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  check(turn.error);
+  if (!turn.data) throw new AppError("NOT_FOUND", "Pertanyaan tidak ditemukan.");
+  if (session.status !== "qa_in_progress" || turn.data.status !== "asked") {
+    throw new AppError("INVALID_STATE", "Pertanyaan ini sudah tidak menerima jawaban.");
+  }
 }
 
 export async function createRecordingUpload(
@@ -155,8 +286,17 @@ export async function createRecordingUpload(
   input: z.infer<typeof recordingSchema>,
 ) {
   const session = await getOwnedSession(db, userId, sessionId);
-  if (session.status !== "deck_checked") {
-    throw new AppError("INVALID_STATE", "Periksa deck terlebih dahulu sebelum presentasi.");
+  if (input.kind === "answer") {
+    await assertOpenQuestion(db, userId, session, input.qa_turn_id);
+  } else {
+    // Setelah analisis gagal, pengguna boleh merekam ulang.
+    const retrying = session.status === "failed" && session.failed_stage === "presentation";
+    if (session.status !== "deck_checked" && !retrying) {
+      throw new AppError("INVALID_STATE", "Periksa deck terlebih dahulu sebelum presentasi.");
+    }
+    if (!session.deck_override && (await deckRelevance(db, userId, sessionId)) === "tidak") {
+      throw new AppError("INVALID_STATE", "Deck dinilai tidak sesuai. Ganti deck atau pilih tetap lanjut.");
+    }
   }
 
   const existing = await db.from("recordings").select("id").eq("session_id", sessionId).eq("user_id", userId);
@@ -177,6 +317,7 @@ export async function createRecordingUpload(
     session_id: sessionId,
     user_id: userId,
     kind: input.kind,
+    qa_turn_id: input.kind === "answer" ? input.qa_turn_id : null,
     storage_path: path,
     mime_type: input.mime_type,
     size_bytes: input.size_bytes,

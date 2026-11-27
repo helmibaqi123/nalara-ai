@@ -2,36 +2,39 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 type AppNavbarProps = {
-  activePath: "/dashboard" | "/riwayat" | "/profil" | "/latihan";
+  activePath?: string;
 };
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/latihan", label: "Latihan baru" },
   { href: "/riwayat", label: "Riwayat" },
-  { href: "/profil", label: "Profil" },
+  { href: "/akun", label: "Akun" },
 ] as const;
 
-export function AppNavbar({ activePath }: AppNavbarProps) {
+export function AppNavbar({ activePath }: AppNavbarProps = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const currentPath = activePath ?? pathname;
 
   return (
     <header className="border-b border-warm-border bg-white/95 backdrop-blur-xs">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
         <Link
-          href="/dashboard"
+          href="/"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-display text-lg font-extrabold tracking-tight text-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
-          aria-label="AI Penguji, dashboard"
+          aria-label="Nalara, beranda"
         >
-          <span>AI Penguji</span>
+          <span>Nalara</span>
           <span aria-hidden="true" className="inline-block size-2 translate-y-0.5 rounded-full bg-butter" />
         </Link>
 
         {/* Navigasi desktop */}
         <nav aria-label="Navigasi aplikasi" className="hidden items-center gap-1 sm:flex">
           {NAV_ITEMS.map((item) => {
-            const active = activePath === item.href;
+            const active = currentPath === item.href || currentPath.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
@@ -90,7 +93,7 @@ export function AppNavbar({ activePath }: AppNavbarProps) {
           className="flex flex-col gap-1 border-t border-warm-border bg-white px-5 py-3 sm:hidden"
         >
           {NAV_ITEMS.map((item) => {
-            const active = activePath === item.href;
+            const active = currentPath === item.href || currentPath.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}

@@ -27,7 +27,7 @@ export function AuthSplitLayout({
             href="/"
             className="inline-flex w-fit items-center gap-1.5 rounded-md font-display text-lg font-extrabold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter sm:text-xl"
           >
-            <span>AI Penguji</span>
+            <span>Nalara</span>
             <span aria-hidden="true" className="inline-block size-2 translate-y-0.5 rounded-full bg-butter" />
           </Link>
           <h2 className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">

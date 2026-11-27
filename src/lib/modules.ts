@@ -36,6 +36,7 @@ const scoringSchema = z.discriminatedUnion("method", [
     items: z.array(text).optional(),
     negative_items: z.array(text).optional(),
     sources: z.array(text).optional(),
+    evidence_required_when: z.record(text, z.boolean()),
   }),
   z.strictObject({ method: z.literal("penalty_per_item"), source: text, penalty: z.number().positive() }),
 ]);
@@ -52,6 +53,7 @@ const rubricSchema = z.object({
   version: text,
   pdf_font_normalization_height_pt: z.number().positive(),
   info_metrics: z.array(text),
+  no_substance_failed_items: z.array(text).min(1),
   groups: z.array(z.object({ id: z.enum(GROUP_IDS), label: text })),
   aspects: z.array(
     z.object({
@@ -67,12 +69,18 @@ const rubricSchema = z.object({
   weights_by_event: z.record(z.enum(EVENT_TYPE_IDS), eventWeightSchema),
 });
 
+const list = z.array(text).min(1);
+
 const eventTypeSchema = z.object({
   id: z.enum(EVENT_TYPE_IDS),
   label: text,
   allowed_roles: z.array(z.enum(ROLE_IDS)).min(1),
-  expected_sections: z.array(text).min(1),
-  context_note: text,
+  stage: text,
+  expected_sections: z.array(z.object({ id: text, label: text, counts_as: text })).min(1),
+  examine: list,
+  do_not_demand: list,
+  evidence_note: text,
+  role_guidance: z.partialRecord(z.enum(ROLE_IDS), text),
 });
 
 const roleSchema = z.object({
@@ -80,9 +88,20 @@ const roleSchema = z.object({
   label: text,
   description: text,
   persona: text,
-  question_focus: z.array(text).min(1),
+  address: text,
+  language_standard: text,
+  reports_informal_words: z.boolean(),
+  tone: list,
+  question_focus: list,
+  question_styles: list,
+  avoid: list,
+  example_questions: list,
+  bad_examples: list,
+  challenge_style: text.nullable(),
   qa_question_target: z.number().int().min(3).max(4),
   followup_policy: text,
+  followup_style: text,
+  evidence_definition: text,
   gives_critique: z.boolean(),
 });
 
@@ -92,8 +111,12 @@ const themeSchema = z.object({
   status: z.enum(["aktif", "beta"]),
   description: text,
   key_terms: z.array(text),
-  evidence_standards: z.array(text),
-  common_examiner_concerns: z.array(text),
+  accepted_foreign_terms: z.array(text),
+  evidence_standards: list,
+  common_examiner_concerns: list,
+  work_types: z.array(z.object({ type: text, probe: list })).min(1),
+  term_pitfalls: z.array(text),
+  guardrails: list,
 });
 
 const contentSchema = z.object({
@@ -121,6 +144,19 @@ export function buildContent(raw: unknown): Content {
   if (!sameIds(content.roles.map((x) => x.id), ROLE_IDS)) problems.push("daftar role tidak lengkap");
   if (!sameIds(content.themes.map((t) => t.id), THEME_IDS)) problems.push("daftar tema tidak lengkap");
   if (new Set(r.aspects.map((a) => a.id)).size !== r.aspects.length) problems.push("id aspek ganda");
+
+  // Setiap pasangan acara dan role yang bisa dipilih harus punya arahan sendiri.
+  for (const eventType of content.eventTypes) {
+    for (const role of eventType.allowed_roles) {
+      if (!eventType.role_guidance[role]) problems.push(`arahan ${role} untuk ${eventType.id} belum ada`);
+    }
+    if (new Set(eventType.expected_sections.map((s) => s.id)).size !== eventType.expected_sections.length) {
+      problems.push(`id bagian ganda pada ${eventType.id}`);
+    }
+  }
+  for (const role of content.roles) {
+    if (role.gives_critique && !role.challenge_style) problems.push(`cara sanggahan ${role.id} belum ada`);
+  }
 
   for (const group of GROUP_IDS) {
     const weights = r.aspects.filter((a) => a.group === group).map((a) => a.weight_in_group);

@@ -1,7 +1,7 @@
+import { AuthSplitLayout } from "@/components/auth-split-layout";
 import { redirect } from "next/navigation";
 
-import { AuthSplitLayout } from "@/components/auth-split-layout";
-import { EmailLoginForm } from "@/features/auth/email-login-form";
+import { GoogleButton } from "@/features/auth/google-button";
 import { getOptionalUser } from "@/lib/auth";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
@@ -11,12 +11,17 @@ export default async function MasukPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuthSplitLayout>
-      <EmailLoginForm
-        configured={Boolean(supabasePublicConfig())}
-        initialError={
-          gagal ? "Tautan masuk tidak valid atau sudah kedaluwarsa. Kirim ulang link masuk." : null
-        }
-      />
+      <h1 className="mb-8 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Masuk ke Nalara</h1>
+      {gagal && (
+        <p role="alert" className="text-red-700">
+          Proses masuk gagal. Coba lagi.
+        </p>
+      )}
+      {supabasePublicConfig() ? (
+        <GoogleButton />
+      ) : (
+        <p className="text-neutral-600">Layanan masuk belum dikonfigurasi.</p>
+      )}
     </AuthSplitLayout>
   );
 }

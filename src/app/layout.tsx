@@ -24,7 +24,7 @@ const fraunces = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "AI Penguji — Latihan sidang sebelum yang beneran.",
+  title: "Nalara — Latihan presentasi dan tanya jawab dengan penguji AI",
   description: "Latihan presentasi dan tanya jawab dengan penguji AI.",
 };
 

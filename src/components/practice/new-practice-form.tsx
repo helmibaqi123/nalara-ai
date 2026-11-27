@@ -46,6 +46,8 @@ type Props = {
   locked?: boolean;
   /** Sedang membaca deck: tampilkan progres di kotak deck. */
   readingProgress?: number | null;
+  sampleHref?: string;
+  onUseSample?: () => void;
 };
 
 const INPUT =
@@ -86,7 +88,7 @@ function Section({ n, title, enabled, children }: { n: string; title: string; en
   );
 }
 
-export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, onSubmit, busy = false, locked = false, readingProgress = null }: Props) {
+export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, onSubmit, busy = false, locked = false, readingProgress = null, sampleHref, onUseSample }: Props) {
   const [dragging, setDragging] = useState(false);
   const [fileError, setFileError] = useState<{ name: string; message: string } | null>(null);
 
@@ -190,18 +192,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
               />
               <span className="text-base font-semibold text-muted">menit</span>
             </label>
-            <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-ink">
-                Rubrik khusus dari panitia atau dosen <span className="font-normal text-muted">(opsional)</span>
-              </span>
-              <textarea
-                className={`${INPUT} min-h-28 w-full py-4`}
-                placeholder="Tempel rubrik kalau ada..."
-                value={values.rubric}
-                onChange={(e) => onChange({ rubric: e.target.value })}
-                maxLength={4000}
-              />
-            </label>
+
           </Section>
 
           <Section n="05" title="Deck" enabled={(!locked && durationValid) || locked}>
@@ -266,6 +257,15 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
               </div>
             )}
 
+            {sampleHref && onUseSample && (
+              <div className="flex flex-col gap-2 text-sm text-muted">
+                <div className="flex flex-wrap gap-4">
+                  <button type="button" disabled={busy} onClick={onUseSample} className="min-h-11 font-semibold text-navy underline disabled:opacity-50">Pakai deck contoh</button>
+                  <a href={sampleHref} download className="inline-flex min-h-11 items-center font-semibold text-navy underline">Unduh PDF contoh</a>
+                </div>
+                <p>Deck contoh adalah materi fiktif untuk mencoba alur latihan. Nama file terpilih: {values.file?.name ?? "Belum dipilih"}.</p>
+              </div>
+            )}
             <p className="rounded-2xl bg-butter px-5 py-3 text-sm font-semibold text-ink">
               Jangan upload materi rahasia atau yang belum boleh dibagikan ya.
             </p>

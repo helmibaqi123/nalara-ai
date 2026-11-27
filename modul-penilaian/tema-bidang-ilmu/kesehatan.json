@@ -1,7 +1,38 @@
 {
-  "id": "kesehatan", "label": "Kesehatan", "status": "beta", "version": "2026-11-v1",
+  "id": "kesehatan",
+  "label": "Kesehatan",
+  "status": "beta",
+  "version": "2026-11-v2",
   "description": "Rumpun kesehatan: kesehatan masyarakat, keperawatan, gizi, farmasi. BETA: belum divalidasi dosen; pertanyaan tidak menilai kebenaran klinis.",
-  "key_terms": ["prevalensi", "insidensi", "faktor risiko", "intervensi", "kelompok kontrol", "etik penelitian", "informed consent", "cross-sectional", "kohort", "odds ratio", "status gizi"],
-  "evidence_standards": ["persetujuan etik", "desain studi yang sesuai", "data prevalensi dari sumber resmi", "uji statistik"],
-  "common_examiner_concerns": ["izin etik", "bias seleksi", "keamanan intervensi", "generalisasi ke populasi"]
+  "key_terms": ["prevalensi", "insidensi", "faktor risiko", "intervensi", "kelompok kontrol", "etik penelitian", "informed consent", "cross-sectional", "kohort", "case control", "odds ratio", "status gizi"],
+  "accepted_foreign_terms": ["informed consent", "cross-sectional", "case control", "odds ratio", "relative risk", "stunting", "wasting", "pretest", "posttest", "ethical clearance", "screening", "evidence based"],
+  "evidence_standards": [
+    "persetujuan etik",
+    "desain studi yang sesuai dengan pertanyaan",
+    "data dari sumber resmi",
+    "uji statistik yang sesuai",
+    "cara pengukuran yang baku"
+  ],
+  "common_examiner_concerns": [
+    "izin etik dan persetujuan peserta",
+    "bias pemilihan sampel dan faktor perancu",
+    "keamanan intervensi",
+    "sejauh mana hasil berlaku pada populasi lain"
+  ],
+  "work_types": [
+    {"type": "survei atau studi observasional", "probe": ["desain dan alasannya", "cara memilih sampel", "faktor perancu", "batas sebab-akibat"]},
+    {"type": "intervensi atau penyuluhan", "probe": ["isi dan durasi intervensi", "cara mengukur perubahan", "pembanding", "etik"]},
+    {"type": "produk gizi atau farmasi", "probe": ["alasan formulasi", "uji yang sudah dan belum dilakukan", "keamanan", "penerimaan pengguna"]},
+    {"type": "asuhan atau studi kasus", "probe": ["dasar penetapan masalah", "alasan tindakan", "evaluasi hasil", "kerahasiaan pasien"]}
+  ],
+  "term_pitfalls": [
+    "prevalensi (seluruh kasus pada satu waktu) berbeda dengan insidensi (kasus baru dalam suatu periode)",
+    "studi cross-sectional tidak dapat memastikan sebab-akibat",
+    "kohort mengikuti kelompok dari waktu ke waktu; case control membandingkan penderita dengan yang tidak, lalu melihat ke belakang"
+  ],
+  "guardrails": [
+    "Jangan menilai kebenaran klinis, dosis, diagnosis, atau terapi.",
+    "Jangan memberi saran medis atau kesehatan.",
+    "Jangan meminta data pasien atau identitas subjek."
+  ]
 }

@@ -15,6 +15,7 @@
 7. Unduh template proposal dan surat orisinalitas: https://drive.google.com/drive/folders/1o53aIbEjoNmFIEcPOp-G_ncghdqOWBpq
 
 ### B. Repo GitHub
+Riwayat git semua branch sudah dipindai 27 Nov: tidak ada key asli maupun `.env` selain `.env.example`. Saat repo publik, semua branch ikut terlihat (termasuk `frontend` dan `uiux` beserta gambar desainnya), juga email penulis di setiap commit.
 1. Buka repo → **Settings → General → Danger Zone → Change repository visibility** → pastikan **Public**.
 2. **Settings → Advanced Security** (atau *Code security*) → aktifkan **Secret scanning** dan **Push protection**.
 
@@ -41,7 +42,7 @@ Kode fondasi ada di branch `setup/fondasi-nextjs`. Vercel menerbitkan `main`, ja
 7. Salin alamat produksi `https://….vercel.app` dan kirim ke asisten.
 
 ### 2.3 Cek
-- `<alamat>/` menampilkan "AI Penguji" dan 6 jenis acara (cek juga di HP).
+- `<alamat>/` menampilkan "Nalara" dan 6 jenis acara (cek juga di HP).
 - `<alamat>/api/v1/health` menampilkan `"status":"ok"`.
 
 Bila build gagal: **Deployments → klik yang gagal → Build Logs**, salin pesan errornya (periksa tidak ada secret di dalamnya).
@@ -53,18 +54,18 @@ Nama `seventx`, region Singapura, URL `https://rfwukpywfyirbdmmafnt.supabase.co`
 Dashboard: https://supabase.com/dashboard/project/rfwukpywfyirbdmmafnt (organisasi ini terhubung lewat Vercel; bila diminta login, masuk lewat akun Vercel).
 
 ### 3.2 OAuth client di Google Cloud
-Buka https://console.cloud.google.com → pilih/buat project (mis. "AI Penguji") → menu **Google Auth Platform**. Bila muncul **Get started**, isi nama, email, pilih **External**, lalu selesaikan.
+Buka https://console.cloud.google.com → pilih/buat project (mis. "Nalara") → menu **Google Auth Platform**. Bila muncul **Get started**, isi nama, email, pilih **External**, lalu selesaikan.
 
 **Branding**
 | Kolom | Isi |
 |---|---|
-| App name | `AI Penguji` |
+| App name | `Nalara` |
 | User support email | email Anda (pilih dari daftar) |
 | App logo | **kosongkan** (logo memicu proses verifikasi) |
-| Application home page | `https://pitchlab-ai-two.vercel.app` |
-| Application privacy policy link | `https://pitchlab-ai-two.vercel.app/kebijakan-privasi` |
+| Application home page | `https://nalara-ai.vercel.app` |
+| Application privacy policy link | `https://nalara-ai.vercel.app/kebijakan-privasi` |
 | Application terms of service link | kosongkan |
-| Authorized domains | `pitchlab-ai-two.vercel.app` dan `rfwukpywfyirbdmmafnt.supabase.co` (tanpa `https://`) |
+| Authorized domains | `nalara-ai.vercel.app` dan `rfwukpywfyirbdmmafnt.supabase.co` (tanpa `https://`) |
 | Developer contact information | email Anda |
 
 Klik **Save**. Jangan klik pengajuan verifikasi (*Verify branding*); tidak wajib.
@@ -77,8 +78,8 @@ Klik **Save**. Jangan klik pengajuan verifikasi (*Verify branding*); tidak wajib
 | Kolom | Isi |
 |---|---|
 | Application type | Web application |
-| Name | `AI Penguji web` |
-| Authorized JavaScript origins | `http://localhost:3000` dan `https://pitchlab-ai-two.vercel.app` (tanpa `/` di akhir) |
+| Name | `Nalara web` |
+| Authorized JavaScript origins | `http://localhost:3000` dan `https://nalara-ai.vercel.app` (tanpa `/` di akhir) |
 | Authorized redirect URIs | `https://rfwukpywfyirbdmmafnt.supabase.co/auth/v1/callback` |
 
 **Create** → salin **Client ID** dan **Client Secret** saat itu juga (secret mungkin tidak bisa dilihat lagi).
@@ -88,7 +89,7 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 ### 3.3 Aktifkan di Supabase
 1. [Dashboard](https://supabase.com/dashboard/project/rfwukpywfyirbdmmafnt) → **Authentication → Sign In / Providers → Google** → aktifkan, isi **Client IDs** dan **Client Secret (for OAuth)** → **Save**. Biarkan opsi lain.
 2. Di halaman Sign In / Providers, matikan provider **Email**. **Biarkan "Allow new users to sign up" tetap aktif**, kalau mati pengguna Google baru tidak bisa masuk.
-3. **Authentication → URL Configuration**: *Site URL* = `https://pitchlab-ai-two.vercel.app`; *Redirect URLs* → **Add URL**: `http://localhost:3000/**` dan `https://pitchlab-ai-two.vercel.app/**` → **Save**.
+3. **Authentication → URL Configuration**: *Site URL* = `https://nalara-ai.vercel.app`; *Redirect URLs* → **Add URL**: `http://localhost:3000/**` dan `https://nalara-ai.vercel.app/**` → **Save**.
 
 ### 3.4 Environment variable
 1. Dashboard → **Project Settings → API Keys**. Salin **Publishable key** (`sb_publishable_…`) dan **Secret key** (`sb_secret_…`). Bila belum ada, buat dulu di halaman itu.
@@ -119,7 +120,7 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 ### 4.1 Gemini
 1. Buka https://aistudio.google.com dan masuk dengan akun Google (usia 18+). Setujui ketentuan bila diminta.
 2. Klik **Get API key** (menu samping atau kanan atas) → **Create API key**.
-3. Pilih project Google Cloud yang ada (mis. "AI Penguji") atau buat baru → buat → **Copy**.
+3. Pilih project Google Cloud yang ada (mis. "Nalara") atau buat baru → buat → **Copy**.
 4. **Jangan klik "Set up billing"**: kita memakai tier gratis.
 5. Buka https://aistudio.google.com/rate-limit, pilih project itu, catat RPM, TPM, RPD untuk `gemini-3.5-flash-lite`.
 
@@ -133,10 +134,18 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 Tinjau ulang bila batas Groq di bawah sekitar 20.000 detik audio per hari, atau Gemini di bawah sekitar 250 permintaan per hari.
 
 ### 4.3 Pasang dan cek
-1. Di `.env.local` isi `GEMINI_API_KEY=` dan `GROQ_API_KEY=` (tanpa tanda kutip), simpan.
-2. Cek tanpa menampilkan key: `node --env-file=.env.local scripts/cek-kunci-ai.mjs` → harus muncul dua `OK`.
-3. Vercel → **Settings → Environment Variables** → Type **Secret**, Environments **Production, Preview** → tambahkan kedua variabel → **Save**.
+1. Di `.env.local` isi `GEMINI_API_KEY=` dan `GROQ_API_KEY=` (tanpa tanda kutip, tanpa baris ganda), simpan.
+2. Buka terminal di folder **PitchLab-AI**, lalu cek tanpa menampilkan key: `node --env-file=.env.local scripts/cek-kunci-ai.mjs` → harus muncul dua `OK` (artinya key diterima dan model tersedia; belum menguji kuota).
+3. Vercel → **Settings → Environment Variables** → Type **Secret**, Environments **Production, Preview** → tambahkan kedua variabel → **Save**. Tidak perlu redeploy sekarang; berlaku saat kode 4b di-push.
 4. Jangan menempel key di chat, tangkapan layar, atau file lain.
+
+| Pesan saat cek | Tindakan |
+|---|---|
+| `... belum diisi di .env.local` | Periksa nama variabel, simpan file |
+| `key ditolak (HTTP 400/401/403)` | Salin ulang; bila tetap, buat key baru |
+| `gagal (HTTP 429)` | Tunggu beberapa menit |
+| `tidak bisa menghubungi layanan` | Periksa internet/VPN |
+| `.env.local: not found` | Terminal salah folder |
 
 ### 4.4 Uji form, deck, dan rekaman (bisa dilakukan sebelum 4.1)
 Siapkan deck PDF 3–5 slide tanpa materi rahasia.
@@ -148,7 +157,7 @@ Siapkan deck PDF 3–5 slide tanpa materi rahasia.
 6. Harus muncul "Rekaman tersimpan". Di Supabase → **Storage → audio** ada file baru.
 7. Coba juga: file bukan PDF, tolak izin mikrofon, dan biarkan waktu lewat (berhenti paksa di target + 3 menit).
 
-Catat perangkat, browser, dan pesan yang muncul bila gagal. Rekaman uji tetap tersimpan sampai fitur transkripsi jadi; hapus lewat **Storage → audio** bila perlu.
+Catat perangkat, browser, dan pesan yang muncul bila gagal. Rekaman lama dari sebelum 4b masih ada di **Storage → audio**; hapus manual.
 
 ### 4.5 Menambah kuota akun uji
 Kuota bawaan 3 sesi per 24 jam cepat habis saat menguji. Di Supabase → **SQL Editor**, ganti email lalu **Run**:
@@ -158,29 +167,79 @@ where id = (select id from auth.users where email = 'EMAIL_ANDA');
 ```
 Jangan simpan email asli ke dalam file di repo.
 
-## Langkah 5 — Uji kewajaran
+### 4.6 Uji analisis AI (4b)
+Restart `npm run dev` dulu. Siapkan deck PDF tanpa data pribadi (hapus nama dan NIM di slide judul).
+1. Buat sesi dengan durasi 2 menit → **Periksa deck**. Harus muncul "Kesesuaian deck" dan "Susunan deck". Periksa apakah masuk akal.
+2. Presentasikan minimal 1 menit dengan suara asli. Sengaja: sebut satu angka yang beda dari slide, lewati satu poin, dan ucapkan beberapa "eee" atau "gak".
+3. Tunggu analisis → harus muncul pertanyaan pertama.
+4. Supabase → **Table Editor**: `transcripts` (apakah transkripnya benar?), `presentation_analyses` (kolom `metrics`, `language_findings`, `coverage_findings`). **Storage → audio**: rekaman sesi ini harus sudah hilang.
+5. Coba deck yang tidak sesuai tema → muncul "Tidak sesuai" dan tombol **Tetap lanjut**.
+6. Rekam diam beberapa detik → harus diminta rekam ulang.
+
+Yang perlu dilaporkan: transkrip yang salah, kata "eee" yang hilang dari transkrip, temuan yang tidak masuk akal, dan lama analisis.
+
+### 4.7 Mencoba ulang prompt (opsional, memakai kuota)
+`npm run coba-ai` menjalankan prompt asli dengan data karangan; hasil di folder `.coba-ai/` (tidak ikut repo). Pakai setiap kali prompt atau modul diubah.
+
+## Langkah 5 — Tanya jawab dan laporan
+
+### 5.1 Uji satu sesi utuh
+Restart `npm run dev`. Kalau kuota sesi habis, lihat 4.5.
+1. Buat sesi dan presentasikan seperti 4.6. Setelah analisis, halaman pindah ke `/sesi/...`.
+2. Pertanyaan dibacakan dan ditulis. Tekan **Mulai jawab** → bicara → **Selesai jawab**.
+3. Coba satu jawaban bagus, satu jawaban mengelak ("mungkin, kayaknya"), dan satu "maaf saya tidak tahu".
+4. Muat ulang halaman di tengah tanya jawab: harus lanjut di pertanyaan yang sama.
+5. Setelah pertanyaan terakhir, laporan muncul sendiri. Periksa: skor masuk akal, bukti sesuai ucapan, saran berguna.
+6. Buka **Riwayat** → sesi tampil dan bisa dibuka lagi.
+7. Supabase → **Storage → audio**: tidak ada rekaman sesi ini.
+
+Yang perlu dilaporkan: suara penguji tidak terdengar, pertanyaan atau penilaian yang tidak adil, lama menunggu setiap jawaban, dan pesan error.
+
+### 5.2 Uji transkripsi kata penambal
+1. Buka aplikasi **Perekam Suara** Windows, rekam ±30 detik bicara biasa dengan sengaja mengucapkan "eee" dan "emm" beberapa kali. Hitung berapa kali.
+2. Simpan salinannya sebagai `d:\LOMBA SEVENT X\deck-uji\eee.m4a` (di luar repo).
+3. Di terminal folder **PitchLab-AI** (PowerShell):
+   ```
+   $env:COBA_AUDIO="d:\LOMBA SEVENT X\deck-uji\eee.m4a"; $env:COBA_KASUS="X"; npm run coba-ai
+   ```
+4. Hasil di `.coba-ai/transkripsi.json`: bandingkan `kata_penambal` tanpa dan dengan pancingan terhadap hitunganmu.
+5. Bersihkan: `Remove-Item Env:COBA_AUDIO, Env:COBA_KASUS`.
+
+### 5.3 Uji kewajaran
 1. Jalankan 2–3 sesi utuh dengan jenis acara berbeda.
 2. Untuk tiap sesi, catat: pertanyaan masuk akal? skor sesuai penampilan? kutipan bukti benar? transkrip akurat?
 3. Sertakan satu sesi dengan jawaban sengaja buruk, lalu bandingkan skornya.
 
-## Langkah 6 — Submit
+## Langkah 6 — Uji fitur akhir dan submit
 
-### 6.1 Cron
+### 6.1 Uji fitur (di alamat produksi, laptop dan HP)
+Kalau kuota sesi habis, lihat 4.5. Catat perangkat, browser, dan pesan yang muncul bila gagal.
+1. **Deck contoh:** buat latihan → **Pakai deck contoh** (Lomba, Juri lomba, Teknik) → selesaikan satu sesi.
+2. **Batas jawaban:** pada satu pertanyaan, biarkan rekaman berjalan. Pada 1:30 muncul peringatan, pada 2:00 jawaban terkirim sendiri.
+3. **Nama:** setelah laporan, tekan **Selesai** → ubah nama → **Simpan dan selesai** → kartu di Riwayat memakai nama itu.
+4. **Ulangi:** buka latihan → **Ulangi latihan ini**. Isian terkunci dan saran sebelumnya tampil. Setelah selesai, kartu menunjukkan 2 percobaan dan kedua laporan bisa dipilih.
+5. **Cari:** ketik sebagian nama, lalu saring menurut jenis acara.
+6. **Hapus latihan:** hapus satu latihan uji → hilang dari Riwayat; di Supabase → **Table Editor → sessions** barisnya tidak ada.
+7. **Hapus akun:** pakai akun Google kedua, **bukan akun utama**. Akun → ketik HAPUS → kembali ke beranda; di Supabase → **Authentication → Users** akun itu hilang.
+8. **HP:** izin mikrofon diminta, suara penguji terdengar, tombol pindah slide mudah ditekan, tidak ada gulir ke samping. Coba layar tegak dan mendatar. Bila ada iPhone, coba juga di Safari.
+9. **Alamat salah:** saat sudah masuk, buka `<alamat>/tidak-ada` → "Halaman tidak ditemukan".
+
+### 6.2 Cron
 1. Buat string acak ≥ 32 karakter: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 2. Isi sebagai `CRON_SECRET` di `.env.local` dan Vercel.
 
-### 6.2 Review bagian sensitif
+### 6.3 Review bagian sensitif
 Baca daftar di `06-keamanan-dan-privasi.md` §6 bersama asisten, terutama kebijakan RLS dan halaman privasi.
 
-### 6.3 Proposal
+### 6.4 Proposal
 1. Pakai template panitia **tanpa mengubah struktur**, maksimal 25 halaman (di luar cover, daftar pustaka, lampiran).
 2. Diagram Use Case dan Activity: `09-diagram.md`. Wireframe/mockup: tangkapan layar aplikasi.
 3. Data masalah dan landasan penilaian: `02-landasan-penilaian.md` (cek sumber sebelum mengutip).
 
-### 6.4 Video
+### 6.5 Video
 Maksimal 5 menit, unggah ke YouTube, judul: `Nama Tim | SoftDev - SEVENT X National Competition`. Rekam alur utuh; jangan tampilkan key, email, atau dashboard.
 
-### 6.5 Surat dan submit
+### 6.6 Surat dan submit
 1. Isi surat pernyataan orisinalitas dari template.
 2. Submit di sevent.zetech.id: URL website, link repo GitHub, proposal, surat, link video.
 3. **Submit sedini mungkin** (waktu submit menjadi penentu bila skor sama).

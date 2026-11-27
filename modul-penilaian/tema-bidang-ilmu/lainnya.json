@@ -1,7 +1,28 @@
 {
-  "id": "lainnya", "label": "Lainnya", "status": "aktif", "version": "2026-11-v1",
+  "id": "lainnya",
+  "label": "Lainnya",
+  "status": "aktif",
+  "version": "2026-11-v2",
   "description": "Tema umum di luar rumpun yang tersedia. Penguji fokus pada logika, bukti, dan kejelasan.",
   "key_terms": [],
-  "evidence_standards": ["data atau sumber yang jelas", "argumen sebab-akibat yang runtut"],
-  "common_examiner_concerns": ["apa masalah utamanya", "bukti bahwa solusi bekerja", "keterbatasan"]
+  "accepted_foreign_terms": ["online", "offline", "website", "email", "podcast", "workshop"],
+  "evidence_standards": [
+    "data atau sumber yang jelas",
+    "argumen sebab-akibat yang runtut",
+    "contoh nyata yang mendukung klaim"
+  ],
+  "common_examiner_concerns": [
+    "apa masalah utamanya",
+    "bukti bahwa gagasan atau solusinya bekerja",
+    "keterbatasan",
+    "mengapa hal ini penting"
+  ],
+  "work_types": [
+    {"type": "gagasan atau solusi", "probe": ["masalah yang dituju", "cara kerjanya", "bukti pendukung", "hambatan"]},
+    {"type": "laporan atau pemaparan materi", "probe": ["pemahaman konsep", "contoh penerapan", "sumber informasi"]}
+  ],
+  "term_pitfalls": [],
+  "guardrails": [
+    "Jangan berasumsi bidang ilmu tertentu; ikuti istilah yang dipakai deck."
+  ]
 }

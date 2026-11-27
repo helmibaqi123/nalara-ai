@@ -23,11 +23,11 @@ const MOCK_SLIDES: SlideMetric[] = [
 ];
 
 const MOCK_STRUCTURE: StructureItem[] = [
-  { id: "section:masalah di awal", pass: true, slide_no: null, note: "Latar belakang dan masalah dijelaskan sejak awal." },
-  { id: "section:tujuan jelas", pass: true, slide_no: null, note: "Tujuan penelitian tercantum jelas." },
-  { id: "section:metode sebelum hasil", pass: true, slide_no: null, note: "Urutan metode mendahului hasil." },
-  { id: "section:ada data/bukti", pass: false, slide_no: 6, note: "baru muncul di slide 6" },
-  { id: "section:ada kesimpulan", pass: true, slide_no: null, note: "Ringkasan penutup tersedia." },
+  { id: "section:masalah di awal", label: "Masalah di awal", pass: true, slide_no: null, note: "Latar belakang dan masalah dijelaskan sejak awal." },
+  { id: "section:tujuan jelas", label: "Tujuan jelas", pass: true, slide_no: null, note: "Tujuan penelitian tercantum jelas." },
+  { id: "section:metode sebelum hasil", label: "Metode sebelum hasil", pass: true, slide_no: null, note: "Urutan metode mendahului hasil." },
+  { id: "section:ada data/bukti", label: "Ada data/bukti", pass: false, slide_no: 6, note: "baru muncul di slide 6" },
+  { id: "section:ada kesimpulan", label: "Ada kesimpulan", pass: true, slide_no: null, note: "Ringkasan penutup tersedia." },
 ];
 
 const MOCK_FINDINGS: DeckTermFinding[] = [
@@ -90,6 +90,8 @@ export function CekDeckPreview() {
           />
         ) : (
           <DeckReviewView
+            busy={false}
+            error={null}
             slides={MOCK_SLIDES}
             meta="Lomba · Juri lomba · Teknik · 7 menit"
             relevance={mode === "ai_null" ? null : mode}

@@ -4,6 +4,7 @@ import type { AnalysisStepItem } from "@/components/analysis/analysis-step-indic
 import { EvaluationProcessingCard } from "@/components/qa/evaluation-processing-card";
 import { ExaminerHeader } from "@/components/qa/examiner-header";
 import { ExaminerOrb, type OrbMood } from "@/components/qa/examiner-orb";
+import { ANSWER_WARNING_MS } from "@/lib/limits";
 import type { QaViewProps } from "@/components/types";
 
 export type MicIssue = "quiet" | "no-mic";
@@ -60,6 +61,9 @@ export function QaView({
   isFollowup,
   phase,
   elapsedMs,
+  maxMs,
+  canResend,
+  onResend,
   error,
   onReplay,
   onStartAnswer,
@@ -109,7 +113,7 @@ export function QaView({
   const isThinking = phase === "thinking";
   const isRecording = phase === "recording";
   const isSpeaking = phase === "speaking";
-  const micBusy = isThinking || isSpeaking;
+  const micBusy = isThinking;
 
   const mood: OrbMood = isRecording
     ? "listening"
@@ -220,7 +224,7 @@ export function QaView({
               <>
                 <span className="inline-flex items-center gap-2 font-display text-lg font-extrabold tabular-nums text-[#B3261E]">
                   <span aria-hidden="true" className="size-2.5 rounded-full bg-[#B3261E]" />
-                  {formatMmSs(elapsedMs)}
+                  {formatMmSs(Math.min(elapsedMs, maxMs))} dari {formatMmSs(maxMs)}
                 </span>
                 <button
                   type="button"
@@ -253,6 +257,15 @@ export function QaView({
             )}
           </div>
 
+          {isRecording && maxMs - elapsedMs <= ANSWER_WARNING_MS && (
+            <p role="alert" className="font-semibold text-red-700">Waktu hampir habis: jawaban terkirim otomatis.</p>
+          )}
+          {!isRecording && !isThinking && (
+            <p className="text-sm text-muted">Maksimal {Math.round(maxMs / 60_000)} menit per jawaban.</p>
+          )}
+          {!isRecording && !isThinking && canResend && (
+            <button type="button" onClick={onResend} className="min-h-11 rounded-full border border-navy px-5 py-2 font-semibold text-navy">Kirim ulang jawaban terakhir</button>
+          )}
           {error && (
             <div
               role="alert"
@@ -271,13 +284,13 @@ export function QaView({
             </div>
           )}
 
-          {answeredCount >= 1 && !isRecording && !micBusy && (
+          {(answeredCount > 0 || isFollowup) && !isRecording && !micBusy && (
             <button
               type="button"
               onClick={onEnd}
               className="inline-flex min-h-10 items-center rounded-full px-4 py-1.5 text-xs font-semibold text-muted underline-offset-4 transition hover:text-ink hover:underline"
             >
-              Akhiri tanya jawab lebih awal
+              Akhiri tanya jawab
             </button>
           )}
         </div>

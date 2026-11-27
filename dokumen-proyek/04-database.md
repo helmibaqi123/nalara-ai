@@ -1,4 +1,4 @@
-# Struktur Database — AI Penguji
+# Struktur Database — Nalara
 
 > Supabase Postgres. Migration SQL di `supabase/migrations`. Konvensi: `snake_case`, PK `uuid`, waktu `timestamptz`, `created_at`/`updated_at`. Data pengguna selalu punya `user_id`.
 
@@ -45,10 +45,12 @@ Index: (`user_id`, `created_at` desc).
 `session_id` · `user_id` · `seq` unique per sesi · `slide_no` · `offset_ms` (≥ 0, monoton naik)
 
 ### `presentation_analyses` (1:1)
-`session_id` PK · `user_id` · `metrics` jsonb (durasi total dan per slide, `speech_from_slide_ratio` per slide, penambal, wpm sebagai info, angka berbeda) · `language_findings` jsonb · `coverage_findings` jsonb · `speech_structure` jsonb · `analysis_version` · `llm_meta`
+`session_id` PK · `user_id` · `metrics` jsonb (durasi total dan per slide, `speech_from_slide_ratio` per slide, penambal, wpm sebagai info, angka berbeda, dan `question_plan`: rencana pertanyaan utama; giliran `qa_turns` dibuat satu per satu) · `language_findings` jsonb (null = gagal dinilai) · `coverage_findings` jsonb (null = gagal dinilai) · `speech_structure` jsonb · `analysis_version` · `llm_meta`
 
 ### `qa_turns`
-`id` · `session_id` · `user_id` · `seq` unique per sesi · `parent_turn_id` null · `question_text` · `slide_nos` jsonb · `is_challenge` boolean · `status` enum(`asked`,`answered`,`evaluated`,`failed`) · `answer_text` null · `silence_before_ms` null · `evaluation` jsonb (ceklis `{value, evidence}`) · `llm_meta` · `asked_at` · `answered_at`
+`id` · `session_id` · `user_id` · `seq` unique per sesi · `parent_turn_id` null · `question_text` · `slide_nos` jsonb · `is_challenge` boolean · `status` enum(`asked`,`answered`,`evaluated`,`failed`) · `answer_text` null · `silence_before_ms` null · `evaluation` jsonb (`{no_substance, items: {butir: {value, evidence, valid}}, followup_needed, followup_question, better_answer_example}`) · `llm_meta` · `asked_at` · `answered_at`
+
+`answered` = sudah ditranskripsi, menunggu penilaian. Saat laporan jadi, `deck_slides.text` dan `title` dikosongkan.
 
 ### `aspect_scores`
 `session_id` · `user_id` · `aspect_id` · `aspect_group` enum(`tanya_jawab`,`penyampaian`,`slide`) · `score` numeric(5,2) null (null = gagal diukur) · `weight` numeric(5,4) · `is_estimate` · `evidence` jsonb `[{type, text, at_ms?, slide_no?}]` · unique(`session_id`,`aspect_id`)
@@ -77,7 +79,7 @@ Index: (`user_id`, `created_at` desc).
 ```
 draft → deck_checked → analyzing_presentation → qa_in_progress → scoring → completed
 ```
-`deck_checked → draft` (ganti deck) · gagal → `failed` (+`failed_stage`, bisa diulang) · tidak aktif 24 jam → `abandoned`.
+`deck_checked → draft` (ganti deck) · gagal → `failed` (+`failed_stage`, bisa diulang) · berhenti sebelum tanya jawab dan tidak aktif 24 jam, atau tanya jawab/penilaian tidak aktif 7 hari → `abandoned` (isi dikosongkan oleh cron harian, `lib/cleanup.ts`).
 Transisi dicek kode; update memakai `WHERE id = $1 AND status = $expected`.
 
 ## 4. Migration
@@ -88,10 +90,16 @@ Sudah diterapkan 26 Nov ke proyek `seventx`; file di `supabase/migrations/` bera
 4. `0004_rls_storage.sql` — RLS, policy, bucket `audio`
 5. `0005_functions.sql` — `create_session_with_quota()` (advisory lock per pengguna)
 
+6. `20261126182809_repeat_and_title.sql` (27 Nov, disetujui) pada `sessions`:
+   - `repeat_of uuid null` — percobaan pertama latihan; foreign key gabungan (`repeat_of`, `user_id`) → `sessions(id, user_id)` `ON DELETE CASCADE`, sehingga menghapus latihan menghapus semua percobaannya dan tidak bisa menempel ke milik orang lain;
+   - `title text null` (≤ 80) — nama latihan, disimpan pada percobaan pertama.
+
 ## 5. Retensi
 | Data | Disimpan sampai |
 |---|---|
 | File PDF | tidak pernah disimpan |
-| Teks slide | sesi selesai atau ditinggalkan |
-| Audio | segera dihapus setelah transkripsi (yatim maks. 24 jam) |
-| Transkrip, bukti | pengguna menghapus sesi/akun |
+| Teks slide | laporan jadi atau sesi ditinggalkan |
+| Nama latihan (`sessions.title`) | pengguna menghapus latihan/akun |
+| Audio | segera dihapus setelah transkripsi (yang tertinggal disapu cron setelah 24 jam) |
+| `idempotency_keys` | 24 jam |
+| Transkrip, bukti | pengguna menghapus latihan/akun |

@@ -1,4 +1,4 @@
-# Landasan Penilaian — AI Penguji
+# Landasan Penilaian — Nalara
 
 > Apa yang dinilai, mengapa, dan dari mana angkanya. Angka resmi dipakai kode: `modul-penilaian/rubrik-dan-bobot.json`. Diperbarui 26 Nov 2026.
 
@@ -37,7 +37,7 @@ Angka = jumlah rubrik yang menyebutnya. Indonesia (4): Pilmapres, PIMNAS, sidang
 | Bahasa dan sikap (`bahasa_sikap`) | Pilmapres, UNAS, SEVENT X | STT + LLM | Sedang |
 | Keterbacaan dan keringkasan slide (`keterbacaan_slide`) | PIMNAS, Pilmapres | pdf.js + kode | Tinggi untuk teks |
 | Terpaku pada slide (`terpaku_slide`) | Pilmapres, VALUE | STT + kode | Sedang |
-| Kata penambal (`kata_penambal`) | Pilmapres, VALUE | STT + kode | **Belum pasti** (Whisper cenderung membuangnya) |
+| Kata penambal (`kata_penambal`) | Pilmapres, VALUE | STT + kode | **Perkiraan.** Tanpa pancingan Whisper membuangnya (0 dari 4); dengan contoh ujaran ragu di parameter `prompt`, 4 dari 4 pada satu rekaman uji (27 Nov). Belum diuji pada banyak pembicara |
 
 ### Tidak dinilai
 | Hal | Alasan |
@@ -88,6 +88,10 @@ Laporan wajib menampilkan bobot tiap aspek, rumus, dan label "dari rubrik" atau 
 - Struktur dan alur: persentase butir terpenuhi dari ceklis susunan deck dan ceklis alur ucapan.
 - Waktu per slide hanya ditampilkan; yang dinilai baru selisih durasi total karena belum ada ambang per slide.
 - Ceklis: persentase butir terpenuhi. Bahasa dikurangi 6 per temuan, cakupan 10 per temuan.
+- Bukti hanya wajib untuk klaim bahwa sesuatu ada (mis. menyebut data, menebak, bagian tersedia). Penilaian "tidak ada" tetap dihitung tanpa kutipan. Butir mana yang wajib berbukti: `evidence_required_when`.
+- Jawaban tanpa isi (kosong, "tidak tahu" tanpa penjelasan, minta dilewati): butir di `no_substance_failed_items` dianggap tidak terpenuhi; kesopanan tetap dinilai apa adanya. Mengakui keterbatasan dengan alasan tidak dihukum.
+- Salam pembuka atau penutup yang tidak ada menjadi temuan bahasa yang dibuat kode.
+- Batas jawaban 2 menit per pertanyaan: **penalaran tim**, belum ada acuan tertulis. Bukan komponen skor; keringkasan dinilai di "cara menjawab".
 - Ukuran huruf PDF dinormalkan: `ukuran × 540 / tinggi halaman`.
 - "Ucapan sama dengan teks slide" = porsi ucapan (n-gram) yang berasal dari teks slide yang sedang tampil.
 
