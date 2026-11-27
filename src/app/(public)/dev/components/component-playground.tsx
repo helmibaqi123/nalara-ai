@@ -41,9 +41,9 @@ import {
 import { FinishPresentationDialog } from "@/components/presentation/finish-presentation-dialog";
 import { PresentationTimeProgress } from "@/components/presentation/presentation-time-progress";
 import { DeleteAccountDialog } from "@/components/profile/delete-account-dialog";
-import { VoiceWaveform } from "@/components/qa/voice-waveform";
+import { ExaminerOrb, type OrbMood } from "@/components/qa/examiner-orb";
 import { ToastItem, useToast, type ToastAppearance, type ToastRecord } from "@/components/toast";
-import type { QaPhase, Relevance, SessionStatus, StructureItem } from "@/components/types";
+import type { Relevance, SessionStatus, StructureItem } from "@/components/types";
 import { UploadView } from "@/components/upload-view";
 
 const SECTIONS = [
@@ -216,7 +216,7 @@ export function ComponentPlayground() {
   // State untuk UI Umum & Visualisasi
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [audioCategory, setAudioCategory] = useState<AudioLevelCategory>("ok");
-  const [qaPhase, setQaPhase] = useState<QaPhase>("speaking");
+  const [orbMood, setOrbMood] = useState<OrbMood>("speaking");
   const [metricsLoading, setMetricsLoading] = useState(false);
 
   const analysisSteps: AnalysisStepItem[] =
@@ -691,18 +691,18 @@ export function ComponentPlayground() {
 
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap gap-1.5">
-                      {(["thinking", "speaking", "recording"] as const).map((phase) => (
+                      {(["ready", "speaking", "listening", "thinking", "done"] as const).map((mood) => (
                         <ControlPill
-                          key={phase}
-                          active={qaPhase === phase}
-                          onClick={() => setQaPhase(phase)}
+                          key={mood}
+                          active={orbMood === mood}
+                          onClick={() => setOrbMood(mood)}
                         >
-                          {phase}
+                          {mood}
                         </ControlPill>
                       ))}
                     </div>
                     <div className="flex min-h-20 items-center justify-center rounded-2xl border border-warm-border bg-cream/60 p-4">
-                      <VoiceWaveform phase={qaPhase} micLevel={0.62} />
+                      <ExaminerOrb mood={orbMood} micLevel={0.62} size="sm" />
                     </div>
                   </div>
                 </div>
