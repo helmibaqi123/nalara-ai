@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="public/logo.png" alt="Logo nalara" width="96" />
+<img src="public/logo.png" alt="Logo nalara ai" width="96" />
 
-# nalara
+# nalara ai
 
-**Latih nalar, sebelum ditanya.**
+**Latih bicara, sampaikan karya.**
 
 Simulator penguji berbasis AI untuk mahasiswa: presentasi dengan suara,<br/>
 jawab pertanyaan lisan dari penguji AI, lalu terima laporan skor beserta buktinya.
@@ -24,7 +24,7 @@ jawab pertanyaan lisan dari penguji AI, lalu terima laporan skor beserta buktiny
 </div>
 
 > [!NOTE]
-> nalara adalah **alat latihan**, bukan penilaian resmi. Untuk pengguna 18+.
+> nalara ai adalah **alat latihan**, bukan penilaian resmi. Untuk pengguna 18+.
 
 ---
 
@@ -32,7 +32,7 @@ jawab pertanyaan lisan dari penguji AI, lalu terima laporan skor beserta buktiny
 
 ```mermaid
 flowchart LR
-    A["📄 Unggah deck<br/>PDF"] --> B["🔍 Cek deck<br/>kepadatan & tema"]
+    A["📄 Unggah deck<br/>PDF / PPTX"] --> B["🔍 Cek deck<br/>kepadatan & tema"]
     B --> C["🎙️ Cek suara"]
     C --> D["🗣️ Presentasi<br/>dengan suara"]
     D --> E["💬 Tanya jawab<br/>lisan"]
@@ -44,7 +44,7 @@ flowchart LR
 | | Fitur | Isinya |
 |:--:|---|---|
 | 🧑‍🏫 | **4 gaya penguji** | Dosen, juri lomba, profesional, teman sebaya. Masing-masing punya gaya bertanya sendiri. |
-| 📄 | **Cek deck** | Kepadatan teks, ukuran huruf, alur, dan kesesuaian tema. Teks diambil di browser, jadi file PDF tidak diunggah. |
+| 📄 | **Cek deck** | Kepadatan teks, ukuran huruf, alur, dan kesesuaian tema. Bisa PDF atau PPTX. Teks diambil di browser, jadi filenya tidak diunggah. |
 | 🎙️ | **Presentasi & tanya jawab lisan** | Rekam presentasi, lalu jawab pertanyaan (maks. 2 menit per jawaban), termasuk pertanyaan lanjutan. |
 | 📊 | **Laporan lengkap** | Skor total & per aspek, bukti berupa kutipan + menit + nomor slide, saran, dan transkrip. |
 | 🗂️ | **Riwayat** | Ulangi latihan dengan saran sebelumnya, ganti nama, cari, hapus latihan atau akun. |
