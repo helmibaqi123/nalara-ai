@@ -14,7 +14,7 @@ export function RepeatNoticeView({ name, previous }: RepeatNoticeViewProps) {
         bila ingin pengaturan lain.
       </p>
       {previous && (
-        <div aria-label="Saran dari percobaan sebelumnya" className="rounded-[28px] bg-navy p-6 text-white sm:p-8">
+        <div data-nav-theme="dark" aria-label="Saran dari percobaan sebelumnya" className="rounded-[28px] bg-navy p-6 text-white sm:p-8">
           <p className="font-display text-2xl font-extrabold tracking-tight">
             Fokus latihan kali ini (percobaan {previous.attempt_number}, skor {Math.round(previous.total_score)})
           </p>

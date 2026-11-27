@@ -1,0 +1,25 @@
+/* Tambahan kecil untuk navbar aplikasi; bentuk dan efek gulir memakai kelas yang sama dengan navbar landing. */
+.active { position: relative; }
+.active::after {
+  content: "";
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.15rem;
+  left: 0.9rem;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-butter);
+  animation: active-grow 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left;
+}
+:global([data-theme="light"]) .active::after { background: var(--color-rust); }
+
+.mobileActive { font-weight: 800 !important; }
+:global([data-theme="dark"]) .mobileActive { background-color: color-mix(in srgb, var(--color-cream) 14%, transparent); }
+:global([data-theme="light"]) .mobileActive { background-color: var(--color-navy-tint); }
+
+@keyframes active-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .active::after { animation: none; }
+}

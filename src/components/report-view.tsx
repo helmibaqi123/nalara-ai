@@ -210,7 +210,7 @@ export function ReportView({ report }: ReportViewProps) {
 
       {/* Skor total, skor per kelompok, catatan penguji */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="animate-fade-up relative flex min-h-56 flex-col justify-between gap-6 overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:min-h-64 sm:p-8 lg:min-h-72">
+        <section data-nav-theme="dark" className="animate-fade-up relative flex min-h-56 flex-col justify-between gap-6 overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:min-h-64 sm:p-8 lg:min-h-72">
           {/* Lingkaran hiasan seperti kartu skor di desain frontend. */}
           <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full border-[28px] border-white/5" />
           <span aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-16 size-40 rounded-full bg-butter/10" />

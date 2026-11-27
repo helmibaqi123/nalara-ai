@@ -204,7 +204,7 @@ export function DeckReviewView({
       </section>
 
       {structureItems.length > 0 && (
-        <section aria-labelledby="susunan-heading" className={`${CARD} bg-navy text-white`}>
+        <section data-nav-theme="dark" aria-labelledby="susunan-heading" className={`${CARD} bg-navy text-white`}>
           <h2 id="susunan-heading" className="font-display text-3xl font-extrabold tracking-tight">
             Susunan deck
           </h2>
