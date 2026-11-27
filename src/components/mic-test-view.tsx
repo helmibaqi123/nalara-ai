@@ -63,6 +63,12 @@ const METER = [
   { key: "high", label: "Terlalu keras", on: "bg-[#B3261E]", text: "text-[#B3261E]", align: "text-right" },
 ] as const;
 
+// Siluet gelombang statis supaya meter terlihat seperti suara, bukan garis rata.
+// Ditulis tetap (bukan Math.sin) agar hasil server & browser sama persis (hindari hydration mismatch).
+const WAVE = [0.35, 0.5, 0.7, 0.55, 0.8, 1, 0.75, 0.9, 0.6, 0.45, 0.65, 0.85];
+const BAR_SHAPE = [...WAVE, ...[...WAVE].reverse(), ...WAVE];
+const BAR_COUNT = BAR_SHAPE.length;
+
 const CARD =
   "animate-fade-up flex w-full max-w-xl flex-col items-center rounded-[28px] bg-white px-6 py-9 text-center shadow-[0_8px_24px_rgba(30,36,51,0.08)] sm:px-12 sm:py-12";
 const PRIMARY =
@@ -139,6 +145,9 @@ export function MicTestView({
     ? `${sessionMeta.durationMinutes} menit · ${sessionMeta.roleLabel} · ${sessionMeta.slideCount} slide`
     : null;
 
+  const litBars = Math.round(Math.min(1, Math.max(0, level)) * BAR_COUNT);
+  const litColor = METER.find((m) => m.key === category)?.on ?? "bg-[#2F6B3A]";
+
   return (
     <section aria-labelledby="mic-check-heading" className={CARD}>
       <h1
@@ -170,15 +179,23 @@ export function MicTestView({
           </p>
         ) : (
           <div aria-hidden="true">
-            <div className="grid grid-cols-3 gap-1.5">
-              {METER.map((m) => (
-                <span
-                  key={m.key}
-                  className={`h-1.5 rounded-full transition-colors duration-200 ${
-                    hasVoice && category === m.key ? m.on : "bg-warm-border"
-                  }`}
-                />
-              ))}
+            {/* Meter ala mic test Discord: bar menyala dari kiri sesuai level. */}
+            <div className="flex h-10 items-center justify-between px-1">
+              {BAR_SHAPE.map((h, i) => {
+                const lit = i < litBars;
+                return (
+                  <span
+                    key={i}
+                    className={`w-1 rounded-full transition-[background-color,transform] duration-100 ease-out ${
+                      lit ? litColor : "bg-warm-border"
+                    }`}
+                    style={{
+                      height: `${h * 100}%`,
+                      transform: `scaleY(${lit ? 0.75 + level * 0.35 : 0.6})`,
+                    }}
+                  />
+                );
+              })}
             </div>
             <div className="mt-2.5 grid grid-cols-3 px-1 text-sm">
               {METER.map((m) => (
