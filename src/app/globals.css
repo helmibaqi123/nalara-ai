@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Token resmi Design System.png; navy deep untuk permukaan hero. */
+  /* Token resmi Design System.png beserta turunan untuk interaksi dan dekorasi. */
   --color-navy: #3b5183;
   --color-navy-deep: #192640;
   --color-navy-hover: #30416b;
@@ -13,6 +13,7 @@
   --color-muted: #626b80;
   --color-border: #e3ddd0;
   --color-navy-tint: #e8ecf5;
+  --color-wave-particle: #aab8ce;
   --radius-card: 1.5rem;
   --radius-panel: 2rem;
   --radius-pill: 999px;

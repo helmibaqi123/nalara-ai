@@ -15,12 +15,13 @@
   transform: translateY(-180%);
 }
 .skipLink:focus { transform: none; }
-.headerBand { position: relative; z-index: 4; background: var(--color-navy-deep); color: var(--color-cream); }
+.headerBand { position: relative; z-index: 4; background: var(--color-navy); color: var(--color-cream); }
 .header { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 5.5rem; gap: 2rem; }
 .header .wordmark { color: var(--color-cream); }
 .header :focus-visible { outline-color: var(--color-butter); }
-.wordmark { display: inline-flex; align-items: baseline; color: var(--color-navy); font-family: var(--font-bricolage), sans-serif; font-weight: 800; font-size: 1.85rem; letter-spacing: -0.065em; line-height: 1; white-space: nowrap; text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-navy); font-family: var(--font-bricolage), sans-serif; font-weight: 800; font-size: 1.85rem; letter-spacing: -0.065em; line-height: 1; white-space: nowrap; text-decoration: none; }
 .wordmark > span { margin-left: 0.1rem; color: var(--color-butter); font-size: 2.65rem; line-height: 0.65; }
+.logoImage { border-radius: 0.5rem; }
 .desktopNav { display: flex; align-items: center; gap: 2rem; margin-left: auto; margin-right: 1.5rem; }
 .desktopNav a, .loginButton { min-height: 2.75rem; display: inline-flex; align-items: center; color: #d0d7e3; font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: color var(--motion-fast); }
 .desktopNav a:hover, .loginButton:hover { color: var(--color-butter); }
@@ -34,21 +35,21 @@
 .menuButton { display: none; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border: 1px solid #aab8ce40; border-radius: 50%; color: var(--color-cream); background: transparent; }
 .mobileNav { display: none; }
 
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 90svh; display: flex; flex-direction: column; background: var(--color-navy-deep); color: var(--color-cream); }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 90svh; display: flex; flex-direction: column; background: var(--color-navy); color: var(--color-cream); }
 .heroInner { position: relative; z-index: 2; display: flex; align-items: center; flex: 1; }
 .heroContent { width: 75%; padding: 2rem 0 4rem; }
 .hero h1 { max-width: 40rem; margin: 0; font-size: clamp(2.5rem, 4vw, 3.4rem); line-height: 1.1; letter-spacing: -0.045em; }
 .hero h1 em { color: var(--color-butter); font-family: var(--font-fraunces), Georgia, serif; font-weight: 600; font-style: italic; letter-spacing: -0.045em; }
 .heroContent > p { max-width: 28.5rem; margin: 1.75rem 0 0; color: #d0d7e3; font-size: 1rem; line-height: 1.85; }
 .heroActions { display: flex; flex-wrap: wrap; gap: 0.875rem; margin-top: 2rem; }
-.buttonButter { background: var(--color-butter); color: var(--color-navy-deep); }
+.buttonButter { background: var(--color-butter); color: var(--color-ink); }
 .buttonButter:hover { background: #f9ebad; box-shadow: 0 5px 20px #f5e28316; }
-.buttonHeroSecondary { border-color: #b1bfd23d; background: #1926404d; color: var(--color-cream); }
-.buttonHeroSecondary:hover { border-color: #b1bfd27a; background: #ffffff0a; }
+.buttonHeroSecondary { border-color: color-mix(in srgb, var(--color-cream) 40%, transparent); background: transparent; color: var(--color-cream); }
+.buttonHeroSecondary:hover { border-color: color-mix(in srgb, var(--color-cream) 65%, transparent); background: color-mix(in srgb, var(--color-cream) 8%, transparent); }
 .heroNote { display: flex; align-items: center; gap: 0.875rem; margin-top: 1.75rem; color: #aebbd2; font-size: 0.75rem; }
 .heroNote span + span { padding-left: 0.875rem; border-left: 1px solid #aebbd23d; }
-.heroMask { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, var(--color-navy-deep) 6%, #192640f5 31%, #192640ce 44%, #19264030 64%, transparent 82%); pointer-events: none; }
-.waveStage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 78% 57%, #3b518326, transparent 64%); }
+.heroMask { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, var(--color-navy) 6%, color-mix(in srgb, var(--color-navy) 96%, transparent) 31%, color-mix(in srgb, var(--color-navy) 81%, transparent) 44%, color-mix(in srgb, var(--color-navy) 19%, transparent) 64%, transparent 82%); pointer-events: none; }
+.waveStage { position: absolute; inset: 0; overflow: hidden; }
 .waveCanvas { display: block; width: 100%; height: 100%; opacity: 0; }
 .waveCanvas[data-ready="true"] { opacity: 1; }
 .waveFallback { position: absolute; inset: 0; background: url("/wave-fallback.svg") center / cover no-repeat; pointer-events: none; }
@@ -166,7 +167,7 @@
   .mobileNav a:focus-visible { outline-color: var(--color-navy); }
   .heroContent { width: 79%; padding: 1.75rem 0 4rem; }
   .hero h1 { font-size: 3.8rem; }
-  .heroMask { background: linear-gradient(90deg, #192640fa 10%, #192640df 45%, #19264060 80%, transparent); }
+  .heroMask { background: linear-gradient(90deg, color-mix(in srgb, var(--color-navy) 98%, transparent) 10%, color-mix(in srgb, var(--color-navy) 87%, transparent) 45%, color-mix(in srgb, var(--color-navy) 38%, transparent) 80%, transparent); }
   .heroContent > p { max-width: 24rem; }
   .sectionHeading { align-items: flex-start; gap: 1rem; }
   .sectionHeading > p { max-width: 13rem; padding-top: 1rem; }
@@ -199,7 +200,7 @@
   .heroActions .button { padding: 0.875rem 1.15rem; font-size: 0.875rem; }
   .heroNote { margin-top: 1.25rem; font-size: 0.6875rem; }
   .waveStage { inset: auto 0 0; height: 23rem; }
-  .heroMask { background: linear-gradient(180deg, var(--color-navy-deep) 0%, var(--color-navy-deep) 52%, #19264090 66%, transparent 90%); }
+  .heroMask { background: linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy) 52%, color-mix(in srgb, var(--color-navy) 56%, transparent) 66%, transparent 90%); }
   .sectionHeading { flex-direction: column; margin-bottom: 1.5rem; }
   .sectionHeading > p { max-width: none; padding: 0; font-size: 0.875rem; }
   .desktopBreak { display: none; }

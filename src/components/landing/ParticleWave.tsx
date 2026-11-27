@@ -24,7 +24,7 @@ export function ParticleWave({ colors, speed = 0.65, density = 1, amplitude = 1 
   const stageRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef(0);
   const reducedMotion = useSyncExternalStore(subscribeMotion, () => window.matchMedia(motionQuery).matches, () => true);
-  const particleColor = colors?.particles ?? "#8299c3";
+  const particleColor = colors?.particles;
   const highlightColor = colors?.highlights;
 
   useEffect(() => {
@@ -34,7 +34,9 @@ export function ParticleWave({ colors, speed = 0.65, density = 1, amplitude = 1 
     const context = canvas.getContext("2d", { alpha: true });
     if (!context) return;
 
-    const butter = highlightColor || getComputedStyle(stage).getPropertyValue("--color-butter").trim();
+    const palette = getComputedStyle(stage);
+    const particles = particleColor || palette.getPropertyValue("--color-wave-particle").trim();
+    const butter = highlightColor || palette.getPropertyValue("--color-butter").trim();
     let width = 0;
     let height = 0;
     let profile = waveProfile(1280, density, amplitude);
@@ -56,7 +58,7 @@ export function ParticleWave({ colors, speed = 0.65, density = 1, amplitude = 1 
         buckets[index].arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       }
       for (let index = 0; index < buckets.length; index++) {
-        context.fillStyle = index < 8 ? particleColor : butter;
+        context.fillStyle = index < 8 ? particles : butter;
         context.globalAlpha = ((index % 8) + 0.5) / 8;
         context.fill(buckets[index]);
       }
