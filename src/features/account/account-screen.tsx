@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { AccountView } from "@/features/account/account-view";
+import { AccountView } from "@/components/account-view";
 import { postJson, toApiError } from "@/features/practice/api";
 
 type Props = { name: string; email: string; remaining: number; dailyLimit: number };

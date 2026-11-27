@@ -3,8 +3,9 @@ import { ScrollReveal } from "./ScrollReveal";
 import styles from "./landing.module.css";
 
 // Tempo adalah informasi, bukan aspek skor. Jeda hanya sebelum menjawab (PRD).
-const calculated = ["Kecepatan bicara (informasi)", "Kata penambal (perkiraan)", "Jeda sebelum menjawab", "Ketepatan waktu", "Kepadatan slide", "Seberapa banyak baca slide"];
-const assessed = ["Ketepatan jawaban", "Penguasaan konsep", "Jawaban berbasis data", "Struktur jawaban", "Bahasa & sikap"];
+// Nama aspek sama dengan modul-penilaian/rubrik-dan-bobot.json. Tempo bicara hanya info, tidak dinilai.
+const calculated = ["Kesigapan menjawab", "Waktu dan proporsi", "Terpaku pada slide", "Kata penambal (perkiraan)", "Keterbacaan dan keringkasan slide"];
+const assessed = ["Ketepatan jawaban", "Penguasaan materi", "Cara menjawab", "Struktur dan alur", "Bahasa dan sikap", "Cakupan materi dan angka"];
 
 export function EvaluationSection() {
   return (

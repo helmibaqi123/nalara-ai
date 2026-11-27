@@ -67,7 +67,7 @@ function StagePreviewCard({ stageId }: { stageId: StageId }) {
             <h3 className={styles.previewCardTitle}>proposal-sidang.pdf</h3>
             <p className={styles.previewMuted}>12 slide · Sidang skripsi / TA</p>
           </div>
-          <span className={styles.previewStatusOk}>Sesuai tema</span>
+          <span className={styles.previewStatusOk}>Sesuai</span>
         </div>
 
         <div className={styles.previewDivider} />
@@ -106,7 +106,7 @@ function StagePreviewCard({ stageId }: { stageId: StageId }) {
         </div>
 
         <div className={styles.previewAudioRow}>
-          <strong className={styles.previewTimer}>04:12</strong>
+          <strong className={styles.previewTimer}>4:12</strong>
           <div className={styles.previewWaveform} aria-hidden="true">
             {WAVE_BARS.map((height, index) => (
               <span
@@ -116,7 +116,7 @@ function StagePreviewCard({ stageId }: { stageId: StageId }) {
               />
             ))}
           </div>
-          <span className={styles.previewMuted}>/ 10:00</span>
+          <span className={styles.previewMuted}>dari 10:00</span>
         </div>
       </div>
     );
@@ -146,7 +146,7 @@ function StagePreviewCard({ stageId }: { stageId: StageId }) {
               />
             ))}
           </div>
-          <span className={styles.previewTimerSmall}>00:24</span>
+          <span className={styles.previewTimerSmall}>0:24</span>
         </div>
       </div>
     );
@@ -161,7 +161,7 @@ function StagePreviewCard({ stageId }: { stageId: StageId }) {
         </div>
         <div>
           <span className={styles.previewEyebrow}>SKOR KESELURUHAN</span>
-          <p className={styles.previewMuted}>Ketepatan jawaban 82 · Kejelasan 76</p>
+          <p className={styles.previewMuted}>Ketepatan jawaban 82 · Cara menjawab 76</p>
         </div>
       </div>
 
@@ -295,7 +295,7 @@ export function PracticeJourneyShowcase() {
         <div key={activeStage.id} className={styles.journeyPreviewStage}>
           <StagePreviewCard stageId={activeStage.id} />
         </div>
-        <span className={styles.journeyPreviewCaption}>Ilustrasi pratinjau sesi</span>
+        <span className={styles.journeyPreviewCaption}>Contoh tampilan, data ilustrasi</span>
       </div>
     </div>
   );

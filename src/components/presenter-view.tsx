@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 
-import { FinishPresentationDialog } from "@/components/presentation/finish-presentation-dialog";
 import { PresentationControlBar } from "@/components/presentation/presentation-control-bar";
 import { PresentationTimeProgress } from "@/components/presentation/presentation-time-progress";
 import { RecordingTimer } from "@/components/presentation/recording-timer";
@@ -16,8 +15,6 @@ type ExtendedPresenterViewProps = PresenterViewProps & {
   slideError?: string | null;
   recordingError?: string | null;
   maxReached?: boolean;
-  confirmOpen?: boolean;
-  onConfirmOpenChange?: (open: boolean) => void;
   onRetrySlide?: () => void;
   /** Detik diam terakhir; tampilkan pengingat lembut kalau >= 8. */
   silenceSec?: number | null;
@@ -40,19 +37,9 @@ export function PresenterView({
   slideError = null,
   recordingError = null,
   maxReached = false,
-  confirmOpen = false,
-  onConfirmOpenChange,
   onRetrySlide,
   silenceSec = null,
 }: ExtendedPresenterViewProps) {
-  function handleRequestFinish() {
-    if (onConfirmOpenChange) {
-      onConfirmOpenChange(true);
-    } else {
-      onStop();
-    }
-  }
-
   return (
     <section
       aria-label="Sesi presentasi"
@@ -146,21 +133,12 @@ export function PresenterView({
             onPrevious={onPrevious}
             onNext={onNext}
             onStart={onStart}
-            onRequestFinish={handleRequestFinish}
+            onRequestFinish={onStop}
           />
         </div>
 
         <PresentationTimeProgress elapsedMs={elapsedMs} targetMs={targetMs} />
       </div>
-
-      <FinishPresentationDialog
-        open={confirmOpen}
-        onContinuePresenting={() => onConfirmOpenChange?.(false)}
-        onConfirmFinish={() => {
-          onConfirmOpenChange?.(false);
-          onStop();
-        }}
-      />
     </section>
   );
 }

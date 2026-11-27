@@ -3,7 +3,7 @@ import { ScrollReveal } from "./ScrollReveal";
 import styles from "./landing.module.css";
 
 const examiners = [
-  { title: "Dosen penguji", icon: "academic", description: "metode dan dasar teori", question: "Mengapa Saudara memilih uji-t, bukan ANOVA?" },
+  { title: "Dosen penguji", icon: "academic", description: "metode dan dasar teori", question: "Mengapa Anda memilih uji-t, bukan ANOVA?" },
   { title: "Juri lomba", icon: "award", description: "inovasi, dampak, bukti", question: "Apa bedanya karya ini dengan yang sudah ada?" },
   { title: "Profesional", icon: "briefcase", description: "penerapan nyata, biaya, risiko", question: "Berapa biaya menjalankan ini di satu kampus?" },
   { title: "Teman sebaya", icon: "people", description: "kejelasan untuk orang awam", question: "Bisa kasih contoh sederhananya?" },

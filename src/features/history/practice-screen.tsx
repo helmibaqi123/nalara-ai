@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PracticeView } from "@/components/practice-view";
+import { StatusView } from "@/components/status-view";
 import type { Practice } from "@/components/types";
-import { PracticeView } from "@/features/history/practice-view";
 import { postJson, toApiError } from "@/features/practice/api";
 import { ReportLoader } from "@/features/report/report-loader";
 
@@ -73,14 +73,11 @@ export function PracticeScreen({ practice, initialName, settings }: Props) {
       onDelete={() => void remove()}
     >
       {attempt.status === "qa_in_progress" ? (
-        <div className="flex flex-col gap-3">
-          <p>
-            Tanya jawab percobaan ini belum selesai ({attempt.answered_count} dari {attempt.target_count}).
-          </p>
-          <Link href={`/sesi/${attempt.session_id}`} className="self-start rounded-lg bg-neutral-900 px-5 py-3 text-white">
-            Lanjutkan
-          </Link>
-        </div>
+        <StatusView
+          message={`Tanya jawab percobaan ini belum selesai (${attempt.answered_count} dari ${attempt.target_count}).`}
+          tone="status"
+          action={{ label: "Lanjutkan", href: `/sesi/${attempt.session_id}` }}
+        />
       ) : (
         <ReportLoader key={attempt.session_id} sessionId={attempt.session_id} completed={attempt.status === "completed"} />
       )}

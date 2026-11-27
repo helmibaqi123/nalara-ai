@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AvailabilityButton } from "./AvailabilityButton";
 import styles from "./landing.module.css";
 
 export function LandingFooter() {
@@ -11,8 +10,8 @@ export function LandingFooter() {
         <div className={styles.sdg}><span aria-hidden="true">4</span><p>Mendukung SDG 4:<br /><strong>Pendidikan Berkualitas</strong></p></div>
       </div>
       <div className={styles.footerBottom}>
-        <p>© 2026 nalara</p>
-        <nav aria-label="Informasi layanan"><Link href="/kebijakan-privasi" className={styles.footerLink}>Kebijakan privasi</Link><AvailabilityButton feature="terms" className={styles.footerLink}>Syarat layanan</AvailabilityButton><Link href="/kebijakan-privasi#hak-dan-kontak" className={styles.footerLink}>Kontak</Link></nav>
+        <p>© 2026 nalara · Alat latihan, bukan penilaian resmi.</p>
+        <nav aria-label="Informasi layanan"><Link href="/kebijakan-privasi" className={styles.footerLink}>Kebijakan privasi</Link><Link href="/kebijakan-privasi#hak-dan-kontak" className={styles.footerLink}>Kontak</Link></nav>
         <span className={styles.footerCredit}>Dibuat untuk mahasiswa Indonesia.</span>
       </div>
     </footer>

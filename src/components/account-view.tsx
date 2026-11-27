@@ -1,0 +1,82 @@
+"use client";
+
+// Halaman akun. Gaya kartu informasi dan zona hapus dari desain frontend; isi mengikuti main.
+import Link from "next/link";
+
+import type { AccountViewProps } from "@/components/types";
+
+function initials(name: string, email: string): string {
+  const source = name.trim() || email.trim() || "U";
+  const parts = source.split(/\s+/).filter(Boolean);
+  return (parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}` : source.slice(0, 2)).toUpperCase();
+}
+
+export function AccountView(props: AccountViewProps) {
+  const ready = props.confirmText === "HAPUS";
+
+  return (
+    <section className="flex flex-col gap-6 break-words">
+      <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Akun</h1>
+
+      <section aria-label="Informasi akun" className="flex flex-col gap-5 rounded-[28px] bg-white p-6 shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:p-8">
+        <div className="flex items-center gap-4">
+          <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy font-display text-lg font-extrabold text-butter">
+            {initials(props.name, props.email)}
+          </div>
+          <div className="min-w-0">
+            <p className="text-lg font-semibold text-ink">{props.name}</p>
+            <p className="text-sm break-all text-muted">{props.email}</p>
+          </div>
+        </div>
+        <p className="border-t border-warm-border pt-4 text-base text-ink">
+          Sisa sesi latihan 24 jam ini: {props.remaining} dari {props.dailyLimit}.
+        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <form action="/auth/keluar" method="post">
+            <button
+              type="submit"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-6 text-sm font-semibold text-navy transition hover:bg-navy-tint"
+            >
+              Keluar
+            </button>
+          </form>
+          <Link href="/kebijakan-privasi" className="min-h-11 py-2.5 text-sm font-semibold text-navy underline underline-offset-4">
+            Kebijakan privasi
+          </Link>
+        </div>
+      </section>
+
+      <form
+        className="flex flex-col gap-4 rounded-[28px] border-[1.5px] border-red-300 bg-white p-6 sm:p-8"
+        onSubmit={(event) => {
+          event.preventDefault();
+          props.onDelete();
+        }}
+      >
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#B3261E]">Hapus akun</h2>
+        <p className="text-base text-ink">Semua latihan, transkrip, dan laporan akan dihapus permanen. Tidak bisa dibatalkan.</p>
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-semibold text-ink">Ketik HAPUS untuk melanjutkan</span>
+          <input
+            className="min-h-12 w-full max-w-sm rounded-2xl border-[1.5px] border-warm-border bg-white px-4 text-base text-ink focus:border-[#B3261E] focus:outline-3 focus:outline-[#B3261E]/20"
+            value={props.confirmText}
+            onChange={(e) => props.onConfirmTextChange(e.target.value)}
+            autoComplete="off"
+          />
+        </label>
+        <button
+          type="submit"
+          className="inline-flex min-h-[52px] items-center justify-center self-start rounded-full bg-red-700 px-7 text-base font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={!ready || props.deleting}
+        >
+          {props.deleting ? "Menghapus..." : "Hapus akun saya"}
+        </button>
+        {props.error && (
+          <p role="alert" className="rounded-[20px] bg-[#F7E0DE] px-5 py-3 text-base text-[#7a1a14]">
+            {props.error}
+          </p>
+        )}
+      </form>
+    </section>
+  );
+}
