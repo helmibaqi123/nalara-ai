@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { FinishView } from "@/components/finish-view";
+import { StatusView } from "@/components/status-view";
 import type { SessionStatus } from "@/components/types";
 import { postJson, toApiError } from "@/features/practice/api";
 import { QaSession } from "@/features/qa/qa-session";
 import { ReportLoader } from "@/features/report/report-loader";
-import { FinishView } from "@/features/session/finish-view";
 
-type Props = { sessionId: string; status: SessionStatus; practiceId: string; practiceName: string };
+type Props = { sessionId: string; status: SessionStatus; practiceId: string; practiceName: string; roleLabel?: string };
 
 // Setelah laporan: ulangi, atau selesai sambil memberi nama.
 function FinishActions({ practiceId, practiceName }: { practiceId: string; practiceName: string }) {
@@ -47,11 +47,11 @@ function FinishActions({ practiceId, practiceName }: { practiceId: string; pract
   );
 }
 
-export function SessionScreen({ sessionId, status, practiceId, practiceName }: Props) {
+export function SessionScreen({ sessionId, status, practiceId, practiceName, roleLabel }: Props) {
   const [current, setCurrent] = useState(status);
   const finished = useCallback(() => setCurrent("scoring"), []);
 
-  if (current === "qa_in_progress") return <QaSession sessionId={sessionId} onFinished={finished} />;
+  if (current === "qa_in_progress") return <QaSession sessionId={sessionId} roleLabel={roleLabel} onFinished={finished} />;
   if (current === "scoring" || current === "completed") {
     return (
       <ReportLoader
@@ -62,12 +62,10 @@ export function SessionScreen({ sessionId, status, practiceId, practiceName }: P
     );
   }
   return (
-    <section className="flex flex-col gap-3">
-      <p>
-        Sesi ini tidak bisa dilanjutkan: berhenti sebelum tanya jawab (file PDF tidak disimpan), atau tanya jawabnya
-        ditinggalkan lebih dari tujuh hari.
-      </p>
-      <Link href="/latihan" className="underline">Mulai latihan baru</Link>
-    </section>
+    <StatusView
+      message="Sesi ini tidak bisa dilanjutkan: berhenti sebelum tanya jawab (file PDF tidak disimpan), atau tanya jawabnya ditinggalkan lebih dari tujuh hari."
+      tone="status"
+      action={{ label: "Mulai latihan baru", href: "/latihan" }}
+    />
   );
 }

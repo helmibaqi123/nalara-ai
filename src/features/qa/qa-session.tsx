@@ -2,18 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { QaView } from "@/components/qa-view";
+import { StatusView } from "@/components/status-view";
 import type { QaPhase } from "@/components/types";
 import { ApiError, getJson, postJson, toApiError } from "@/features/practice/api";
-import { QaView } from "@/features/qa/qa-view";
 import { speak, stopSpeaking } from "@/features/qa/speech";
 import { canRecord, pickMimeType, type AudioMime } from "@/features/recording/media";
-import { ANSWER_MAX_MS } from "@/lib/limits";
+import { ANSWER_MAX_MS, ANSWER_WARNING_MS } from "@/lib/limits";
 import type { QaState } from "@/lib/qa";
 import { createClient } from "@/lib/supabase/browser";
 
 type Pending = { turnId: string; recordingId: string; delayMs: number; key: string };
 
-export function QaSession({ sessionId, onFinished }: { sessionId: string; onFinished: () => void }) {
+export function QaSession({
+  sessionId,
+  roleLabel,
+  onFinished,
+}: {
+  sessionId: string;
+  roleLabel?: string;
+  onFinished: () => void;
+}) {
   const [qa, setQa] = useState<QaState | null>(null);
   const [phase, setPhase] = useState<QaPhase>("speaking");
   const [elapsed, setElapsed] = useState(0);
@@ -184,15 +193,10 @@ export function QaSession({ sessionId, onFinished }: { sessionId: string; onFini
   }
 
   if (!qa || !turn) {
-    return (
-      <section className="flex flex-col gap-3">
-        <p role="status">{error ? error.message : "Memuat pertanyaan."}</p>
-        {error && (
-          <button type="button" className="self-start rounded-lg border border-neutral-400 px-5 py-3" onClick={() => void load()}>
-            Muat ulang
-          </button>
-        )}
-      </section>
+    return error ? (
+      <StatusView message={error.message} tone="alert" action={{ label: "Muat ulang", onAction: () => void load() }} />
+    ) : (
+      <StatusView message="Memuat pertanyaan." tone="status" busy />
     );
   }
 
@@ -213,6 +217,8 @@ export function QaSession({ sessionId, onFinished }: { sessionId: string; onFini
       phase={phase}
       elapsedMs={elapsed}
       maxMs={ANSWER_MAX_MS}
+      warningMs={ANSWER_WARNING_MS}
+      roleLabel={roleLabel}
       error={error?.message ?? null}
       canResend={retry !== null}
       onResend={() => retry && void submit({ ...retry, key: retry.key ?? crypto.randomUUID() })}

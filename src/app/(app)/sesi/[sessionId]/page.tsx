@@ -1,9 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 
-import { AppNav } from "@/features/nav/app-nav";
+import { AppShellView } from "@/components/app-shell-view";
+import { SessionHeaderView } from "@/components/session-header-view";
 import { SessionScreen } from "@/features/session/session-screen";
 import { getOptionalUser } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
+import { publicModules } from "@/lib/modules";
 import { describePractice } from "@/lib/practice-labels";
 import { formatDate } from "@/lib/practice-name";
 import { getPracticeRoot } from "@/lib/practices";
@@ -23,17 +25,18 @@ export default async function SesiPage({ params }: { params: Promise<{ sessionId
   });
   const practiceId = session.repeat_of ?? session.id;
   const { name, settings } = describePractice(await getPracticeRoot(db, user.id, practiceId));
+  const roleLabel = publicModules().roles.find((role) => role.id === session.role_id)?.label;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-10">
-      <AppNav />
-      <header className="break-words">
-        <p className="text-lg font-medium">{name}</p>
-        <p className="text-sm text-neutral-600">
-          {settings} · {formatDate(session.created_at)}
-        </p>
-      </header>
-      <SessionScreen sessionId={session.id} status={session.status} practiceId={practiceId} practiceName={name} />
-    </main>
+    <AppShellView>
+      <SessionHeaderView name={name} settings={settings} date={formatDate(session.created_at)} />
+      <SessionScreen
+        sessionId={session.id}
+        status={session.status}
+        practiceId={practiceId}
+        practiceName={name}
+        roleLabel={roleLabel}
+      />
+    </AppShellView>
   );
 }
