@@ -279,6 +279,14 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight }: Pro
 
       {step === "review" && deck && (
         <DeckReviewView
+          meta={[
+            eventTypes.find((o) => o.id === eventType)?.label,
+            roles.find((o) => o.id === role)?.label,
+            themes.find((o) => o.id === theme)?.label,
+            `${minutes} menit`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           slides={metrics}
           relevance={relevance}
           relevanceReason={relevanceReason}

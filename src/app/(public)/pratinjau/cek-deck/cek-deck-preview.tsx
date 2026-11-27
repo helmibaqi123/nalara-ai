@@ -4,30 +4,35 @@ import { useState } from "react";
 
 import { AppNavbar } from "@/components/dashboard/app-navbar";
 import { DeckAnalysisLoading, type DeckAnalysisStage } from "@/components/deck/deck-analysis-loading";
-import type { DeckTermFinding } from "@/components/deck/deck-findings-card";
-import { DeckReviewView } from "@/components/deck-review-view";
+import { DeckReviewView, type DeckTermFinding } from "@/components/deck-review-view";
 import type { SlideMetric, StructureItem } from "@/components/types";
 
 const MOCK_SLIDES: SlideMetric[] = [
-  { slide_no: 1, title: "Judul & latar belakang", word_count: 34, min_font_size_pt: 24, numbers: [], flags: { dense: false, small_font: false } },
-  { slide_no: 2, title: "Rumusan masalah", word_count: 52, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
-  { slide_no: 3, title: "Tinjauan pustaka", word_count: 96, min_font_size_pt: 18, numbers: [], flags: { dense: true, small_font: false } },
-  { slide_no: 4, title: "Metode penelitian", word_count: 41, min_font_size_pt: 22, numbers: [], flags: { dense: false, small_font: false } },
-  { slide_no: 5, title: "Hasil & pembahasan", word_count: 58, min_font_size_pt: 20, numbers: ["92%"], flags: { dense: false, small_font: false } },
-  { slide_no: 6, title: "Tabel akurasi", word_count: 28, min_font_size_pt: 11, numbers: ["87%"], flags: { dense: false, small_font: true } },
+  { slide_no: 1, title: "Slide 1", word_count: 22, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 2, title: "Slide 2", word_count: 30, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 3, title: "Slide 3", word_count: 28, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 4, title: "Slide 4", word_count: 78, min_font_size_pt: 20, numbers: [], flags: { dense: true, small_font: false } },
+  { slide_no: 5, title: "Slide 5", word_count: 35, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 6, title: "Slide 6", word_count: 96, min_font_size_pt: 20, numbers: [], flags: { dense: true, small_font: false } },
+  { slide_no: 7, title: "Slide 7", word_count: 36, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 8, title: "Slide 8", word_count: 32, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 9, title: "Slide 9", word_count: 64, min_font_size_pt: 11, numbers: [], flags: { dense: false, small_font: true } },
+  { slide_no: 10, title: "Slide 10", word_count: 26, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 11, title: "Slide 11", word_count: 38, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
+  { slide_no: 12, title: "Slide 12", word_count: 20, min_font_size_pt: 20, numbers: [], flags: { dense: false, small_font: false } },
 ];
 
 const MOCK_STRUCTURE: StructureItem[] = [
   { id: "section:masalah di awal", pass: true, slide_no: null, note: "Latar belakang dan masalah dijelaskan sejak awal." },
   { id: "section:tujuan jelas", pass: true, slide_no: null, note: "Tujuan penelitian tercantum jelas." },
   { id: "section:metode sebelum hasil", pass: true, slide_no: null, note: "Urutan metode mendahului hasil." },
-  { id: "section:ada data/bukti", pass: false, slide_no: 6, note: "Tabel akurasi perlu keterangan pembanding." },
+  { id: "section:ada data/bukti", pass: false, slide_no: 6, note: "baru muncul di slide 6" },
   { id: "section:ada kesimpulan", pass: true, slide_no: null, note: "Ringkasan penutup tersedia." },
 ];
 
 const MOCK_FINDINGS: DeckTermFinding[] = [
-  { term: "end-to-end", slideNo: 4, advice: "Jelaskan singkat saat pertama disebut." },
-  { term: "F1-score", slideNo: 6, advice: "Siapkan analogi sederhana buat juri non-teknis." },
+  { term: "akurasi tinggi", slideNo: 7, advice: "sebutkan angkanya, mis. akurasi 92%" },
+  { term: "user friendly", slideNo: 3, advice: "mudah digunakan" },
 ];
 
 const LOADING_STAGES: DeckAnalysisStage[] = [
@@ -70,7 +75,7 @@ export function CekDeckPreview() {
       </div>
 
       <AppNavbar activePath="/latihan" />
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto w-[min(var(--content-width),calc(100%-var(--page-gutter)*2))] py-8 sm:py-10">
         {mode === "loading" || mode === "error" ? (
           <DeckAnalysisLoading
             slideCount={12}
@@ -86,6 +91,7 @@ export function CekDeckPreview() {
         ) : (
           <DeckReviewView
             slides={MOCK_SLIDES}
+            meta="Lomba · Juri lomba · Teknik · 7 menit"
             relevance={mode === "ai_null" ? null : mode}
             relevanceReason={
               mode === "ai_null"
