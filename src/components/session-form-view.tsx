@@ -83,7 +83,13 @@ export function SessionFormView({
   ];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="flex flex-col gap-8">
+      <header>
+        <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">Siapkan latihanmu.</h1>
+        <p className="mt-2 text-lg text-muted">Isi berurutan, lima bagian.</p>
+      </header>
+
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Section n="01" title="Jenis acara" htmlFor="f-acara" enabled={!locked}>
           <Select id="f-acara" value={values.eventType} onChange={(e) => onChange("eventType", e.target.value)} required>
@@ -224,6 +230,7 @@ export function SessionFormView({
           ))}
         </dl>
       </aside>
+    </div>
     </div>
   );
 }

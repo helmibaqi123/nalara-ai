@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import type { DeckReviewViewProps, Relevance } from "@/components/types";
 
 type Props = DeckReviewViewProps & {
@@ -10,10 +12,11 @@ type Props = DeckReviewViewProps & {
   idealFontPt?: number;
 };
 
-const HEADLINE: Record<Relevance, { label: string; tone: string; ok: boolean }> = {
-  sesuai: { label: "Sesuai", tone: "bg-[#E3EFE3] text-[#2F6B3A]", ok: true },
-  sebagian: { label: "Sebagian sesuai", tone: "bg-[#F8ECD6] text-[#8A5A00]", ok: true },
-  tidak: { label: "Tidak sesuai", tone: "bg-[#F7E0DE] text-[#B3261E]", ok: false },
+// Judul mengikuti desain frontend; label kesesuaian tetap teks main.
+const HEADLINE: Record<Relevance, { title: string; label: string; tone: string; ok: boolean }> = {
+  sesuai: { title: "Deck kamu siap diuji.", label: "Sesuai", tone: "bg-[#E3EFE3] text-[#2F6B3A]", ok: true },
+  sebagian: { title: "Deck kamu cukup sesuai.", label: "Sebagian sesuai", tone: "bg-[#F8ECD6] text-[#8A5A00]", ok: true },
+  tidak: { title: "Deck ini kurang sesuai dengan pilihanmu.", label: "Tidak sesuai", tone: "bg-[#F7E0DE] text-[#B3261E]", ok: false },
 };
 
 const CARD = "rounded-[28px] p-6 sm:p-10";
@@ -45,6 +48,7 @@ export function DeckReviewView({
   idealWords,
   idealFontPt,
 }: Props) {
+  const [asTable, setAsTable] = useState(false);
   const head = relevance ? HEADLINE[relevance] : null;
   const dense = slides.filter((s) => s.flags.dense);
   const small = slides.filter((s) => s.flags.small_font);
@@ -62,7 +66,9 @@ export function DeckReviewView({
     <section className="flex flex-col gap-8">
       <header className="flex max-w-4xl flex-col items-start gap-4">
         {meta && <p className="text-sm text-muted">{meta}</p>}
-        <h1 className="font-display text-4xl leading-[1.1] font-extrabold tracking-tight text-ink sm:text-6xl">Hasil pemeriksaan deck</h1>
+        <h1 className="font-display text-4xl leading-[1.1] font-extrabold tracking-tight text-balance text-ink sm:text-6xl">
+          {head?.title ?? "Hasil pemeriksaan deck"}
+        </h1>
         {head ? (
           <div role="status" className="flex flex-col items-start gap-3">
             <span className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-base font-bold ${head.tone}`}>
@@ -90,7 +96,35 @@ export function DeckReviewView({
         </h2>
         <p className="text-base text-muted">{summary}</p>
 
-        {/* Grafik jumlah kata per slide; rincian lengkap ada di tabel di bawahnya. */}
+        {asTable ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] text-left text-sm">
+              <thead className="text-muted">
+                <tr>
+                  <th className="py-2 pr-3 font-medium">Slide</th>
+                  <th className="py-2 pr-3 font-medium">Kata</th>
+                  <th className="py-2 pr-3 font-medium">Huruf terkecil</th>
+                  <th className="py-2 font-medium">Perhatian</th>
+                </tr>
+              </thead>
+              <tbody>
+                {slides.map((s) => (
+                  <tr key={s.slide_no} className="border-t border-warm-border align-top">
+                    <td className="py-2 pr-3">
+                      <span className="font-semibold">{s.slide_no}</span>
+                      {s.title && <span className="text-muted"> — {s.title}</span>}
+                    </td>
+                    <td className="py-2 pr-3">{s.word_count} kata</td>
+                    <td className="py-2 pr-3">{s.min_font_size_pt !== null ? `${s.min_font_size_pt} pt` : "–"}</td>
+                    <td className="py-2 text-rust">
+                      {[s.flags.dense && "Teks terlalu padat.", s.flags.small_font && "Ada huruf terlalu kecil."].filter(Boolean).join(" ")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
         <div className="-mx-3 overflow-x-auto px-3 pt-3">
           <div className="min-w-[36rem]">
             <div className="grid gap-3" style={cols}>
@@ -128,6 +162,11 @@ export function DeckReviewView({
               <div className="absolute inset-0 grid gap-3" style={cols}>
                 {slides.map((s) => (
                   <div key={s.slide_no} className="relative flex flex-col items-center justify-end">
+                    {s.flags.small_font && s.min_font_size_pt !== null && (
+                      <span className="mb-1 rounded-full bg-[#F6EAE4] px-2 py-0.5 text-xs font-bold whitespace-nowrap text-rust">
+                        Huruf {s.min_font_size_pt}pt
+                      </span>
+                    )}
                     <span className={`text-sm font-bold ${s.flags.dense || s.flags.small_font ? "text-rust" : "text-muted"}`}>{s.word_count}</span>
                     <span
                       className={`w-8 rounded-t-md ${s.flags.dense || s.flags.small_font ? "bg-rust" : "bg-navy"}`}
@@ -139,37 +178,29 @@ export function DeckReviewView({
             </div>
           </div>
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead className="text-muted">
-              <tr>
-                <th className="py-2 pr-3 font-medium">Slide</th>
-                <th className="py-2 pr-3 font-medium">Kata</th>
-                <th className="py-2 pr-3 font-medium">Huruf terkecil</th>
-                <th className="py-2 font-medium">Perhatian</th>
-              </tr>
-            </thead>
-            <tbody>
-              {slides.map((s) => (
-                <tr key={s.slide_no} className="border-t border-warm-border align-top">
-                  <td className="py-2 pr-3">
-                    <span className="font-semibold">{s.slide_no}</span>
-                    {s.title && <span className="text-muted"> — {s.title}</span>}
-                  </td>
-                  <td className="py-2 pr-3">{s.word_count} kata</td>
-                  <td className="py-2 pr-3">{s.min_font_size_pt !== null ? `${s.min_font_size_pt} pt` : "–"}</td>
-                  <td className="py-2 text-rust">
-                    {[s.flags.dense && "Teks terlalu padat.", s.flags.small_font && "Ada huruf terlalu kecil."].filter(Boolean).join(" ")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {idealFontPt !== undefined && small.length > 0 && (
-          <p className="text-sm text-muted">Huruf terkecil yang nyaman dibaca: {idealFontPt} pt atau lebih.</p>
         )}
+
+        {(dense.length > 0 || small.length > 0) && (
+          <ul className="flex flex-wrap gap-3">
+            {dense.map((s) => (
+              <li key={`d${s.slide_no}`} className="flex items-center gap-2 rounded-full bg-[#F6EAE4] px-4 py-2 text-sm font-semibold text-rust">
+                <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-rust text-xs text-white">!</span>
+                Slide {s.slide_no} · Teks terlalu padat · {s.word_count} kata
+              </li>
+            ))}
+            {small.map((s) => (
+              <li key={`f${s.slide_no}`} className="flex items-center gap-2 rounded-full bg-[#F6EAE4] px-4 py-2 text-sm font-semibold text-rust">
+                <span aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-rust text-xs text-white">!</span>
+                Slide {s.slide_no} · Huruf {s.min_font_size_pt ?? "–"} pt
+                {idealFontPt !== undefined && `, idealnya ≥ ${idealFontPt} pt`}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <button type="button" onClick={() => setAsTable((v) => !v)} className="min-h-11 self-start text-sm font-semibold text-navy underline underline-offset-4">
+          {asTable ? "Lihat sebagai grafik" : "Lihat sebagai tabel"}
+        </button>
       </section>
 
       {structureItems.length > 0 && (
@@ -205,13 +236,27 @@ export function DeckReviewView({
         </p>
       )}
 
+      {/* Deck tidak sesuai: ganti deck jadi aksi utama, tetap lanjut sebagai tautan (desain frontend). */}
       <div className="flex flex-wrap items-center gap-6">
-        <button type="button" onClick={onContinue} disabled={busy} className={PRIMARY}>
-          {relevance === "tidak" ? "Tetap lanjut" : "Lanjut tes mikrofon"}
-        </button>
-        <button type="button" onClick={onReplaceDeck} disabled={busy} className={LINK}>
-          Ganti deck
-        </button>
+        {relevance === "tidak" ? (
+          <>
+            <button type="button" onClick={onReplaceDeck} disabled={busy} className={PRIMARY}>
+              Ganti deck
+            </button>
+            <button type="button" onClick={onContinue} disabled={busy} className={LINK}>
+              Tetap lanjut
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={onContinue} disabled={busy} className={PRIMARY}>
+              Lanjut tes mikrofon
+            </button>
+            <button type="button" onClick={onReplaceDeck} disabled={busy} className={LINK}>
+              Ganti deck
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

@@ -15,36 +15,58 @@ export function AccountView(props: AccountViewProps) {
   const ready = props.confirmText === "HAPUS";
 
   return (
-    <section className="flex flex-col gap-6 break-words">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Akun</h1>
+    <section className="flex flex-col gap-8 break-words">
+      {/* Susunan mengikuti halaman profil desain frontend: kartu info di kiri, aksi dan kuota di kanan. */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-6">
+          <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">Akun</h1>
+          <section aria-label="Informasi akun" className="flex flex-col gap-5 rounded-[28px] bg-white p-6 sm:p-8">
+            <div className="flex items-center gap-4">
+              <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy font-display text-lg font-extrabold text-butter">
+                {initials(props.name, props.email)}
+              </div>
+              <dl className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+                <div className="min-w-0">
+                  <dt className="text-xs font-semibold text-muted">Nama</dt>
+                  <dd className="text-base font-medium text-ink">{props.name}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs font-semibold text-muted">Email</dt>
+                  <dd className="text-base font-medium [overflow-wrap:anywhere] text-ink">{props.email}</dd>
+                </div>
+              </dl>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 border-t border-warm-border pt-4">
+              <form action="/auth/keluar" method="post">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-6 text-sm font-semibold text-navy transition hover:bg-navy-tint"
+                >
+                  Keluar
+                </button>
+              </form>
+              <Link href="/kebijakan-privasi" className="min-h-11 py-2.5 text-sm font-semibold text-navy underline underline-offset-4">
+                Kebijakan privasi
+              </Link>
+            </div>
+          </section>
+        </div>
 
-      <section aria-label="Informasi akun" className="flex flex-col gap-5 rounded-[28px] bg-white p-6 shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:p-8">
-        <div className="flex items-center gap-4">
-          <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy font-display text-lg font-extrabold text-butter">
-            {initials(props.name, props.email)}
-          </div>
-          <div className="min-w-0">
-            <p className="text-lg font-semibold text-ink">{props.name}</p>
-            <p className="text-sm break-all text-muted">{props.email}</p>
-          </div>
-        </div>
-        <p className="border-t border-warm-border pt-4 text-base text-ink">
-          Sisa sesi latihan 24 jam ini: {props.remaining} dari {props.dailyLimit}.
-        </p>
-        <div className="flex flex-wrap items-center gap-4">
-          <form action="/auth/keluar" method="post">
-            <button
-              type="submit"
-              className="inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-6 text-sm font-semibold text-navy transition hover:bg-navy-tint"
-            >
-              Keluar
-            </button>
-          </form>
-          <Link href="/kebijakan-privasi" className="min-h-11 py-2.5 text-sm font-semibold text-navy underline underline-offset-4">
-            Kebijakan privasi
+        <div className="flex flex-col gap-4">
+          <Link
+            href="/latihan"
+            className="inline-flex min-h-16 items-center justify-center rounded-full bg-navy px-8 text-lg font-semibold text-white transition hover:bg-navy-dark"
+          >
+            Mulai latihan
           </Link>
+          <section aria-label="Kuota" className="flex items-center justify-between gap-4 rounded-[28px] bg-butter p-6 sm:p-8">
+            <p className="text-base font-semibold text-ink">Sisa sesi latihan 24 jam ini:</p>
+            <p className="font-display text-4xl font-extrabold tracking-tight whitespace-nowrap text-ink sm:text-5xl">
+              {props.remaining} dari {props.dailyLimit}
+            </p>
+          </section>
         </div>
-      </section>
+      </div>
 
       <form
         className="flex flex-col gap-4 rounded-[28px] border-[1.5px] border-red-300 bg-white p-6 sm:p-8"
@@ -53,7 +75,7 @@ export function AccountView(props: AccountViewProps) {
           props.onDelete();
         }}
       >
-        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#B3261E]">Hapus akun</h2>
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hapus akun</h2>
         <p className="text-base text-ink">Semua latihan, transkrip, dan laporan akan dihapus permanen. Tidak bisa dibatalkan.</p>
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold text-ink">Ketik HAPUS untuk melanjutkan</span>

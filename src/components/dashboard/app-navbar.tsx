@@ -21,7 +21,7 @@ export function AppNavbar() {
 
   return (
     <header className="border-b border-warm-border bg-white/95 backdrop-blur-xs">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+      <div className="mx-auto flex w-[min(var(--content-width),calc(100%-var(--page-gutter)*2))] items-center justify-between gap-4 py-3.5">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-md font-display text-lg font-extrabold tracking-tight text-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
@@ -41,7 +41,7 @@ export function AppNavbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                  active ? "bg-navy-tint font-semibold text-navy" : "font-medium text-muted hover:bg-cream hover:text-ink"
+                  active ? "font-semibold text-navy" : "font-medium text-muted hover:bg-cream hover:text-ink"
                 }`}
               >
                 {item.label}

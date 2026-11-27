@@ -83,6 +83,9 @@ export function MicTestView({ status, level, error, onStart, onContinue }: MicTe
           <Banner tone="danger">Suaramu terlalu keras. Coba jauhkan mic sedikit.</Banner>
         )}
         {error && <Banner tone="danger">{error}</Banner>}
+        {hasVoice && category === "ok" && !error && (
+          <span className="self-center rounded-full bg-[#E3EFE3] px-4 py-1.5 text-sm font-semibold text-[#2F6B3A]">Suaramu terdengar jelas.</span>
+        )}
 
         {idle ? null : (
           <div aria-hidden="true">
