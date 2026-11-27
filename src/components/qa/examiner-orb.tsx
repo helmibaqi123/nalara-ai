@@ -47,9 +47,12 @@ type ExaminerOrbProps = {
   mood: OrbMood;
   /** 0–1, hanya dipakai saat listening untuk membesarkan cincin. */
   micLevel?: number;
+  /** "sm" untuk orb di dalam kartu (cek suara): lebih kecil, tanpa baris bar/titik. */
+  size?: "md" | "sm";
 };
 
-export function ExaminerOrb({ mood, micLevel = 0 }: ExaminerOrbProps) {
+export function ExaminerOrb({ mood, micLevel = 0, size = "md" }: ExaminerOrbProps) {
+  const sm = size === "sm";
   if (mood === "done") {
     return (
       <div className="flex h-44 items-center justify-center">
@@ -66,8 +69,8 @@ export function ExaminerOrb({ mood, micLevel = 0 }: ExaminerOrbProps) {
   const level = Math.min(1, Math.max(0, micLevel));
 
   return (
-    <div className="relative flex h-44 flex-col items-center justify-start sm:h-52">
-      <div className="relative size-36 sm:size-40">
+    <div className={`relative flex flex-col items-center justify-start ${sm ? "py-12" : "h-44 sm:h-52"}`}>
+      <div className={`relative ${sm ? "size-28 sm:size-32" : "size-36 sm:size-40"}`}>
         {mood === "listening" &&
           [
             [1.15, 0.4],
@@ -131,7 +134,7 @@ export function ExaminerOrb({ mood, micLevel = 0 }: ExaminerOrbProps) {
         </div>
       </div>
 
-      <div aria-hidden="true" className="mt-5 flex h-9 items-center gap-2">
+      <div aria-hidden="true" className={`mt-5 h-9 items-center gap-2 ${sm ? "hidden" : "flex"}`}>
         {mood === "speaking" &&
           BAR_HEIGHTS.map((h, i) => (
             <span

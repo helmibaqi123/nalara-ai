@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { AudioLevelCategory } from "@/components/mic/audio-level-indicator";
-import type { MicErrorKind } from "@/components/mic/microphone-error-state";
-import { MicTestView, type MicSessionMeta } from "@/components/mic-test-view";
+import {
+  type AudioLevelCategory,
+  type MicErrorKind,
+  type MicSessionMeta,
+  MicTestView,
+} from "@/components/mic-test-view";
 import type { MicStatus } from "@/components/types";
 import { canRecord } from "@/features/recording/media";
 
