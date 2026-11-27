@@ -96,7 +96,23 @@ button:disabled { cursor: default; }
   animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes orb-drift {
+  from { transform: rotate(0deg) scale(1.05); }
+  to { transform: rotate(360deg) scale(1.05); }
+}
+@keyframes orb-bar {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+@keyframes orb-dot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-orb-drift { animation: orb-drift 14s linear infinite; }
+.animate-orb-bar { animation: orb-bar 0.9s ease-in-out infinite; }
+.animate-orb-dot { animation: orb-dot 1s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-fade-up { animation: none; }
+  .animate-fade-up, .animate-orb-drift, .animate-orb-bar, .animate-orb-dot { animation: none; }
 }
