@@ -16,7 +16,7 @@ const stagger = (index: number) => ({ animationDelay: `${index * 70}ms` });
 function TotalScore({ value }: { value: number }) {
   const shown = useCountUp(value);
   return (
-    <span className="font-display text-[7rem] leading-none font-extrabold tracking-tight tabular-nums sm:text-[10rem]">
+    <span className="font-display text-7xl leading-none font-extrabold tracking-tight tabular-nums sm:text-8xl">
       <span aria-hidden="true">{shown}</span>
       <span className="sr-only">{value}</span>
     </span>
@@ -45,7 +45,7 @@ function evidencePrefix(item: Evidence): string {
 function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className={`${CARD} group`}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-display text-2xl font-extrabold tracking-tight text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-display text-xl font-extrabold tracking-tight text-ink [&::-webkit-details-marker]:hidden">
         {title}
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 text-muted transition group-open:rotate-180">
           <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -69,10 +69,10 @@ function AspectRow({ aspect }: { aspect: AspectScore }) {
   return (
     <li
       id={`aspek-${aspect.aspect_id}`}
-      className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-4 px-6 py-6 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_9rem] sm:gap-x-8 sm:px-8"
+      className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 px-5 py-5 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem] sm:gap-x-8 sm:px-7"
     >
       <div className="order-1 flex min-w-0 flex-col gap-1">
-        <h4 className="flex flex-wrap items-center gap-2 text-lg font-bold break-words text-ink">
+        <h4 className="flex flex-wrap items-center gap-2 text-base font-bold break-words text-ink">
           {aspect.label}
           {estimate && <span className="rounded-full bg-butter px-2.5 py-0.5 text-xs font-bold text-ink">perkiraan</span>}
         </h4>
@@ -98,7 +98,7 @@ function AspectRow({ aspect }: { aspect: AspectScore }) {
         {aspect.score === null ? (
           <span className="text-sm font-semibold text-muted sm:text-base">Tidak bisa diukur</span>
         ) : (
-          <span className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">{Math.round(aspect.score)}</span>
+          <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums text-ink sm:text-3xl">{Math.round(aspect.score)}</span>
         )}
       </p>
     </li>
@@ -119,7 +119,7 @@ function Timeline({ report, labels }: { report: ReportViewProps["report"]; label
 
   return (
     <section aria-labelledby="timeline-heading" className={`${CARD} flex flex-col gap-4`}>
-      <h2 id="timeline-heading" className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <h2 id="timeline-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
         Jalannya presentasi
       </h2>
       <p className="text-base text-muted">
@@ -205,19 +205,19 @@ export function ReportView({ report }: ReportViewProps) {
   return (
     <article className="flex flex-col gap-8 break-words">
       <header>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">Laporan latihanmu</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Laporan latihanmu</h1>
       </header>
 
       {/* Skor total, skor per kelompok, catatan penguji */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section data-nav-theme="dark" className="animate-fade-up relative flex min-h-56 flex-col justify-between gap-6 overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:min-h-64 sm:p-8 lg:min-h-72">
+        <section data-nav-theme="dark" className="animate-fade-up relative flex min-h-56 flex-col justify-between gap-6 overflow-hidden rounded-[24px] bg-navy p-6 text-white sm:min-h-64 sm:p-8 lg:min-h-72">
           {/* Lingkaran hiasan seperti kartu skor di desain frontend. */}
           <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full border-[28px] border-white/5" />
           <span aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-16 size-40 rounded-full bg-butter/10" />
-          <h2 className="relative text-lg font-medium">Skor total</h2>
+          <h2 className="relative text-base font-medium">Skor total</h2>
           <p className="relative flex items-end gap-4">
             <TotalScore value={total} />
-            <span className="pb-3 text-2xl font-medium">dari 100</span>
+            <span className="pb-2 text-base font-medium">dari 100</span>
           </p>
         </section>
 
@@ -229,21 +229,21 @@ export function ReportView({ report }: ReportViewProps) {
                 {g.score === null ? (
                   <span className="text-sm font-semibold text-muted">Tidak bisa diukur</span>
                 ) : (
-                  <span className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">{Math.round(g.score)}</span>
+                  <span className="font-display text-3xl font-extrabold tracking-tight tabular-nums text-ink">{Math.round(g.score)}</span>
                 )}
               </div>
             ))}
           </section>
           <section className={`${CARD} animate-fade-up`} style={stagger(2)}>
             <h2 className="text-base font-semibold text-muted">Catatan penguji</h2>
-            <p className="mt-2 font-serif text-xl leading-snug text-ink italic">{report.summary}</p>
+            <p className="mt-2 font-serif text-base leading-snug text-ink italic">{report.summary}</p>
           </section>
         </div>
       </div>
 
       {/* Kenapa skornya segini */}
       <section className={`${CARD} animate-fade-up flex flex-col gap-4`} style={stagger(3)}>
-        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Kenapa {total}?</h2>
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">Kenapa {total}?</h2>
         <p className="text-base text-muted">
           Bobot {report.weights.basis === "rubrik" ? "dari rubrik" : "dari penalaran tim"}: {report.weights.source}
         </p>
@@ -292,7 +292,7 @@ export function ReportView({ report }: ReportViewProps) {
 
       {/* Rincian aspek per kelompok */}
       <section aria-labelledby="aspek-heading" className="flex flex-col gap-4">
-        <h2 id="aspek-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h2 id="aspek-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
           Rincian aspek
         </h2>
         {GROUPS.map((group) => {
@@ -300,11 +300,11 @@ export function ReportView({ report }: ReportViewProps) {
           if (aspects.length === 0) return null;
           return (
             <div key={group.id} className="flex flex-col gap-3">
-              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">
+              <h3 className="mt-2 font-display text-xl font-extrabold tracking-tight text-ink">
                 {group.label}{" "}
                 <span className="text-base font-semibold text-muted">· bobot {percent(report.weights.groups[group.id])}</span>
               </h3>
-              <ul className="divide-y divide-warm-border overflow-hidden rounded-[28px] bg-white">
+              <ul className="divide-y divide-warm-border overflow-hidden rounded-[24px] bg-white">
                 {aspects.map((aspect) => (
                   <AspectRow key={aspect.aspect_id} aspect={aspect} />
                 ))}
@@ -317,14 +317,14 @@ export function ReportView({ report }: ReportViewProps) {
       {/* Tanya jawab per giliran */}
       {report.qa_turns.length > 0 && (
         <section aria-labelledby="giliran-heading" className={`${CARD} flex flex-col gap-4`}>
-          <h2 id="giliran-heading" className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          <h2 id="giliran-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
             Tanya jawab
           </h2>
           <ol className="flex flex-col divide-y divide-warm-border">
             {report.qa_turns.map((turn) => (
               <li key={turn.seq} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
                 <p className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-xl font-extrabold text-ink">#{turn.seq}</span>
+                  <span className="font-display text-base font-extrabold text-ink">#{turn.seq}</span>
                   {turn.is_followup && <span className="rounded-md bg-butter px-2 py-0.5 text-xs font-bold text-ink">lanjutan</span>}
                 </p>
                 <p className="text-base font-bold text-ink">Pertanyaan {turn.seq}: “{turn.question_text}”</p>
@@ -340,16 +340,16 @@ export function ReportView({ report }: ReportViewProps) {
       {/* Saran latihan berikutnya */}
       {report.advice.length > 0 && (
         <section aria-labelledby="saran-heading" className="flex flex-col gap-4">
-          <h2 id="saran-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          <h2 id="saran-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
             Yang perlu dilatih
           </h2>
           <ol className="grid gap-5 md:grid-cols-3">
             {report.advice.map((item, index) => (
               <li key={item.aspect_id} className={`${CARD} lift flex flex-col items-start gap-3`}>
-                <span aria-hidden="true" className="font-display text-6xl leading-none font-extrabold text-rust">
+                <span aria-hidden="true" className="font-display text-3xl leading-none font-extrabold text-rust">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <p className="text-lg font-semibold text-ink">{item.advice}</p>
+                <p className="text-base font-semibold text-ink">{item.advice}</p>
                 {item.example_from_user && (
                   <div className="w-full rounded-[20px] bg-butter p-4 text-base text-ink">
                     <p className="font-bold">Susunan ulang jawabanmu:</p>
@@ -365,7 +365,7 @@ export function ReportView({ report }: ReportViewProps) {
 
       {/* Transkrip */}
       <section aria-labelledby="transkrip-heading" className="flex flex-col gap-4">
-        <h2 id="transkrip-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+        <h2 id="transkrip-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
           Transkrip
         </h2>
         <Accordion title="Transkrip presentasi">

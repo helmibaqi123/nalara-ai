@@ -6,7 +6,7 @@ import type { RepeatNoticeViewProps } from "@/components/types";
 export function RepeatNoticeView({ name, previous }: RepeatNoticeViewProps) {
   return (
     <section aria-label="Mengulang latihan" className="flex flex-col gap-4">
-      <p className="text-lg text-ink">
+      <p className="text-base text-ink">
         Mengulang <strong className="font-semibold break-words">{name}</strong>. Pengaturannya sama; unggah deck (boleh yang sudah diperbaiki).{" "}
         <Link href="/latihan" className="font-semibold text-navy underline underline-offset-4">
           Buat latihan baru
@@ -14,8 +14,8 @@ export function RepeatNoticeView({ name, previous }: RepeatNoticeViewProps) {
         bila ingin pengaturan lain.
       </p>
       {previous && (
-        <div data-nav-theme="dark" aria-label="Saran dari percobaan sebelumnya" className="rounded-[28px] bg-navy p-6 text-white sm:p-8">
-          <p className="font-display text-2xl font-extrabold tracking-tight">
+        <div data-nav-theme="dark" aria-label="Saran dari percobaan sebelumnya" className="rounded-[24px] bg-navy p-6 text-white sm:p-8">
+          <p className="font-display text-xl font-extrabold tracking-tight">
             Fokus latihan kali ini (percobaan {previous.attempt_number}, skor {Math.round(previous.total_score)})
           </p>
           {previous.items.length > 0 ? (

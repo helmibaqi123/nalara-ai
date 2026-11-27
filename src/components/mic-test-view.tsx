@@ -19,9 +19,9 @@ const BAR_SHAPE = [...WAVE, ...[...WAVE].reverse(), ...WAVE];
 const BAR_COUNT = BAR_SHAPE.length;
 
 const CARD =
-  "animate-fade-up flex w-full max-w-xl flex-col items-center rounded-[28px] bg-white px-6 py-9 text-center shadow-[0_8px_24px_rgba(30,36,51,0.08)] sm:px-12 sm:py-12";
+  "animate-fade-up flex w-full max-w-xl flex-col items-center rounded-[24px] bg-white px-6 py-8 text-center shadow-[0_8px_24px_rgba(30,36,51,0.08)] sm:px-10 sm:py-10";
 const PRIMARY =
-  "press inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-7 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-disabled";
+  "press inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-disabled";
 
 function Banner({ tone, children }: { tone: "warn" | "danger"; children: string }) {
   return (
@@ -61,7 +61,7 @@ export function MicTestView({ status, level, error, onStart, onContinue }: MicTe
     <section aria-labelledby="mic-check-heading" className={CARD}>
       <h1
         id="mic-check-heading"
-        className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-[2.5rem]"
+        className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
       >
         Tes mikrofon
       </h1>

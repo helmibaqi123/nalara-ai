@@ -75,7 +75,7 @@ export function QaView({
           {status}
         </p>
 
-        <div className="mt-10 flex w-full flex-col items-center gap-5 sm:mt-14">
+        <div className="mt-8 flex w-full flex-col items-center gap-5 sm:mt-10">
           {isFollowup && (
             <span className="inline-flex items-center rounded-full bg-rust px-4 py-1 text-sm font-semibold text-white">
               Pertanyaan lanjutan
@@ -83,7 +83,7 @@ export function QaView({
           )}
 
           <h1
-            className={`font-display text-2xl leading-[1.2] font-extrabold tracking-tight break-words text-pretty transition-colors sm:text-[2.5rem] ${
+            className={`font-display text-xl leading-[1.3] font-extrabold tracking-tight break-words text-pretty transition-colors sm:text-3xl ${
               isThinking ? "text-ink/40" : "text-ink"
             }`}
           >
@@ -103,7 +103,7 @@ export function QaView({
           <div className="mt-4 flex flex-col items-center gap-2">
             {isRecording ? (
               <>
-                <span className="inline-flex items-center gap-2 font-display text-lg font-extrabold tabular-nums text-[#B3261E]">
+                <span className="inline-flex items-center gap-2 font-display text-base font-extrabold tabular-nums text-[#B3261E]">
                   <span aria-hidden="true" className="size-2.5 rounded-full bg-[#B3261E]" />
                   {formatClock(Math.min(elapsedMs, maxMs))} dari {formatClock(maxMs)}
                 </span>

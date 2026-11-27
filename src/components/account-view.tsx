@@ -19,10 +19,10 @@ export function AccountView(props: AccountViewProps) {
       {/* Susunan mengikuti halaman profil desain frontend: kartu info di kiri, aksi dan kuota di kanan. */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
-          <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">Akun</h1>
-          <section aria-label="Informasi akun" className="flex flex-col gap-5 rounded-[28px] bg-white p-6 sm:p-8">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Akun</h1>
+          <section aria-label="Informasi akun" className="flex flex-col gap-5 rounded-[24px] bg-white p-5 sm:p-7">
             <div className="flex items-center gap-4">
-              <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy font-display text-lg font-extrabold text-butter">
+              <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-navy font-display text-base font-extrabold text-butter">
                 {initials(props.name, props.email)}
               </div>
               <dl className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
@@ -55,13 +55,13 @@ export function AccountView(props: AccountViewProps) {
         <div className="flex flex-col gap-4">
           <Link
             href="/latihan"
-            className="press animate-fade-up inline-flex min-h-16 items-center justify-center rounded-full bg-navy px-8 text-lg font-semibold text-white hover:bg-navy-dark"
+            className="press animate-fade-up inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 text-[0.9375rem] font-semibold text-white hover:bg-navy-dark"
           >
             Mulai latihan
           </Link>
-          <section aria-label="Kuota" className="flex items-center justify-between gap-4 rounded-[28px] bg-butter p-6 sm:p-8">
+          <section aria-label="Kuota" className="flex items-center justify-between gap-4 rounded-[24px] bg-butter p-5 sm:p-7">
             <p className="text-base font-semibold text-ink">Sisa sesi latihan 24 jam ini:</p>
-            <p className="font-display text-4xl font-extrabold tracking-tight whitespace-nowrap text-ink sm:text-5xl">
+            <p className="font-display text-3xl font-extrabold tracking-tight whitespace-nowrap text-ink">
               {props.remaining} dari {props.dailyLimit}
             </p>
           </section>
@@ -69,13 +69,13 @@ export function AccountView(props: AccountViewProps) {
       </div>
 
       <form
-        className="flex flex-col gap-4 rounded-[28px] border-[1.5px] border-red-300 bg-white p-6 sm:p-8"
+        className="flex flex-col gap-4 rounded-[24px] border-[1.5px] border-red-300 bg-white p-5 sm:p-7"
         onSubmit={(event) => {
           event.preventDefault();
           props.onDelete();
         }}
       >
-        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Hapus akun</h2>
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">Hapus akun</h2>
         <p className="text-base text-ink">Semua latihan, transkrip, dan laporan akan dihapus permanen. Tidak bisa dibatalkan.</p>
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold text-ink">Ketik HAPUS untuk melanjutkan</span>
@@ -90,7 +90,7 @@ export function AccountView(props: AccountViewProps) {
         </label>
         <button
           type="submit"
-          className="press inline-flex min-h-[52px] items-center justify-center rounded-full bg-red-700 px-7 text-base font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-full sm:self-start"
+          className="press inline-flex min-h-12 items-center justify-center rounded-full bg-red-700 px-7 text-base font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-full sm:self-start"
           disabled={!ready || props.deleting}
         >
           {props.deleting ? "Menghapus..." : "Hapus akun saya"}

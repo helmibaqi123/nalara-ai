@@ -10,7 +10,7 @@ const ACTION =
 export function StatusView({ message, tone, busy = false, action }: StatusViewProps) {
   const alert = tone === "alert";
   return (
-    <section className="animate-fade-up mx-auto flex w-full max-w-xl flex-col items-center gap-5 rounded-[28px] bg-white px-6 py-9 text-center shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:px-10">
+    <section className="animate-fade-up mx-auto flex w-full max-w-xl flex-col items-center gap-5 rounded-[24px] bg-white px-6 py-9 text-center shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:px-10">
       {busy ? (
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9 animate-spin text-navy motion-reduce:animate-none">
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
@@ -36,7 +36,7 @@ export function StatusView({ message, tone, busy = false, action }: StatusViewPr
           </svg>
         </span>
       )}
-      <p role={tone} className={`text-lg ${alert ? "text-[#7a1a14]" : "text-ink"}`}>
+      <p role={tone} className={`text-base ${alert ? "text-[#7a1a14]" : "text-ink"}`}>
         {message}
       </p>
       {busy && <IndeterminateBar className="max-w-xs" />}

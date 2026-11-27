@@ -4,13 +4,13 @@
 import type { FinishViewProps } from "@/components/types";
 
 const PRIMARY =
-  "press inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
-  "press inline-flex min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-navy px-8 text-base font-semibold text-navy transition hover:bg-navy-tint";
+  "press inline-flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-navy px-8 text-base font-semibold text-navy transition hover:bg-navy-tint";
 
 export function FinishView({ naming, name, saving, error, onNameChange, onRepeat, onFinish, onSave }: FinishViewProps) {
   return (
-    <section aria-label="Setelah latihan" className="animate-fade-up flex flex-col gap-4 rounded-[28px] bg-white p-6 sm:p-8">
+    <section aria-label="Setelah latihan" className="animate-fade-up flex flex-col gap-4 rounded-[24px] bg-white p-5 sm:p-7">
       {naming ? (
         <form
           className="flex flex-col gap-4"
@@ -19,12 +19,12 @@ export function FinishView({ naming, name, saving, error, onNameChange, onRepeat
             onSave();
           }}
         >
-          <label htmlFor="nama-latihan" className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          <label htmlFor="nama-latihan" className="font-display text-xl font-extrabold tracking-tight text-ink">
             Nama latihan
           </label>
           <input
             id="nama-latihan"
-            className="min-h-[52px] rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20"
+            className="min-h-12 rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20"
             value={name}
             maxLength={80}
             onChange={(e) => onNameChange(e.target.value)}

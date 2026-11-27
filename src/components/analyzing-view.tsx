@@ -2,9 +2,9 @@ import { IndeterminateBar } from "@/components/progress-bar";
 import type { AnalyzingViewProps } from "@/components/types";
 
 const CARD =
-  "animate-fade-up mx-auto flex w-full max-w-2xl flex-col items-center gap-6 rounded-[28px] bg-white px-6 py-10 text-center shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:px-12 sm:py-12";
+  "animate-fade-up mx-auto flex w-full max-w-2xl flex-col items-center gap-6 rounded-[24px] bg-white px-6 py-8 text-center shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:px-10 sm:py-10";
 const PRIMARY =
-  "press inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-navy px-6 text-lg font-semibold text-white transition hover:bg-navy-dark";
+  "press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-navy px-6 text-base font-semibold text-white transition hover:bg-navy-dark";
 const SECONDARY =
   "press inline-flex min-h-12 w-full items-center justify-center rounded-full border-[1.5px] border-warm-border px-6 text-base font-semibold text-navy transition hover:bg-cream";
 
@@ -19,10 +19,10 @@ export function AnalyzingView({ busy, error, canRetry, onRetry, onRecordAgain }:
             <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
         </span>
-        <h1 id="transisi-heading" className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+        <h1 id="transisi-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Presentasi selesai.
         </h1>
-        <p role="status" className="text-lg text-muted">
+        <p role="status" className="text-base text-muted">
           Menganalisis presentasimu. Bisa memakan waktu sekitar satu menit; jangan tutup halaman ini.
         </p>
         <IndeterminateBar className="max-w-sm" />
@@ -38,11 +38,11 @@ export function AnalyzingView({ busy, error, canRetry, onRetry, onRecordAgain }:
           <path d="M12 10v4M12 17h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </span>
-      <h1 id="transisi-heading" className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+      <h1 id="transisi-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         Analisis belum selesai.
       </h1>
       {error && (
-        <p role="alert" className="text-lg text-[#7a1a14]">
+        <p role="alert" className="text-base text-[#7a1a14]">
           {error}
         </p>
       )}

@@ -1,4 +1,4 @@
-export const CARD = "rounded-[28px] bg-white p-6 sm:p-8";
+export const CARD = "rounded-[24px] bg-white p-5 sm:p-7";
 export const RUST = "#833514";
 
 /** 3:58 (tanpa nol di depan menit). */

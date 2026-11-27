@@ -75,7 +75,7 @@ function ConfirmDialog({ pending, onClose }: { pending: Pending; onClose: (value
         aria-labelledby={titleId}
         aria-describedby={pending.description ? descId : undefined}
         onClick={(event) => event.stopPropagation()}
-        className="animate-sheet-up sm:animate-pop-in relative w-full max-w-lg rounded-t-[28px] bg-white px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(25,38,64,0.18)] sm:rounded-[28px] sm:p-8 sm:shadow-[0_20px_50px_rgba(25,38,64,0.25)]"
+        className="animate-sheet-up sm:animate-pop-in relative w-full max-w-lg rounded-t-[28px] bg-white px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-12px_40px_rgba(25,38,64,0.18)] sm:rounded-[24px] sm:p-8 sm:shadow-[0_20px_50px_rgba(25,38,64,0.25)]"
       >
         <span aria-hidden="true" className="mx-auto mb-4 block h-1.5 w-12 rounded-full bg-warm-border sm:hidden" />
         <div className="flex items-start gap-4">
@@ -95,7 +95,7 @@ function ConfirmDialog({ pending, onClose }: { pending: Pending; onClose: (value
             )}
           </span>
           <div className="min-w-0">
-            <h2 id={titleId} className="font-display text-2xl font-extrabold tracking-tight break-words text-ink sm:text-3xl">
+            <h2 id={titleId} className="font-display text-xl font-extrabold tracking-tight break-words text-ink sm:text-2xl">
               {pending.title}
             </h2>
             {pending.description && (

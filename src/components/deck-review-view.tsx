@@ -19,10 +19,10 @@ const HEADLINE: Record<Relevance, { title: string; label: string; tone: string; 
   tidak: { title: "Deck ini kurang sesuai dengan pilihanmu.", label: "Tidak sesuai", tone: "bg-[#F7E0DE] text-[#B3261E]", ok: false },
 };
 
-const CARD = "rounded-[28px] p-6 sm:p-10";
+const CARD = "rounded-[24px] p-5 sm:p-7";
 const PRIMARY =
-  "press inline-flex min-h-14 items-center justify-center rounded-full bg-navy px-8 text-lg max-sm:min-h-12 max-sm:flex-1 max-sm:px-5 max-sm:text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
-const LINK = "press min-h-11 shrink-0 px-2 text-lg max-sm:text-base font-semibold text-navy underline underline-offset-4 disabled:opacity-60";
+  "press inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 text-[0.9375rem] max-sm:flex-1 max-sm:px-5 font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+const LINK = "press min-h-11 shrink-0 px-2 text-[0.9375rem] font-semibold text-navy underline underline-offset-4 disabled:opacity-60";
 
 const Check = ({ className = "" }: { className?: string }) => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-6 shrink-0 ${className}`}>
@@ -66,7 +66,7 @@ export function DeckReviewView({
     <section className="flex flex-col gap-8">
       <header className="flex max-w-4xl flex-col items-start gap-4">
         {meta && <p className="text-sm text-muted">{meta}</p>}
-        <h1 className="font-display text-4xl leading-[1.1] font-extrabold tracking-tight text-balance text-ink sm:text-6xl">
+        <h1 className="font-display text-3xl leading-[1.15] font-extrabold tracking-tight text-balance text-ink sm:text-4xl">
           {head?.title ?? "Hasil pemeriksaan deck"}
         </h1>
         {head ? (
@@ -81,17 +81,17 @@ export function DeckReviewView({
               )}
               Kesesuaian deck: {head.label}
             </span>
-            {relevanceReason && <p className="max-w-3xl text-lg text-muted">{relevanceReason}</p>}
+            {relevanceReason && <p className="max-w-3xl text-base text-muted">{relevanceReason}</p>}
           </div>
         ) : (
-          <p role="status" className="text-lg text-muted">
+          <p role="status" className="text-base text-muted">
             Penilaian AI untuk deck belum tersedia. Kamu tetap bisa lanjut.
           </p>
         )}
       </header>
 
       <section aria-labelledby="kepadatan-heading" className={`${CARD} flex flex-col gap-5 bg-white`}>
-        <h2 id="kepadatan-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink">
+        <h2 id="kepadatan-heading" className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
           Kepadatan slide
         </h2>
         <p className="text-base text-muted">{summary}</p>
@@ -133,7 +133,7 @@ export function DeckReviewView({
                 return (
                   <span
                     key={s.slide_no}
-                    className={`relative flex h-14 items-center justify-center rounded-xl border-[1.5px] text-lg font-semibold ${
+                    className={`relative flex h-12 items-center justify-center rounded-xl border-[1.5px] text-base font-semibold ${
                       flagged ? "border-rust text-rust" : "border-warm-border bg-cream text-navy"
                     }`}
                   >
@@ -205,12 +205,12 @@ export function DeckReviewView({
 
       {structureItems.length > 0 && (
         <section data-nav-theme="dark" aria-labelledby="susunan-heading" className={`${CARD} bg-navy text-white`}>
-          <h2 id="susunan-heading" className="font-display text-3xl font-extrabold tracking-tight">
+          <h2 id="susunan-heading" className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
             Susunan deck
           </h2>
           <ul className="mt-5 grid gap-4 md:grid-cols-2">
             {structureItems.map((it) => (
-              <li key={it.id} className="flex items-start gap-3 text-lg">
+              <li key={it.id} className="flex items-start gap-3 text-base">
                 {it.pass ? (
                   <Check />
                 ) : (

@@ -77,9 +77,10 @@ export function AppNavbar() {
 
   return (
     <>
-      <div className={landing.headerSpacer} aria-hidden="true" />
-      <header className={landing.headerBand} data-scrolled={scrolled ? "true" : "false"} data-theme={scrolled ? theme : "dark"}>
-        <div ref={surfaceRef} className={landing.headerSurface}>
+      <div className={`${landing.headerSpacer} ${styles.spacer}`} aria-hidden="true" />
+      {/* Beda dengan landing hanya warna pita atas: putih (tema terang), bukan navy. */}
+      <header className={landing.headerBand} data-scrolled={scrolled ? "true" : "false"} data-theme={scrolled ? theme : "light"}>
+        <div ref={surfaceRef} className={`${landing.headerSurface} ${styles.surface}`}>
           <div className={landing.header}>
             <Link href="/" className={landing.wordmark} aria-label="Nalara, beranda">
               <Image src="/logo.png" alt="" width={40} height={40} className={landing.logoImage} />

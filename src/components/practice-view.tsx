@@ -5,7 +5,7 @@ import type { PracticeViewProps } from "@/components/types";
 import { formatDate } from "@/lib/practice-name";
 
 const PRIMARY =
-  "press inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
   "press inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-warm-border bg-white px-5 text-sm font-semibold text-navy transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50";
 const DANGER =
@@ -19,7 +19,7 @@ export function PracticeView(props: PracticeViewProps) {
       <header className="flex flex-col gap-4">
         {editing ? (
           <form
-            className="animate-pop-in flex flex-col gap-3 rounded-[28px] bg-white p-5 sm:p-6"
+            className="animate-pop-in flex flex-col gap-3 rounded-[24px] bg-white p-5 sm:p-6"
             onSubmit={(event) => {
               event.preventDefault();
               props.onSaveName();
@@ -30,7 +30,7 @@ export function PracticeView(props: PracticeViewProps) {
             </label>
             <input
               id="ubah-nama"
-              className="min-h-[52px] rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20"
+              className="min-h-12 rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20"
               value={props.nameDraft}
               maxLength={80}
               onChange={(e) => props.onNameDraftChange(e.target.value)}
@@ -48,7 +48,7 @@ export function PracticeView(props: PracticeViewProps) {
           </form>
         ) : (
           <div className="flex flex-wrap items-center gap-4">
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">{props.name}</h1>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{props.name}</h1>
             <button type="button" className={SECONDARY} onClick={props.onEditName}>
               Ubah nama
             </button>

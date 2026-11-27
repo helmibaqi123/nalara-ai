@@ -1,4 +1,11 @@
 /* Tambahan kecil untuk navbar aplikasi; bentuk dan efek gulir memakai kelas yang sama dengan navbar landing. */
+
+/* Pita atas putih (landing: navy). Setelah digulir, kapsul kaca dari landing berlaku seperti biasa. */
+.spacer.spacer { background: var(--color-surface); }
+:global([data-scrolled="false"]) > .surface {
+  background-color: var(--color-surface);
+  border-bottom-color: var(--color-border);
+}
 .active { position: relative; }
 .active::after {
   content: "";

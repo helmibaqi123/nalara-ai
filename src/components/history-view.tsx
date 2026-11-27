@@ -7,7 +7,7 @@ import type { HistoryViewProps, Option, Practice } from "@/components/types";
 import { formatDate, practiceName } from "@/lib/practice-name";
 
 const FIELD =
-  "min-h-[52px] w-full rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20";
+  "min-h-12 w-full rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20";
 
 // Skor besar + lencana status seperti kartu riwayat desain frontend; teks status dari main.
 function LatestState({ practice }: { practice: Practice }) {
@@ -15,7 +15,7 @@ function LatestState({ practice }: { practice: Practice }) {
   if (latest.status === "completed") {
     return (
       <span className="flex items-center gap-3">
-        <span className="font-display text-3xl font-extrabold tabular-nums text-ink">
+        <span className="font-display text-2xl font-extrabold tabular-nums text-ink">
           <span className="sr-only">Skor terakhir </span>
           {Math.round(latest.total_score ?? 0)}
         </span>
@@ -50,7 +50,7 @@ export function HistoryView(props: HistoryViewProps) {
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Riwayat latihan</h1>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Riwayat latihan</h1>
 
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
         <label className="flex flex-col gap-2">
@@ -92,7 +92,7 @@ export function HistoryView(props: HistoryViewProps) {
         </p>
       )}
       {!loading && !error && items.length === 0 && (
-        <div className="animate-fade-up flex flex-col items-center gap-4 rounded-[28px] bg-white px-6 py-12 text-center">
+        <div className="animate-fade-up flex flex-col items-center gap-4 rounded-[24px] bg-white px-6 py-12 text-center">
           <span aria-hidden="true" className="grid size-16 place-items-center rounded-full bg-navy-tint text-navy">
             <svg viewBox="0 0 24 24" fill="none" className="size-7">
               {noMatch ? (
@@ -102,7 +102,7 @@ export function HistoryView(props: HistoryViewProps) {
               )}
             </svg>
           </span>
-          <p className="text-lg font-semibold text-ink">
+          <p className="text-base font-semibold text-ink">
             {noMatch ? "Tidak ada latihan yang cocok." : "Belum ada latihan yang sampai ke tanya jawab."}
           </p>
           {!noMatch && (
