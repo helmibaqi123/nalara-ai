@@ -54,7 +54,8 @@ export default async function ProfilPage() {
   return (
     <div className="min-h-dvh bg-cream text-ink">
       <AppNavbar activePath="/profil" />
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+      {/* Lebar & gutter sama dengan .container di landing page */}
+      <main className="mx-auto w-[min(var(--content-width),calc(100%-var(--page-gutter)*2))] py-8 sm:py-10">
         <ProfileClient profile={profile} error={loadError} />
       </main>
     </div>
