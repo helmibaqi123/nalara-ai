@@ -3,6 +3,7 @@
 // Riwayat per latihan. Gaya kartu dan isian dari desain frontend; isi dan aturan mengikuti main (PRD §4a).
 import Link from "next/link";
 
+import { PageTitleView } from "@/components/page-title-view";
 import type { HistoryViewProps, Option, Practice } from "@/components/types";
 import { formatDate, practiceName } from "@/lib/practice-name";
 
@@ -50,7 +51,7 @@ export function HistoryView(props: HistoryViewProps) {
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Riwayat latihan</h1>
+      <PageTitleView title="Riwayat latihan" description="Latihan terakhir di atas. Buka untuk melihat laporan atau mengulang." />
 
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
         <label className="flex flex-col gap-2">

@@ -3,6 +3,7 @@
 // Halaman akun. Gaya kartu informasi dan zona hapus dari desain frontend; isi mengikuti main.
 import Link from "next/link";
 
+import { PageTitleView } from "@/components/page-title-view";
 import type { AccountViewProps } from "@/components/types";
 
 function initials(name: string, email: string): string {
@@ -15,11 +16,11 @@ export function AccountView(props: AccountViewProps) {
   const ready = props.confirmText === "HAPUS";
 
   return (
-    <section className="flex flex-col gap-8 break-words">
+    <section className="flex flex-col gap-6 break-words">
+      <PageTitleView title="Akun" description="Profil, kuota latihan, dan pengaturan akun." />
       {/* Susunan mengikuti halaman profil desain frontend: kartu info di kiri, aksi dan kuota di kanan. */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Akun</h1>
           <section aria-label="Informasi akun" className="flex flex-col gap-5 rounded-[24px] bg-white p-5 sm:p-7">
             <div className="flex items-center gap-4">
               <div aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-navy font-display text-base font-extrabold text-butter">

@@ -2,7 +2,7 @@
 
 // Navbar aplikasi setelah login. Bentuk, efek gulir, dan menu HP sama dengan navbar landing
 // (LandingNavbar + landing.module.css): di atas berupa pita navy, setelah digulir menjadi kapsul kaca.
-// Isi navigasi mengikuti main: logo ke beranda, Latihan baru, Riwayat, Akun.
+// Isi navigasi mengikuti main: logo ke beranda, Latihan baru, Riwayat, Akun. Lebih ramping dari landing, menu di kanan.
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -79,11 +79,11 @@ export function AppNavbar() {
     <>
       <div className={`${landing.headerSpacer} ${styles.spacer}`} aria-hidden="true" />
       {/* Beda dengan landing hanya warna pita atas: putih (tema terang), bukan navy. */}
-      <header className={landing.headerBand} data-scrolled={scrolled ? "true" : "false"} data-theme={scrolled ? theme : "light"}>
+      <header className={`${landing.headerBand} ${styles.bar}`} data-scrolled={scrolled ? "true" : "false"} data-theme={scrolled ? theme : "light"}>
         <div ref={surfaceRef} className={`${landing.headerSurface} ${styles.surface}`}>
-          <div className={landing.header}>
-            <Link href="/" className={landing.wordmark} aria-label="Nalara, beranda">
-              <Image src="/logo.png" alt="" width={40} height={40} className={landing.logoImage} />
+          <div className={`${landing.header} ${styles.header}`}>
+            <Link href="/" className={`${landing.wordmark} ${styles.wordmark}`} aria-label="Nalara, beranda">
+              <Image src="/logo.png" alt="" width={40} height={40} className={`${landing.logoImage} ${styles.logo}`} />
               <span className={landing.wordmarkText}>
                 nalara
                 <span className={landing.wordmarkDot} aria-hidden="true">
@@ -92,7 +92,7 @@ export function AppNavbar() {
               </span>
             </Link>
 
-            <nav aria-label="Navigasi" className={landing.desktopNav}>
+            <nav aria-label="Navigasi" className={`${landing.desktopNav} ${styles.nav}`}>
               {NAV_ITEMS.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
@@ -103,10 +103,10 @@ export function AppNavbar() {
               })}
             </nav>
 
-            <div className={landing.navActions}>
+            <div className={`${landing.navActions} ${styles.actions}`}>
               <button
                 type="button"
-                className={landing.menuButton}
+                className={`${landing.menuButton} ${styles.menu}`}
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-controls="navigasi-aplikasi-seluler"

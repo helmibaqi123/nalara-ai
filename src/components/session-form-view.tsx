@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import { PageTitleView } from "@/components/page-title-view";
 import type { Option, SessionFormViewProps } from "@/components/types";
 
 // Desain dari tim frontend (form bernomor + ringkasan); isi dan aturan isian mengikuti main.
@@ -110,10 +111,7 @@ export function SessionFormView({
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Siapkan latihanmu.</h1>
-        <p className="mt-1.5 text-base text-muted">Isi berurutan, lima bagian.</p>
-      </header>
+      <PageTitleView title="Siapkan latihanmu." description="Isi berurutan, lima bagian." />
 
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form onSubmit={submit} className="flex flex-col gap-4">
