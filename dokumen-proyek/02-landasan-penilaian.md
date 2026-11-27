@@ -75,13 +75,13 @@ Laporan wajib menampilkan bobot tiap aspek, rumus, dan label "dari rubrik" atau 
 | Ukuran | Skor 100 | Skor 0 | Dasar |
 |---|---|---|---|
 | Huruf terkecil | ≥ 18 pt | ≤ 10 pt | Pedoman aksesibilitas (minimal 18); batas nol penalaran |
-| Kata per slide | ≤ 40 | ≥ 90 | Studi slide (praktik umum 30–42 kata)*; batas nol penalaran |
+| Kata per slide | ≤ 40 | ≥ 90 | Penalaran tim. Pembanding: Garner dkk. (ASEE 2011), rata-rata 33 kata per slide pada penyaji nominasi makalah terbaik pendidikan teknik |
 | Kata penambal per menit | ≤ 5 | ≥ 12 | Laske & DiGennaro Reed 2024, bahasa Inggris* |
 | Selisih durasi dari target | ≤ 10% | ≥ 50% | Penalaran |
 | Jeda sebelum menjawab | ≤ 5 dtk | ≥ 15 dtk | Penalaran (termasuk menekan tombol) |
 | Ucapan yang sama dengan teks slide | ≤ 60% | ≥ 95% | Penalaran |
 
-\* Diambil dari ringkasan pencarian; cek naskah asli sebelum dikutip di proposal.
+\* Dari ringkasan abstrak (diuji 0, 2, 5, dan 12 kata penambal per menit); naskah penuh belum dibaca.
 
 - Di antara dua batas, skor turun merata.
 - Keterbacaan slide: skor tiap slide = rata-rata skor huruf dan skor jumlah kata, lalu dirata-rata antarslide.
@@ -134,7 +134,7 @@ Pasangan role dengan acara adalah keputusan tim. **Belum ada landasan tertulis u
 - [Capstone Design FT UNJ](https://ft.unj.ac.id/gpjm/wp-content/uploads/2026/04/PEDOMAN-PELAKSANAAN-CAPSTONE-DESIGN-FT-UNJ.pdf)
 - [Rubrik presentasi (Belmawa)](https://www.warmadewa.ac.id/assets/CKImages/files/PANDUAN%20LATIHAN%20PEMBUATAN%20RUBRIK.pdf)
 - [Rencana mata kuliah magang UI](https://accounting.feb.ui.ac.id/wp-content/uploads/materi-unduh/contoh-brp/BRP_Magang.pdf)
-- [AAC&U VALUE Oral Communication](https://www.assessment.aa.ufl.edu/media/assessmentaaufledu/value-rubrics/oral_communication-value_rubric.pdf)
+- [AAC&U VALUE Oral Communication (salinan University of Texas at Tyler)](https://uttyler.edu/offices/continuous-improvement-and-accreditation/files/value-oral-communication.pdf)
 - [PSCR](https://www.semanticscholar.org/paper/The-Development-and-Test-of-the-Public-Speaking-Schreiber-Paul/668c2013dd1d209dce1916f8dee9578077561f0d)
 - [Van Ginkel dkk.](https://research.wur.nl/en/publications/assessing-oral-presentation-performance-designing-a-rubric-and-te/)
 - [Ukuran huruf (aksesibilitas)](https://www.wellbeing.pitt.edu/disability-access-accommodations/digital-accessibility/presentations)

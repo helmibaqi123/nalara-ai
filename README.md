@@ -32,7 +32,7 @@ jawab pertanyaan lisan dari penguji AI, lalu terima laporan skor beserta buktiny
 
 ```mermaid
 flowchart LR
-    A["📄 Unggah deck<br/>PDF / PPTX"] --> B["🔍 Cek deck<br/>kepadatan & tema"]
+    A["📄 Unggah deck<br/>PDF"] --> B["🔍 Cek deck<br/>kepadatan & tema"]
     B --> C["🎙️ Cek suara"]
     C --> D["🗣️ Presentasi<br/>dengan suara"]
     D --> E["💬 Tanya jawab<br/>lisan"]
@@ -44,7 +44,7 @@ flowchart LR
 | | Fitur | Isinya |
 |:--:|---|---|
 | 🧑‍🏫 | **4 gaya penguji** | Dosen, juri lomba, profesional, teman sebaya. Masing-masing punya gaya bertanya sendiri. |
-| 📄 | **Cek deck** | Kepadatan teks, ukuran huruf, alur, dan kesesuaian tema. Bisa PDF atau PPTX. Teks diambil di browser, jadi filenya tidak diunggah. |
+| 📄 | **Cek deck** | Kepadatan teks, ukuran huruf, alur, dan kesesuaian tema. Format PDF (PPT/PPTX diekspor ke PDF dulu). Teks diambil di browser, jadi filenya tidak diunggah. |
 | 🎙️ | **Presentasi & tanya jawab lisan** | Rekam presentasi, lalu jawab pertanyaan (maks. 2 menit per jawaban), termasuk pertanyaan lanjutan. |
 | 📊 | **Laporan lengkap** | Skor total & per aspek, bukti berupa kutipan + menit + nomor slide, saran, dan transkrip. |
 | 🗂️ | **Riwayat** | Ulangi latihan dengan saran sebelumnya, ganti nama, cari, hapus latihan atau akun. |

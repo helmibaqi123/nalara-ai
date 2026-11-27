@@ -16,7 +16,7 @@
 | Suara penguji | `speechSynthesis` `id-ID` | Teks selalu tampil |
 | Validasi, test | zod, Vitest | |
 
-Dua penyedia dipilih agar kuota terbagi dan rekaman suara hanya diterima Groq (tidak dipakai melatih model). Penyedia bisa diganti lewat `SttClient` dan `LlmClient`.
+Dua penyedia dipilih agar kuota terbagi dan rekaman suara hanya diterima Groq (tidak dipakai melatih model). Versi model diganti lewat `LLM_MODEL` dan `STT_MODEL`; panggilan ke penyedia terpusat di `lib/ai/llm.ts` dan `lib/ai/stt.ts`.
 
 ## 2. Diagram
 ```
@@ -72,7 +72,7 @@ src/
   app/api/v1/        route handler (tipis)
   features/          komponen + hook per fitur
   lib/analysis/      FUNGSI MURNI: metrik dan skor
-  lib/ai/            llm-client, stt-client, prompts, schemas, evidence-check
+  lib/ai/            llm, stt, prompts, schemas, evidence, tasks/
   lib/supabase/      server, browser, admin (server-only)
   lib/               env, errors, logger, modules, quota
   proxy.ts           refresh sesi, proteksi rute
