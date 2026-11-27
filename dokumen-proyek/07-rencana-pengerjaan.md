@@ -76,7 +76,7 @@ Dikerjakan berurutan:
 - [x] 6.7 Header keamanan, halaman tidak ditemukan dan error, privasi dicocokkan, README
 - [x] 6.8 Uji tampilan HP (360 px) dan desktop dengan data contoh; uji di HP asli oleh pemilik (panduan 6.1)
 - [x] 6.9a Brief untuk tim frontend (`contract.md`)
-- [ ] 6.9b Pasang desain frontend (menunggu PR; landing page paling akhir)
+- [x] 6.9b Pasang desain frontend (branch `integrasi-desain`; masuk `main` setelah diuji pemilik)
 
 Semua halaman memakai desain sederhana; desain akhir oleh tim frontend.
 

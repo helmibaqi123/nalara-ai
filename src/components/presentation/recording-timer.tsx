@@ -10,30 +10,11 @@ type RecordingTimerProps = {
   recording: boolean;
   elapsedMs: number;
   targetMs: number;
-  maxReached?: boolean;
 };
 
-export function RecordingTimer({
-  recording,
-  elapsedMs,
-  targetMs,
-  maxReached = false,
-}: RecordingTimerProps) {
-  const remainingMs = targetMs - elapsedMs;
-  const isOvertime = elapsedMs > targetMs;
-  const isFinalMinute = !isOvertime && remainingMs <= 60_000;
-
-  if (maxReached) {
-    return (
-      <div
-        role="status"
-        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#b92b1e] px-5 py-2 text-base font-semibold text-white"
-      >
-        <span>Waktu presentasi telah habis.</span>
-      </div>
-    );
-  }
-
+// Teks sama dengan tampilan main: "m:ss dari m:ss", ditambah "Lewat waktu" bila melewati target.
+// Warna hanya penanda visual: merah saat merekam, kuning tua di menit terakhir.
+export function RecordingTimer({ recording, elapsedMs, targetMs }: RecordingTimerProps) {
   if (!recording) {
     return (
       <div
@@ -45,49 +26,21 @@ export function RecordingTimer({
     );
   }
 
-  if (isOvertime) {
-    const overtimeMs = elapsedMs - targetMs;
-    return (
-      <div
-        role="status"
-        aria-live="off"
-        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#b92b1e] px-5 py-2 text-base font-semibold text-white transition-colors duration-200"
-      >
-        <span aria-hidden="true" className="size-2.5 rounded-full bg-white" />
-        <span className="tabular-nums">
-          {formatMmSs(elapsedMs)} dari {formatMmSs(targetMs)}
-          <b className="ml-3 font-display font-extrabold">Lewat waktu +{formatMmSs(overtimeMs)}</b>
-        </span>
-      </div>
-    );
-  }
-
-  if (isFinalMinute) {
-    return (
-      <div
-        role="status"
-        aria-live="off"
-        className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#8A5A00] px-5 py-2 text-base font-semibold text-white transition-colors duration-200"
-      >
-        <span aria-hidden="true" className="size-2.5 rounded-full bg-white" />
-        <span className="tabular-nums">
-          {formatMmSs(elapsedMs)} dari {formatMmSs(targetMs)}
-          <span aria-hidden="true" className="mx-3 inline-block h-5 w-px bg-white/40 align-middle" />
-          Sisa 1 menit
-        </span>
-      </div>
-    );
-  }
+  const isOvertime = elapsedMs > targetMs;
+  const isFinalMinute = !isOvertime && targetMs - elapsedMs <= 60_000;
 
   return (
     <div
       role="status"
       aria-live="off"
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[#b92b1e] px-5 py-2 text-base font-semibold text-white transition-colors duration-200"
+      className={`inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 py-2 text-base font-semibold text-white transition-colors duration-200 ${
+        isFinalMinute ? "bg-[#8A5A00]" : "bg-[#b92b1e]"
+      }`}
     >
       <span aria-hidden="true" className="size-2.5 rounded-full bg-white" />
       <span className="tabular-nums">
         {formatMmSs(elapsedMs)} dari {formatMmSs(targetMs)}
+        {isOvertime && <b className="ml-3 font-display font-extrabold">Lewat waktu</b>}
       </span>
     </div>
   );

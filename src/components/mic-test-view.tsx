@@ -3,59 +3,8 @@
 import { ExaminerOrb, type OrbMood } from "@/components/qa/examiner-orb";
 import type { MicTestViewProps } from "@/components/types";
 
-export type AudioLevelCategory = "none" | "low" | "ok" | "high";
-
-export type MicErrorKind =
-  | "unsupported"
-  | "permission_denied"
-  | "device_missing"
-  | "device_busy"
-  | "device_disconnected";
-
-export type MicSessionMeta = {
-  durationMinutes: number;
-  roleLabel: string;
-  slideCount: number;
-};
-
-type ExtendedMicTestViewProps = MicTestViewProps & {
-  /** Tidak dipakai lagi di tampilan; tetap diterima agar pemanggil lama tidak rusak. */
-  bands?: number[];
-  levelCategory?: AudioLevelCategory;
-  requesting?: boolean;
-  errorKind?: MicErrorKind | null;
-  sessionMeta?: MicSessionMeta;
-  onRetest?: () => void;
-  onReload?: () => void;
-};
-
-const ERROR_COPY: Record<MicErrorKind, { title: string; body: string; action: "reload" | "retry" | null }> = {
-  permission_denied: {
-    title: "Mic belum diizinkan.",
-    body: "Klik ikon gembok di samping alamat situs, izinkan mikrofon, lalu muat ulang.",
-    action: "reload",
-  },
-  unsupported: {
-    title: "Browser ini belum bisa merekam.",
-    body: "Pakai Chrome atau Edge terbaru di laptop.",
-    action: null,
-  },
-  device_missing: {
-    title: "Mikrofon nggak ditemukan.",
-    body: "Sambungkan mikrofon atau headset, lalu coba lagi.",
-    action: "retry",
-  },
-  device_busy: {
-    title: "Mikrofon lagi dipakai aplikasi lain.",
-    body: "Tutup aplikasi yang memakai mikrofon, lalu coba lagi.",
-    action: "retry",
-  },
-  device_disconnected: {
-    title: "Koneksi mikrofon terputus.",
-    body: "Sambungkan lagi mikrofonnya, lalu uji ulang.",
-    action: "retry",
-  },
-};
+// Kategori level dihitung dari `level` (kontrak §4); pesan error datang dari props `error`.
+type AudioLevelCategory = "none" | "low" | "ok" | "high";
 
 const METER = [
   { key: "low", label: "Pelan", on: "bg-[#8A5A00]", text: "text-[#8A5A00]", align: "text-left" },
@@ -95,54 +44,15 @@ function Banner({ tone, children }: { tone: "warn" | "danger"; children: string 
   );
 }
 
-export function MicTestView({
-  status,
-  level,
-  error,
-  onStart,
-  onContinue,
-  levelCategory,
-  requesting = false,
-  errorKind = null,
-  sessionMeta,
-  onRetest,
-  onReload,
-}: ExtendedMicTestViewProps) {
+export function MicTestView({ status, level, error, onStart, onContinue }: MicTestViewProps) {
   const category: AudioLevelCategory =
-    levelCategory ?? (status === "detected" ? (level < 0.22 ? "low" : level > 0.85 ? "high" : "ok") : "none");
-
-  if (errorKind) {
-    const copy = ERROR_COPY[errorKind];
-    const action = copy.action === "reload" ? onReload : copy.action === "retry" ? (onRetest ?? onStart) : undefined;
-    return (
-      <section aria-labelledby="mic-check-heading" className={CARD}>
-        <h1
-          id="mic-check-heading"
-          className="font-display text-3xl font-extrabold tracking-tight text-balance text-ink sm:text-[2.5rem] sm:leading-[1.1]"
-        >
-          {copy.title}
-        </h1>
-        <ExaminerOrb mood="off" size="sm" />
-        <p className="text-sm font-semibold text-ink">Mic mati</p>
-        <p className="mt-5 max-w-md text-base leading-relaxed text-muted">{error ?? copy.body}</p>
-        {action && (
-          <button type="button" onClick={action} className={`${PRIMARY} mt-6`}>
-            {copy.action === "reload" ? "Muat ulang" : "Coba lagi"}
-          </button>
-        )}
-      </section>
-    );
-  }
+    status === "detected" ? (level < 0.22 ? "low" : level > 0.85 ? "high" : "ok") : "none";
 
   const idle = status === "idle";
   const hasVoice = status === "detected" && category !== "none";
 
   const mood: OrbMood = category === "low" && hasVoice ? "quiet" : hasVoice ? "listening" : "ready";
   const label = idle ? null : status === "detected" ? "Suara terdeteksi." : "Belum ada suara yang cukup keras.";
-
-  const metaLine = sessionMeta
-    ? `${sessionMeta.durationMinutes} menit · ${sessionMeta.roleLabel} · ${sessionMeta.slideCount} slide`
-    : null;
 
   const litBars = Math.round(Math.min(1, Math.max(0, level)) * BAR_COUNT);
   const litColor = METER.find((m) => m.key === category)?.on ?? "bg-[#2F6B3A]";
@@ -211,7 +121,7 @@ export function MicTestView({
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-6">
         {idle ? (
-          <button type="button" onClick={onStart} disabled={requesting} aria-busy={requesting} className={PRIMARY}>
+          <button type="button" onClick={onStart} className={PRIMARY}>
             Aktifkan mikrofon
           </button>
         ) : (
@@ -220,8 +130,6 @@ export function MicTestView({
           </button>
         )}
       </div>
-
-      {metaLine && <p className="mt-5 text-sm text-muted">{metaLine}</p>}
     </section>
   );
 }

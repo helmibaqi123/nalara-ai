@@ -1,13 +1,9 @@
 "use client";
 
-import { LiveMicIndicator } from "@/components/presentation/live-mic-indicator";
-
 type PresentationControlBarProps = {
   slide: number;
   totalSlides: number;
   recording: boolean;
-  micLevel: number;
-  micDisconnected?: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onStart: () => void;
@@ -18,8 +14,6 @@ export function PresentationControlBar({
   slide,
   totalSlides,
   recording,
-  micLevel,
-  micDisconnected = false,
   onPrevious,
   onNext,
   onStart,
@@ -39,10 +33,6 @@ export function PresentationControlBar({
           <span>Sebelumnya</span>
         </button>
 
-        <span className="hidden sm:flex">
-          <LiveMicIndicator level={micLevel} disconnected={micDisconnected} />
-        </span>
-
         <button
           type="button"
           onClick={onNext}
@@ -59,7 +49,7 @@ export function PresentationControlBar({
           <button
             type="button"
             onClick={onRequestFinish}
-            className="order-last inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-white px-7 py-2 sm:order-none sm:w-auto text-base font-semibold text-ink transition duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
+            className="order-last inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-white px-7 py-2 sm:order-0 sm:w-auto text-base font-semibold text-ink transition duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
           >
             Selesai presentasi
           </button>
@@ -67,7 +57,7 @@ export function PresentationControlBar({
           <button
             type="button"
             onClick={onStart}
-            className="order-last inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-white px-7 py-2 sm:order-none sm:w-auto text-base font-semibold text-ink transition duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
+            className="order-last inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-white px-7 py-2 sm:order-0 sm:w-auto text-base font-semibold text-ink transition duration-150 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
           >
             Mulai presentasi
           </button>

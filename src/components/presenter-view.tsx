@@ -8,18 +8,6 @@ import { RecordingTimer } from "@/components/presentation/recording-timer";
 import { SlideCounter } from "@/components/presentation/slide-counter";
 import type { PresenterViewProps } from "@/components/types";
 
-type ExtendedPresenterViewProps = PresenterViewProps & {
-  micLevel?: number;
-  micDisconnected?: boolean;
-  slideLoading?: boolean;
-  slideError?: string | null;
-  recordingError?: string | null;
-  maxReached?: boolean;
-  onRetrySlide?: () => void;
-  /** Detik diam terakhir; tampilkan pengingat lembut kalau >= 8. */
-  silenceSec?: number | null;
-};
-
 export function PresenterView({
   canvasRef,
   slide,
@@ -31,15 +19,7 @@ export function PresenterView({
   onStop,
   onPrevious,
   onNext,
-  micLevel = 0,
-  micDisconnected = false,
-  slideLoading = false,
-  slideError = null,
-  recordingError = null,
-  maxReached = false,
-  onRetrySlide,
-  silenceSec = null,
-}: ExtendedPresenterViewProps) {
+}: PresenterViewProps) {
   return (
     <section
       aria-label="Sesi presentasi"
@@ -57,79 +37,28 @@ export function PresenterView({
       {/* Baris atas: penghitung slide & status rekaman */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3 sm:px-8">
         <SlideCounter slide={slide} totalSlides={totalSlides} />
-        <RecordingTimer
-          recording={recording}
-          elapsedMs={elapsedMs}
-          targetMs={targetMs}
-          maxReached={maxReached}
-        />
+        <RecordingTimer recording={recording} elapsedMs={elapsedMs} targetMs={targetMs} />
       </div>
 
       {/* Area slide utama */}
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-3 sm:px-8">
-        {recordingError && (
-          <div
-            role="alert"
-            className="w-full max-w-3xl rounded-xl border border-red-400/40 bg-red-950/75 px-4 py-2.5 text-center text-xs font-medium text-red-100"
-          >
-            {recordingError}
-          </div>
-        )}
-
-        <div className="relative flex w-full max-w-6xl items-center justify-center">
+        <div className="flex w-full max-w-6xl items-center justify-center">
           {/* Lebar mengikuti layar, tinggi dibatasi agar tombol kontrol tetap terlihat; rasio slide terjaga. */}
           <canvas
             ref={canvasRef}
             className="block h-auto max-h-[calc(100dvh-230px)] w-auto max-w-full rounded-2xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
             aria-label={`Slide ${slide} dari ${totalSlides}`}
           />
-
-          {slideLoading && (
-            <div
-              role="status"
-              className="absolute inset-0 flex items-center justify-center bg-white/80 text-sm font-medium text-ink"
-            >
-              Memuat slide {slide}...
-            </div>
-          )}
-
-          {slideError && (
-            <div
-              role="alert"
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white p-6 text-center text-ink"
-            >
-              <p className="text-sm font-medium text-red-800">{slideError}</p>
-              {onRetrySlide && (
-                <button
-                  type="button"
-                  onClick={onRetrySlide}
-                  className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-navy px-5 py-2 text-xs font-semibold text-white"
-                >
-                  Muat ulang slide
-                </button>
-              )}
-            </div>
-          )}
         </div>
       </div>
 
       {/* Bilah kontrol mengambang & bilah progres waktu */}
       <div className="flex flex-col gap-3">
-        <div className="relative px-4 pb-1 sm:px-8">
-          {silenceSec !== null && silenceSec >= 8 && (
-            <p
-              role="status"
-              className="absolute -top-12 left-1/2 -translate-x-1/2 rounded-full bg-[#2A3245] px-5 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-lg"
-            >
-              Kamu diam {silenceSec} detik. Lanjut aja, nggak apa-apa.
-            </p>
-          )}
+        <div className="px-4 pb-1 sm:px-8">
           <PresentationControlBar
             slide={slide}
             totalSlides={totalSlides}
             recording={recording}
-            micLevel={micLevel}
-            micDisconnected={micDisconnected}
             onPrevious={onPrevious}
             onNext={onNext}
             onStart={onStart}
