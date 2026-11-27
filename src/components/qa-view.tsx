@@ -112,14 +112,18 @@ export function QaView({
                     Waktu hampir habis: jawaban terkirim otomatis.
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={onStopAnswer}
-                  aria-label="Selesai jawab"
-                  className="flex size-16 items-center justify-center rounded-full bg-[#B3261E] text-white shadow-[0_10px_26px_rgba(179,38,30,0.3)] transition duration-150 hover:bg-[#9c2218] active:scale-[0.97] sm:size-[4.5rem]"
-                >
-                  <span aria-hidden="true" className="size-4 rounded-[2px] bg-white" />
-                </button>
+                <span className="relative grid place-items-center">
+                  {/* Denyut: tanda jelas bahwa mikrofon sedang merekam. */}
+                  <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#B3261E]/25 motion-reduce:hidden" />
+                  <button
+                    type="button"
+                    onClick={onStopAnswer}
+                    aria-label="Selesai jawab"
+                    className="relative flex size-20 items-center justify-center rounded-full bg-[#B3261E] text-white shadow-[0_10px_26px_rgba(179,38,30,0.3)] transition duration-150 hover:bg-[#9c2218] active:scale-[0.97] sm:size-[4.5rem]"
+                  >
+                    <span aria-hidden="true" className="size-5 rounded-[3px] bg-white" />
+                  </button>
+                </span>
                 <span className="text-base font-semibold text-ink">Selesai jawab</span>
               </>
             ) : (
@@ -129,7 +133,7 @@ export function QaView({
                   onClick={onStartAnswer}
                   disabled={isThinking}
                   aria-label="Mulai jawab"
-                  className="flex size-16 items-center justify-center rounded-full bg-navy text-white shadow-[0_10px_26px_rgba(59,81,131,0.28)] transition duration-150 hover:bg-navy-dark active:scale-[0.97] disabled:bg-[#C5CAD6] disabled:shadow-none sm:size-[4.5rem]"
+                  className="flex size-20 items-center justify-center rounded-full bg-navy text-white shadow-[0_10px_26px_rgba(59,81,131,0.28)] transition duration-150 hover:scale-105 hover:bg-navy-dark active:scale-[0.97] disabled:bg-[#C5CAD6] disabled:shadow-none sm:size-[4.5rem]"
                 >
                   <MicIcon />
                 </button>

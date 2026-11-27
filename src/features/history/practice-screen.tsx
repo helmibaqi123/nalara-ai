@@ -3,8 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useConfirm } from "@/components/confirm/confirm-provider";
 import { PracticeView } from "@/components/practice-view";
 import { StatusView } from "@/components/status-view";
+import { useToast } from "@/components/toast";
 import type { Practice } from "@/components/types";
 import { postJson, toApiError } from "@/features/practice/api";
 import { ReportLoader } from "@/features/report/report-loader";
@@ -13,6 +15,8 @@ type Props = { practice: Practice; initialName: string; settings: string };
 
 export function PracticeScreen({ practice, initialName, settings }: Props) {
   const router = useRouter();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [selected, setSelected] = useState(practice.attempts[0].session_id);
   const [name, setName] = useState(initialName);
   const [draft, setDraft] = useState(initialName);
@@ -24,11 +28,18 @@ export function PracticeScreen({ practice, initialName, settings }: Props) {
 
   async function remove() {
     const count = practice.attempts.length;
-    if (!window.confirm(`Hapus latihan "${name}" beserta ${count} percobaannya? Tidak bisa dibatalkan.`)) return;
+    const ok = await confirm({
+      title: `Hapus latihan "${name}"?`,
+      description: `Beserta ${count} percobaannya. Tidak bisa dibatalkan.`,
+      confirmLabel: "Hapus latihan",
+      tone: "danger",
+    });
+    if (!ok) return;
     setSaving(true);
     setError(null);
     try {
       await postJson(url, {}, undefined, "DELETE");
+      toast.success("Latihan dihapus.");
       router.push("/riwayat");
       router.refresh();
       return;
@@ -45,6 +56,7 @@ export function PracticeScreen({ practice, initialName, settings }: Props) {
       const saved = await postJson<{ title: string }>(url, { title: draft }, undefined, "PATCH");
       setName(saved.title);
       setEditing(false);
+      toast.success("Nama latihan disimpan.");
     } catch (cause) {
       setError(toApiError(cause).message);
     }

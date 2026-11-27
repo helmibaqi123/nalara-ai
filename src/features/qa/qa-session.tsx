@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useConfirm } from "@/components/confirm/confirm-provider";
 import { QaView } from "@/components/qa-view";
 import { StatusView } from "@/components/status-view";
+import { useToast } from "@/components/toast";
 import type { QaPhase } from "@/components/types";
 import { ApiError, getJson, postJson, toApiError } from "@/features/practice/api";
 import { speak, stopSpeaking } from "@/features/qa/speech";
@@ -23,6 +25,8 @@ export function QaSession({
   roleLabel?: string;
   onFinished: () => void;
 }) {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [qa, setQa] = useState<QaState | null>(null);
   const [phase, setPhase] = useState<QaPhase>("speaking");
   const [elapsed, setElapsed] = useState(0);
@@ -108,6 +112,7 @@ export function QaSession({
       );
       setPending(null);
       apply(state);
+      if (state.session_status === "qa_in_progress") toast.success("Jawaban terkirim.", { duration: 3500, dedupeKey: "jawaban" });
     } catch (cause) {
       const failure = toApiError(cause);
       setError(failure);
@@ -183,10 +188,17 @@ export function QaSession({
   }
 
   async function end() {
-    if (!window.confirm("Akhiri tanya jawab? Skor dihitung dari jawaban yang sudah ada.")) return;
+    const ok = await confirm({
+      title: "Akhiri tanya jawab?",
+      description: "Skor dihitung dari jawaban yang sudah ada.",
+      confirmLabel: "Akhiri tanya jawab",
+      cancelLabel: "Lanjut menjawab",
+    });
+    if (!ok) return;
     stopSpeaking();
     try {
       apply(await postJson<QaState>(`${base}/qa/end`, {}));
+      toast.info("Tanya jawab diakhiri. Laporan sedang disiapkan.", { duration: 5000 });
     } catch (cause) {
       setError(toApiError(cause));
     }

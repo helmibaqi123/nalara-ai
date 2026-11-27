@@ -1,6 +1,8 @@
 "use client";
 
 // Riwayat per latihan. Gaya kartu dan isian dari desain frontend; isi dan aturan mengikuti main (PRD §4a).
+import Link from "next/link";
+
 import type { HistoryViewProps, Option, Practice } from "@/components/types";
 import { formatDate, practiceName } from "@/lib/practice-name";
 
@@ -90,18 +92,38 @@ export function HistoryView(props: HistoryViewProps) {
         </p>
       )}
       {!loading && !error && items.length === 0 && (
-        <p className="rounded-[24px] border border-warm-border bg-white px-6 py-12 text-center text-lg text-ink">
-          {noMatch ? "Tidak ada latihan yang cocok." : "Belum ada latihan yang sampai ke tanya jawab."}
-        </p>
+        <div className="animate-fade-up flex flex-col items-center gap-4 rounded-[28px] bg-white px-6 py-12 text-center">
+          <span aria-hidden="true" className="grid size-16 place-items-center rounded-full bg-navy-tint text-navy">
+            <svg viewBox="0 0 24 24" fill="none" className="size-7">
+              {noMatch ? (
+                <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              ) : (
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 9a7 7 0 0 0 14 0M12 19v2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              )}
+            </svg>
+          </span>
+          <p className="text-lg font-semibold text-ink">
+            {noMatch ? "Tidak ada latihan yang cocok." : "Belum ada latihan yang sampai ke tanya jawab."}
+          </p>
+          {!noMatch && (
+            <Link
+              href="/latihan"
+              className="press inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 text-base font-semibold text-white hover:bg-navy-dark"
+            >
+              Mulai latihan
+            </Link>
+          )}
+        </div>
       )}
 
       <ul className="flex flex-col gap-3">
-        {items.map((practice) => {
+        {items.map((practice, index) => {
           const name = practiceName(practice, label(eventTypes, practice.event_type_id), label(themes, practice.theme_id));
           return (
             <li
               key={practice.id}
-              className="animate-fade-up flex flex-col gap-4 rounded-2xl border border-warm-border bg-white px-5 py-4 break-words shadow-[0_2px_10px_rgba(32,37,52,0.02)] transition duration-150 hover:border-navy/30 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+              style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
+              className="animate-fade-up lift flex flex-col gap-4 rounded-2xl border border-warm-border bg-white px-5 py-4 break-words shadow-[0_2px_10px_rgba(32,37,52,0.02)] hover:border-navy/30 sm:flex-row sm:items-center sm:justify-between sm:px-6"
             >
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className="text-base font-bold text-ink">{name}</p>
@@ -119,7 +141,7 @@ export function HistoryView(props: HistoryViewProps) {
                   type="button"
                   onClick={() => props.onOpen(practice.id)}
                   aria-label={`Buka latihan ${name}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-navy px-6 text-sm font-semibold text-navy transition hover:bg-navy-tint"
+                  className="press inline-flex min-h-11 items-center justify-center rounded-full border border-navy px-6 text-sm font-semibold text-navy hover:bg-navy-tint max-sm:flex-1"
                 >
                   Buka
                 </button>

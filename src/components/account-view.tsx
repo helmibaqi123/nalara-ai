@@ -40,7 +40,7 @@ export function AccountView(props: AccountViewProps) {
               <form action="/auth/keluar" method="post">
                 <button
                   type="submit"
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-6 text-sm font-semibold text-navy transition hover:bg-navy-tint"
+                  className="press inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-6 text-sm font-semibold text-navy hover:bg-navy-tint"
                 >
                   Keluar
                 </button>
@@ -55,7 +55,7 @@ export function AccountView(props: AccountViewProps) {
         <div className="flex flex-col gap-4">
           <Link
             href="/latihan"
-            className="inline-flex min-h-16 items-center justify-center rounded-full bg-navy px-8 text-lg font-semibold text-white transition hover:bg-navy-dark"
+            className="press animate-fade-up inline-flex min-h-16 items-center justify-center rounded-full bg-navy px-8 text-lg font-semibold text-white hover:bg-navy-dark"
           >
             Mulai latihan
           </Link>
@@ -80,7 +80,9 @@ export function AccountView(props: AccountViewProps) {
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold text-ink">Ketik HAPUS untuk melanjutkan</span>
           <input
-            className="min-h-12 w-full max-w-sm rounded-2xl border-[1.5px] border-warm-border bg-white px-4 text-base text-ink focus:border-[#B3261E] focus:outline-3 focus:outline-[#B3261E]/20"
+            className={`min-h-12 w-full max-w-sm rounded-2xl border-[1.5px] bg-white px-4 text-base text-ink transition-colors focus:outline-3 ${
+              ready ? "border-[#2F6B3A] focus:outline-[#2F6B3A]/20" : "border-warm-border focus:border-[#B3261E] focus:outline-[#B3261E]/20"
+            }`}
             value={props.confirmText}
             onChange={(e) => props.onConfirmTextChange(e.target.value)}
             autoComplete="off"
@@ -88,7 +90,7 @@ export function AccountView(props: AccountViewProps) {
         </label>
         <button
           type="submit"
-          className="inline-flex min-h-[52px] items-center justify-center self-start rounded-full bg-red-700 px-7 text-base font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="press inline-flex min-h-[52px] items-center justify-center rounded-full bg-red-700 px-7 text-base font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-full sm:self-start"
           disabled={!ready || props.deleting}
         >
           {props.deleting ? "Menghapus..." : "Hapus akun saya"}

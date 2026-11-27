@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ConsentView } from "@/components/consent-view";
+import { useToast } from "@/components/toast";
 
 export function ConsentForm({ version, text }: { version: string; text: string }) {
   const router = useRouter();
+  const toast = useToast();
   const [age, setAge] = useState(false);
   const [data, setData] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -22,6 +24,7 @@ export function ConsentForm({ version, text }: { version: string; text: string }
         body: JSON.stringify({ age_18: age, data_processing: data, version }),
       });
       if (response.ok) {
+        toast.success("Persetujuan tersimpan. Selamat berlatih!");
         router.replace("/latihan");
         return;
       }

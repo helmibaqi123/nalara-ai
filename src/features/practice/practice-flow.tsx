@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AnalyzingView } from "@/components/analyzing-view";
 import { DeckReviewView } from "@/components/deck-review-view";
+import { PracticeStepsView } from "@/components/practice-steps-view";
+import { useToast } from "@/components/toast";
 import { RepeatNoticeView } from "@/components/repeat-notice-view";
 import { SessionFormView } from "@/components/session-form-view";
 import type { PreviousAdvice, SessionFormValues } from "@/components/types";
@@ -41,6 +43,8 @@ type Props = {
 
 type Step = "form" | "review" | "mic" | "present" | "upload" | "analyze";
 
+const STEP_INDEX: Record<Step, number> = { form: 0, review: 1, mic: 2, present: 3, upload: 4, analyze: 4 };
+
 type DeckReview = {
   status: "done" | "failed";
   relevance: "sesuai" | "sebagian" | "tidak" | null;
@@ -54,7 +58,18 @@ const SAMPLE_DECK = "contoh-deck.pdf";
 
 export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, readability, repeat }: Props) {
   const router = useRouter();
+  const toast = useToast();
   const [step, setStep] = useState<Step>("form");
+  const firstStep = useRef(true);
+
+  // Setiap pindah langkah, mulai dari atas halaman (form panjang membuat langkah berikutnya terbuka di tengah).
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [step]);
   const [eventType, setEventType] = useState(repeat?.eventTypeId ?? "");
   const [role, setRole] = useState(repeat?.roleId ?? "");
   const [theme, setTheme] = useState(repeat?.themeId ?? "");
@@ -96,6 +111,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       const response = await fetch(`/${SAMPLE_DECK}`);
       if (!response.ok) throw new ApiError("Deck contoh tidak bisa dimuat.");
       setFile(new File([await response.blob()], SAMPLE_DECK, { type: "application/pdf" }));
+      toast.success("Deck contoh dipilih.", { duration: 3500, dedupeKey: "deck-contoh" });
     } catch (cause) {
       fail(cause, "Deck contoh tidak bisa dimuat.");
     }
@@ -165,6 +181,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
         target.key,
       );
       // Tanya jawab dan laporan ada di halaman sesi; tetap "sibuk" sampai berpindah.
+      toast.success("Analisis selesai. Saatnya tanya jawab.", { duration: 5000 });
       router.push(`/sesi/${sessionId}`);
       return;
     } catch (cause) {
@@ -223,6 +240,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
 
   return (
     <div className="flex flex-col gap-6 break-words">
+      {step !== "present" && <PracticeStepsView current={STEP_INDEX[step]} />}
       {repeat && (step === "form" || step === "mic") && <RepeatNoticeView name={repeat.name} previous={repeat.previous} />}
 
       {step === "form" && (

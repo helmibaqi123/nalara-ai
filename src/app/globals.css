@@ -112,7 +112,41 @@ button:disabled { cursor: default; }
 .animate-orb-bar { animation: orb-bar 0.9s ease-in-out infinite; }
 .animate-orb-dot { animation: orb-dot 1s ease-in-out infinite; }
 
+/* Aplikasi setelah login: animasi kecil yang memberi tahu apa yang berubah. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Bilah progres tak tentu: proses berjalan tanpa menjanjikan persentase. */
+@keyframes slide-x { from { translate: -100% 0; } to { translate: 260% 0; } }
+.animate-indeterminate { animation: slide-x 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+.animate-fade-in { animation: fade-in 0.2s ease-out both; }
+.animate-sheet-up { animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-pop-in { animation: pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Batang skor/kata terisi dari kiri atau dari bawah; pakai bersama style animation-delay untuk efek bertahap. */
+.animate-grow-x { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-grow-y { transform-origin: bottom; animation: grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Respons tekan pada tombol dan kartu yang bisa diklik. */
+/* Memakai properti scale/translate terpisah agar tidak bertabrakan dengan animasi masuk yang memakai transform. */
+.press { transition: scale 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+.press:active:not(:disabled) { scale: 0.97; }
+/* Kartu yang bisa dibuka: sedikit terangkat saat disorot. */
+.lift { transition: translate 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+@media (hover: hover) {
+  .lift:hover { translate: 0 -2px; box-shadow: 0 10px 28px rgba(30, 36, 51, 0.08); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-fade-up, .animate-orb-drift, .animate-orb-bar, .animate-orb-dot { animation: none; }
+  .animate-fade-up, .animate-orb-drift, .animate-orb-bar, .animate-orb-dot,
+  .animate-fade-in, .animate-sheet-up, .animate-pop-in, .animate-grow-x, .animate-grow-y { animation: none; }
+  .animate-indeterminate { animation: none; translate: 80% 0; }
+  .press:active:not(:disabled) { scale: none; }
+  .lift:hover { translate: none; }
 }

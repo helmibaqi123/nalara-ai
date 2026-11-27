@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 
 import { FinishView } from "@/components/finish-view";
 import { StatusView } from "@/components/status-view";
+import { useToast } from "@/components/toast";
 import type { SessionStatus } from "@/components/types";
 import { postJson, toApiError } from "@/features/practice/api";
 import { QaSession } from "@/features/qa/qa-session";
@@ -15,6 +16,7 @@ type Props = { sessionId: string; status: SessionStatus; practiceId: string; pra
 // Setelah laporan: ulangi, atau selesai sambil memberi nama.
 function FinishActions({ practiceId, practiceName }: { practiceId: string; practiceName: string }) {
   const router = useRouter();
+  const toast = useToast();
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState(practiceName);
   const [saving, setSaving] = useState(false);
@@ -25,6 +27,7 @@ function FinishActions({ practiceId, practiceName }: { practiceId: string; pract
     setError(null);
     try {
       await postJson(`/api/v1/practices/${practiceId}`, { title: name }, undefined, "PATCH");
+      toast.success("Latihan disimpan di riwayat.");
       router.push("/riwayat");
       return;
     } catch (cause) {

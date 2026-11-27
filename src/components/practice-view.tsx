@@ -5,11 +5,11 @@ import type { PracticeViewProps } from "@/components/types";
 import { formatDate } from "@/lib/practice-name";
 
 const PRIMARY =
-  "inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
-  "inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-warm-border bg-white px-5 text-sm font-semibold text-navy transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50";
+  "press inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-warm-border bg-white px-5 text-sm font-semibold text-navy transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50";
 const DANGER =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[#B3261E] transition hover:bg-[#F7E0DE] disabled:cursor-not-allowed disabled:opacity-50";
+  "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[#B3261E] transition hover:bg-[#F7E0DE] disabled:cursor-not-allowed disabled:opacity-50";
 
 export function PracticeView(props: PracticeViewProps) {
   const { practice, selectedSessionId, editing, saving } = props;
@@ -19,7 +19,7 @@ export function PracticeView(props: PracticeViewProps) {
       <header className="flex flex-col gap-4">
         {editing ? (
           <form
-            className="flex flex-col gap-3"
+            className="animate-pop-in flex flex-col gap-3 rounded-[28px] bg-white p-5 sm:p-6"
             onSubmit={(event) => {
               event.preventDefault();
               props.onSaveName();
@@ -34,10 +34,11 @@ export function PracticeView(props: PracticeViewProps) {
               value={props.nameDraft}
               maxLength={80}
               onChange={(e) => props.onNameDraftChange(e.target.value)}
+              autoFocus
               required
             />
             <div className="flex flex-wrap gap-3">
-              <button type="submit" className={SECONDARY} disabled={saving || !props.nameDraft.trim()}>
+              <button type="submit" className={`${PRIMARY} min-h-11 px-6 text-sm`} disabled={saving || !props.nameDraft.trim()}>
                 Simpan nama
               </button>
               <button type="button" className={SECONDARY} onClick={props.onCancelEdit}>
@@ -84,7 +85,7 @@ export function PracticeView(props: PracticeViewProps) {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => props.onSelectAttempt(attempt.session_id)}
-                className={`flex shrink-0 flex-col items-start rounded-[20px] border-[1.5px] px-5 py-3 text-left transition ${
+                className={`press flex shrink-0 flex-col items-start rounded-[20px] border-[1.5px] px-5 py-3 text-left transition ${
                   selected ? "border-navy bg-navy text-white" : "border-warm-border bg-white text-ink hover:border-navy/40"
                 }`}
               >

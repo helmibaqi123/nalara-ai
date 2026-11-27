@@ -14,7 +14,7 @@ Alur dan logika aplikasi sudah **final** di `main` dengan tampilan sederhana. **
 ## 0. Aturan emas
 1. **Yang boleh berubah hanya desain**, dengan batas kelonggaran di §0a. Acuannya tampilan yang terpasang sekarang (kolom "Dipasang di" di §4). Pengecualian hanya landing page (§6).
 2. Apa yang terjadi saat tombol ditekan, urutan langkah, dan isi tiap layar ditentukan logika dan tidak berubah.
-3. Jangan menambah dialog, konfirmasi, langkah, atau layar baru. Konfirmasi yang sudah ada ("Akhiri tanya jawab?", "Hapus latihan ...?") memakai dialog browser dan ditangani logika.
+3. Jangan menambah dialog, konfirmasi, langkah, atau layar baru. Konfirmasi yang sudah ada ("Akhiri tanya jawab?", "Hapus latihan ...?") memakai modal `useConfirm()` dari `components/confirm/confirm-provider.tsx` (bukan dialog browser). Umpan balik aksi yang hasilnya tidak langsung terlihat memakai toast `useToast()` dari `components/toast`; pesan toast tanpa data pribadi.
 4. Kamu membuat **komponen tampilan**; data, login, PDF, rekaman, dan AI sudah ditangani backend. Komponen menerima **props** dan memanggil **callback**; tidak boleh `fetch`, Supabase, `pdf.js`, atau `MediaRecorder` di dalamnya.
 5. Tipe props ada di `src/components/types.ts`. **Jangan diubah sendiri**; kalau kurang, minta backend.
 6. Jangan menyentuh file terlarang (§3) dan jangan menambah library tanpa persetujuan.

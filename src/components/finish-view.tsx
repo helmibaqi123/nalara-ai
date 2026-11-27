@@ -4,13 +4,13 @@
 import type { FinishViewProps } from "@/components/types";
 
 const PRIMARY =
-  "inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-8 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
-  "inline-flex min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-navy px-8 text-base font-semibold text-navy transition hover:bg-navy-tint";
+  "press inline-flex min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-navy px-8 text-base font-semibold text-navy transition hover:bg-navy-tint";
 
 export function FinishView({ naming, name, saving, error, onNameChange, onRepeat, onFinish, onSave }: FinishViewProps) {
   return (
-    <section aria-label="Setelah latihan" className="flex flex-col gap-4 rounded-[28px] bg-white p-6 sm:p-8">
+    <section aria-label="Setelah latihan" className="animate-fade-up flex flex-col gap-4 rounded-[28px] bg-white p-6 sm:p-8">
       {naming ? (
         <form
           className="flex flex-col gap-4"
@@ -28,16 +28,24 @@ export function FinishView({ naming, name, saving, error, onNameChange, onRepeat
             value={name}
             maxLength={80}
             onChange={(e) => onNameChange(e.target.value)}
+            autoFocus
             required
           />
-          <button type="submit" className={`self-start ${PRIMARY}`} disabled={saving || !name.trim()}>
+          <button type="submit" className={`max-sm:w-full sm:self-start ${PRIMARY}`} disabled={saving || !name.trim()}>
             {saving ? "Menyimpan..." : "Simpan dan selesai"}
           </button>
         </form>
       ) : (
         <>
-          <p className="text-base text-muted">Laporan sudah tersimpan di riwayat.</p>
-          <div className="flex flex-wrap gap-4">
+          <p className="flex items-center gap-3 text-base font-semibold text-ink">
+            <span aria-hidden="true" className="animate-pop-in grid size-9 shrink-0 place-items-center rounded-full bg-[#E3EFE3] text-[#2F6B3A]">
+              <svg viewBox="0 0 24 24" className="size-5">
+                <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            Laporan sudah tersimpan di riwayat.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
             <button type="button" className={PRIMARY} onClick={onRepeat}>
               Ulangi latihan ini
             </button>

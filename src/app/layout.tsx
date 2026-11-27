@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 
+import { ConfirmProvider } from "@/components/confirm/confirm-provider";
 import { ToastProvider } from "@/components/toast";
 
 import "./globals.css";
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="id" className={`${bricolage.variable} ${jakarta.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh antialiased">
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <ConfirmProvider>{children}</ConfirmProvider>
+        </ToastProvider>
       </body>
     </html>
   );

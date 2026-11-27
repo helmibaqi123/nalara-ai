@@ -20,7 +20,7 @@ export function AppNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="border-b border-warm-border bg-white/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-30 border-b border-warm-border bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex w-[min(var(--content-width),calc(100%-var(--page-gutter)*2))] items-center justify-between gap-4 py-3.5">
         <Link
           href="/"
@@ -40,11 +40,12 @@ export function AppNavbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                className={`press relative inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                   active ? "font-semibold text-navy" : "font-medium text-muted hover:bg-cream hover:text-ink"
                 }`}
               >
                 {item.label}
+                {active && <span aria-hidden="true" className="animate-grow-x absolute inset-x-4 -bottom-0.5 h-1 rounded-full bg-butter" />}
               </Link>
             );
           })}
@@ -79,7 +80,7 @@ export function AppNavbar() {
           onKeyDown={(event) => {
             if (event.key === "Escape") setMenuOpen(false);
           }}
-          className="flex flex-col gap-1 border-t border-warm-border bg-white px-5 py-3 sm:hidden"
+          className="animate-pop-in flex flex-col gap-1 border-t border-warm-border bg-white px-5 py-3 shadow-[0_12px_24px_rgba(30,36,51,0.08)] sm:hidden"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(pathname, item.href);

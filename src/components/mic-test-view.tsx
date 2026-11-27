@@ -21,7 +21,7 @@ const BAR_COUNT = BAR_SHAPE.length;
 const CARD =
   "animate-fade-up flex w-full max-w-xl flex-col items-center rounded-[28px] bg-white px-6 py-9 text-center shadow-[0_8px_24px_rgba(30,36,51,0.08)] sm:px-12 sm:py-12";
 const PRIMARY =
-  "inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-7 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-disabled";
+  "press inline-flex min-h-[52px] items-center justify-center rounded-full bg-navy px-7 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-disabled";
 
 function Banner({ tone, children }: { tone: "warn" | "danger"; children: string }) {
   return (

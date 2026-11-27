@@ -21,27 +21,52 @@ function Select(props: React.ComponentProps<"select">) {
   );
 }
 
-function Section({ n, title, htmlFor, enabled, children }: { n: string; title: string; htmlFor?: string; enabled: boolean; children: ReactNode }) {
+function Section({
+  n,
+  title,
+  htmlFor,
+  enabled,
+  done = false,
+  children,
+}: {
+  n: string;
+  title: string;
+  htmlFor?: string;
+  enabled: boolean;
+  /** Bagian sudah terisi: nomor berganti tanda centang. */
+  done?: boolean;
+  children: ReactNode;
+}) {
   return (
     <fieldset
       disabled={!enabled}
-      className={`grid grid-cols-[3.5rem_1fr] gap-x-4 rounded-[28px] p-6 sm:grid-cols-[5rem_1fr] sm:p-8 ${enabled ? "bg-white" : "bg-white/50"}`}
+      style={{ animationDelay: `${(Number(n) - 1) * 50}ms` }}
+      className={`animate-fade-up grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-4 rounded-[28px] p-5 transition-colors duration-300 sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-start sm:gap-x-4 sm:p-8 ${
+        enabled ? "bg-white" : "bg-white/50"
+      } ${done && enabled ? "ring-1 ring-[#2F6B3A]/15" : ""}`}
     >
-      <span aria-hidden="true" className={`font-display text-4xl leading-none font-extrabold sm:text-5xl ${enabled ? "text-rust" : "text-rust/50"}`}>
-        {n}
-      </span>
-      <div className="flex min-w-0 flex-col gap-4">
-        <label htmlFor={htmlFor} className={`flex items-center justify-between font-display text-2xl font-extrabold tracking-tight sm:text-3xl ${enabled ? "text-ink" : "text-muted"}`}>
-          {title}
-          {!enabled && (
-            <svg role="img" aria-label="Terkunci" viewBox="0 0 24 24" className="size-6 text-muted">
-              <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            </svg>
-          )}
-        </label>
-        {children}
-      </div>
+      {/* Di HP nomor sejajar judul agar isian memakai lebar penuh; di layar lebar nomor jadi kolom kiri. */}
+      {done ? (
+        <span aria-hidden="true" className="animate-pop-in grid size-10 place-items-center rounded-full bg-[#E3EFE3] text-[#2F6B3A] sm:row-span-2 sm:size-14">
+          <svg viewBox="0 0 24 24" className="size-6 sm:size-7">
+            <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      ) : (
+        <span aria-hidden="true" className={`font-display text-3xl leading-none font-extrabold sm:row-span-2 sm:text-5xl ${enabled ? "text-rust" : "text-rust/50"}`}>
+          {n}
+        </span>
+      )}
+      <label htmlFor={htmlFor} className={`flex min-w-0 items-center justify-between gap-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl ${enabled ? "text-ink" : "text-muted"}`}>
+        {title}
+        {!enabled && (
+          <svg role="img" aria-label="Terkunci" viewBox="0 0 24 24" className="size-6 shrink-0 text-muted">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+        )}
+      </label>
+      <div className="col-span-2 flex min-w-0 flex-col gap-4 sm:col-span-1 sm:col-start-2">{children}</div>
     </fieldset>
   );
 }
@@ -74,6 +99,7 @@ export function SessionFormView({
     if (canSubmit && !busy) onSubmit();
   }
 
+  const filled = [values.eventType, values.role, values.theme, durationValid, fileName].filter(Boolean).length;
   const summary: [string, string | undefined][] = [
     ["Jenis acara", label(eventTypes, values.eventType)],
     ["Role penguji", label(roles, values.role)],
@@ -91,7 +117,7 @@ export function SessionFormView({
 
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Section n="01" title="Jenis acara" htmlFor="f-acara" enabled={!locked}>
+        <Section n="01" title="Jenis acara" htmlFor="f-acara" enabled={!locked} done={!!values.eventType}>
           <Select id="f-acara" value={values.eventType} onChange={(e) => onChange("eventType", e.target.value)} required>
             <option value="">Pilih jenis acara</option>
             {eventTypes.map((o) => (
@@ -102,7 +128,7 @@ export function SessionFormView({
           </Select>
         </Section>
 
-        <Section n="02" title="Role penguji" htmlFor="f-role" enabled={!locked && !!values.eventType}>
+        <Section n="02" title="Role penguji" htmlFor="f-role" enabled={!locked && !!values.eventType} done={!!values.role}>
           <Select id="f-role" value={values.role} onChange={(e) => onChange("role", e.target.value)} required>
             <option value="">{values.eventType ? "Pilih role" : "Pilih jenis acara dulu"}</option>
             {roles
@@ -115,7 +141,7 @@ export function SessionFormView({
           </Select>
         </Section>
 
-        <Section n="03" title="Tema" htmlFor="f-tema" enabled={!locked}>
+        <Section n="03" title="Tema" htmlFor="f-tema" enabled={!locked} done={!!values.theme}>
           <Select id="f-tema" value={values.theme} onChange={(e) => onChange("theme", e.target.value)} required>
             <option value="">Pilih tema</option>
             {themes.map((o) => (
@@ -126,7 +152,7 @@ export function SessionFormView({
           </Select>
         </Section>
 
-        <Section n="04" title="Durasi latihan" htmlFor="f-durasi" enabled={!locked}>
+        <Section n="04" title="Durasi latihan" htmlFor="f-durasi" enabled={!locked} done={durationValid}>
           <div className="flex items-center gap-4">
             <input
               id="f-durasi"
@@ -144,7 +170,7 @@ export function SessionFormView({
           </div>
         </Section>
 
-        <Section n="05" title="Deck" htmlFor="f-deck" enabled>
+        <Section n="05" title="Deck" htmlFor="f-deck" enabled done={!!fileName}>
           <label
             onDragOver={(e) => {
               e.preventDefault();
@@ -162,7 +188,10 @@ export function SessionFormView({
           >
             {fileName ? (
               <>
-                <span className="max-w-full truncate text-lg font-semibold text-ink">{fileName}</span>
+                <span className="flex max-w-full items-center gap-2">
+                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-rust text-[0.65rem] font-bold text-white">PDF</span>
+                  <span className="truncate text-lg font-semibold text-ink">{fileName}</span>
+                </span>
                 <span className="text-sm font-semibold text-navy underline underline-offset-4">Ganti file</span>
               </>
             ) : (
@@ -187,7 +216,7 @@ export function SessionFormView({
             <button
               type="button"
               onClick={onUseSample}
-              className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy px-5 text-sm font-semibold text-navy transition hover:bg-navy-tint"
+              className="press inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy px-5 text-sm font-semibold text-navy hover:bg-navy-tint"
             >
               Pakai deck contoh
             </button>
@@ -210,16 +239,27 @@ export function SessionFormView({
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={!canSubmit || busy}
-          className="min-h-14 rounded-full bg-navy text-lg font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-[#E3DDD0] disabled:text-muted"
-        >
-          {busy ? "Memeriksa deck..." : "Periksa deck"}
-        </button>
+        {/* Di HP tombol menempel di bawah layar, dengan jumlah bagian yang sudah terisi. */}
+        <div className="sticky bottom-0 z-10 -mx-(--page-gutter) flex flex-col gap-2 border-t border-warm-border bg-cream/95 px-(--page-gutter) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <p className="text-center text-sm font-semibold text-muted lg:hidden">{filled} dari 5 bagian terisi</p>
+          <button
+            type="submit"
+            disabled={!canSubmit || busy}
+            aria-busy={busy}
+            className="press inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-navy text-lg font-semibold text-white hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-[#E3DDD0] disabled:text-muted"
+          >
+            {busy && (
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5 animate-spin">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            )}
+            {busy ? "Memeriksa deck..." : "Periksa deck"}
+          </button>
+        </div>
       </form>
 
-      <aside aria-label="Ringkasan" className="rounded-[28px] bg-butter p-8 lg:sticky lg:top-6">
+      <aside aria-label="Ringkasan" className="animate-fade-up hidden rounded-[28px] bg-butter p-8 lg:sticky lg:top-6 lg:block">
         <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink">Ringkasan</h2>
         <dl className="mt-4 flex flex-col gap-4">
           {summary.map(([k, v]) => (

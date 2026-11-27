@@ -1,11 +1,12 @@
+import { IndeterminateBar } from "@/components/progress-bar";
 import type { AnalyzingViewProps } from "@/components/types";
 
 const CARD =
   "animate-fade-up mx-auto flex w-full max-w-2xl flex-col items-center gap-6 rounded-[28px] bg-white px-6 py-10 text-center shadow-[0_8px_24px_rgba(30,36,51,0.06)] sm:px-12 sm:py-12";
 const PRIMARY =
-  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-navy px-6 text-lg font-semibold text-white transition hover:bg-navy-dark";
+  "press inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-navy px-6 text-lg font-semibold text-white transition hover:bg-navy-dark";
 const SECONDARY =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-full border-[1.5px] border-warm-border px-6 text-base font-semibold text-navy transition hover:bg-cream";
+  "press inline-flex min-h-12 w-full items-center justify-center rounded-full border-[1.5px] border-warm-border px-6 text-base font-semibold text-navy transition hover:bg-cream";
 
 /** Transisi dari presentasi ke tanya jawab. Setelah berhasil, halaman langsung pindah ke tanya jawab. */
 export function AnalyzingView({ busy, error, canRetry, onRetry, onRecordAgain }: AnalyzingViewProps) {
@@ -24,6 +25,7 @@ export function AnalyzingView({ busy, error, canRetry, onRetry, onRecordAgain }:
         <p role="status" className="text-lg text-muted">
           Menganalisis presentasimu. Bisa memakan waktu sekitar satu menit; jangan tutup halaman ini.
         </p>
+        <IndeterminateBar className="max-w-sm" />
       </section>
     );
   }

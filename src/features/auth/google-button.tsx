@@ -5,9 +5,9 @@ import { useState } from "react";
 import { GoogleButtonView } from "@/components/google-button-view";
 import { createClient } from "@/lib/supabase/browser";
 
-export function GoogleButton({ initialFailed = false }: { initialFailed?: boolean }) {
+export function GoogleButton() {
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(initialFailed);
+  const [failed, setFailed] = useState(false);
 
   async function signIn() {
     setBusy(true);

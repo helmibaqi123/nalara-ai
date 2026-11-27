@@ -8,6 +8,20 @@ import { useState } from "react";
 
 import { CARD, Chip, TableToggle } from "@/components/report/report-ui";
 import type { AspectScore, Evidence, GroupId, ReportViewProps } from "@/components/types";
+import { useCountUp } from "@/components/use-count-up";
+
+/** Muncul bertahap: tiap bagian sedikit lebih lambat dari sebelumnya. */
+const stagger = (index: number) => ({ animationDelay: `${index * 70}ms` });
+
+function TotalScore({ value }: { value: number }) {
+  const shown = useCountUp(value);
+  return (
+    <span className="font-display text-[7rem] leading-none font-extrabold tracking-tight tabular-nums sm:text-[10rem]">
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{value}</span>
+    </span>
+  );
+}
 
 const GROUPS: { id: GroupId; label: string }[] = [
   { id: "tanya_jawab", label: "Tanya jawab" },
@@ -45,7 +59,7 @@ function Accordion({ title, children }: { title: string; children: React.ReactNo
 function ScoreBar({ score }: { score: number }) {
   return (
     <span aria-hidden="true" className="block h-2 w-full max-w-md overflow-hidden rounded-full bg-[#E3DDD0]">
-      <span className="block h-full rounded-full bg-navy" style={{ width: `${Math.min(100, Math.max(0, score))}%` }} />
+      <span className="animate-grow-x block h-full rounded-full bg-navy" style={{ width: `${Math.min(100, Math.max(0, score))}%`, animationDelay: "150ms" }} />
     </span>
   );
 }
@@ -118,7 +132,8 @@ function Timeline({ report, labels }: { report: ReportViewProps["report"]; label
             <div className="relative min-w-[36rem] pt-28">
               {activeMarker && (
                 <div
-                  className="absolute top-0 z-10 w-72 -translate-x-1/2 rounded-[20px] bg-white p-4 text-sm shadow-[0_8px_24px_rgba(30,36,51,0.14)]"
+                  key={activeMarker.n}
+                  className="animate-pop-in absolute top-0 z-10 w-72 -translate-x-1/2 rounded-[20px] bg-white p-4 text-sm shadow-[0_8px_24px_rgba(30,36,51,0.14)]"
                   style={{ left: `clamp(9rem, ${x(activeMarker.e.at_ms ?? 0)}, calc(100% - 9rem))` }}
                 >
                   <p className="font-semibold text-rust">{labels.get(activeMarker.aspect) ?? activeMarker.aspect}</p>
@@ -133,7 +148,7 @@ function Timeline({ report, labels }: { report: ReportViewProps["report"]; label
                     onClick={() => setActive(active === m.n ? null : m.n)}
                     aria-pressed={active === m.n}
                     aria-label={`Penanda ${m.n}, menit ${clock(m.e.at_ms ?? 0)}`}
-                    className={`absolute top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-sm font-bold text-white ring-2 ring-white ${
+                    className={`press absolute top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-sm font-bold text-white ring-2 ring-white hover:scale-110 ${
                       active === m.n ? "bg-ink" : "bg-rust"
                     }`}
                     style={{ left: x(m.e.at_ms ?? 0) }}
@@ -195,16 +210,19 @@ export function ReportView({ report }: ReportViewProps) {
 
       {/* Skor total, skor per kelompok, catatan penguji */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="flex min-h-64 flex-col justify-between gap-6 rounded-[28px] bg-navy p-6 text-white sm:p-8 lg:min-h-72">
-          <h2 className="text-lg font-medium">Skor total</h2>
-          <p className="flex items-end gap-4">
-            <span className="font-display text-[7rem] leading-none font-extrabold tracking-tight sm:text-[10rem]">{total}</span>
+        <section className="animate-fade-up relative flex min-h-56 flex-col justify-between gap-6 overflow-hidden rounded-[28px] bg-navy p-6 text-white sm:min-h-64 sm:p-8 lg:min-h-72">
+          {/* Lingkaran hiasan seperti kartu skor di desain frontend. */}
+          <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full border-[28px] border-white/5" />
+          <span aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-16 size-40 rounded-full bg-butter/10" />
+          <h2 className="relative text-lg font-medium">Skor total</h2>
+          <p className="relative flex items-end gap-4">
+            <TotalScore value={total} />
             <span className="pb-3 text-2xl font-medium">dari 100</span>
           </p>
         </section>
 
         <div className="flex flex-col gap-5">
-          <section aria-label="Skor per kelompok" className={`${CARD} grid grid-cols-3 gap-4 lg:grid-cols-1 lg:gap-5`}>
+          <section aria-label="Skor per kelompok" className={`${CARD} animate-fade-up grid grid-cols-3 gap-4 lg:grid-cols-1 lg:gap-5`} style={stagger(1)}>
             {groups.map((g) => (
               <div key={g.id} className="flex flex-col items-center gap-1 text-center lg:flex-row lg:justify-between lg:text-left">
                 <span className="text-sm font-semibold text-muted sm:text-base">{g.label}</span>
@@ -216,7 +234,7 @@ export function ReportView({ report }: ReportViewProps) {
               </div>
             ))}
           </section>
-          <section className={CARD}>
+          <section className={`${CARD} animate-fade-up`} style={stagger(2)}>
             <h2 className="text-base font-semibold text-muted">Catatan penguji</h2>
             <p className="mt-2 font-serif text-xl leading-snug text-ink italic">{report.summary}</p>
           </section>
@@ -224,7 +242,7 @@ export function ReportView({ report }: ReportViewProps) {
       </div>
 
       {/* Kenapa skornya segini */}
-      <section className={`${CARD} flex flex-col gap-4`}>
+      <section className={`${CARD} animate-fade-up flex flex-col gap-4`} style={stagger(3)}>
         <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">Kenapa {total}?</h2>
         <p className="text-base text-muted">
           Bobot {report.weights.basis === "rubrik" ? "dari rubrik" : "dari penalaran tim"}: {report.weights.source}
@@ -254,10 +272,10 @@ export function ReportView({ report }: ReportViewProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
-            {scored.map((g) => (
+            {scored.map((g, index) => (
               <div key={g.id} className="flex min-w-0 flex-col gap-2" style={{ flexGrow: g.weight, flexBasis: 0 }}>
                 <span aria-hidden="true" className="block h-6 overflow-hidden rounded-xl bg-navy-tint">
-                  <span className="block h-full bg-navy" style={{ width: `${g.score}%` }} />
+                  <span className="animate-grow-x block h-full bg-navy" style={{ width: `${g.score}%`, animationDelay: `${300 + index * 120}ms` }} />
                 </span>
                 <span className="text-sm font-medium text-muted">
                   {g.label} {Math.round(g.score ?? 0)} × {percent(g.weight)} = {fmt1((g.score ?? 0) * g.weight)}
@@ -327,7 +345,7 @@ export function ReportView({ report }: ReportViewProps) {
           </h2>
           <ol className="grid gap-5 md:grid-cols-3">
             {report.advice.map((item, index) => (
-              <li key={item.aspect_id} className={`${CARD} flex flex-col items-start gap-3`}>
+              <li key={item.aspect_id} className={`${CARD} lift flex flex-col items-start gap-3`}>
                 <span aria-hidden="true" className="font-display text-6xl leading-none font-extrabold text-rust">
                   {String(index + 1).padStart(2, "0")}
                 </span>

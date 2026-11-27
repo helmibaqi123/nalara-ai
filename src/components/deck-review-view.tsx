@@ -21,8 +21,8 @@ const HEADLINE: Record<Relevance, { title: string; label: string; tone: string; 
 
 const CARD = "rounded-[28px] p-6 sm:p-10";
 const PRIMARY =
-  "inline-flex min-h-14 items-center justify-center rounded-full bg-navy px-8 text-lg font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
-const LINK = "min-h-11 px-2 text-lg font-semibold text-navy underline underline-offset-4 disabled:opacity-60";
+  "press inline-flex min-h-14 items-center justify-center rounded-full bg-navy px-8 text-lg max-sm:min-h-12 max-sm:flex-1 max-sm:px-5 max-sm:text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+const LINK = "press min-h-11 shrink-0 px-2 text-lg max-sm:text-base font-semibold text-navy underline underline-offset-4 disabled:opacity-60";
 
 const Check = ({ className = "" }: { className?: string }) => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className={`size-6 shrink-0 ${className}`}>
@@ -160,7 +160,7 @@ export function DeckReviewView({
                 </>
               )}
               <div className="absolute inset-0 grid gap-3" style={cols}>
-                {slides.map((s) => (
+                {slides.map((s, index) => (
                   <div key={s.slide_no} className="relative flex flex-col items-center justify-end">
                     {s.flags.small_font && s.min_font_size_pt !== null && (
                       <span className="mb-1 rounded-full bg-[#F6EAE4] px-2 py-0.5 text-xs font-bold whitespace-nowrap text-rust">
@@ -169,8 +169,8 @@ export function DeckReviewView({
                     )}
                     <span className={`text-sm font-bold ${s.flags.dense || s.flags.small_font ? "text-rust" : "text-muted"}`}>{s.word_count}</span>
                     <span
-                      className={`w-8 rounded-t-md ${s.flags.dense || s.flags.small_font ? "bg-rust" : "bg-navy"}`}
-                      style={{ height: `${(s.word_count / maxWords) * 100}%`, minHeight: 6 }}
+                      className={`animate-grow-y w-8 max-w-full rounded-t-md ${s.flags.dense || s.flags.small_font ? "bg-rust" : "bg-navy"}`}
+                      style={{ height: `${(s.word_count / maxWords) * 100}%`, minHeight: 6, animationDelay: `${index * 40}ms` }}
                     />
                   </div>
                 ))}
@@ -236,8 +236,9 @@ export function DeckReviewView({
         </p>
       )}
 
-      {/* Deck tidak sesuai: ganti deck jadi aksi utama, tetap lanjut sebagai tautan (desain frontend). */}
-      <div className="flex flex-wrap items-center gap-6">
+      {/* Deck tidak sesuai: ganti deck jadi aksi utama, tetap lanjut sebagai tautan (desain frontend).
+          Di HP bilah aksi menempel di bawah layar. */}
+      <div className="sticky bottom-0 z-10 -mx-[var(--page-gutter)] flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-warm-border bg-cream/95 px-[var(--page-gutter)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm max-sm:flex-nowrap sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         {relevance === "tidak" ? (
           <>
             <button type="button" onClick={onReplaceDeck} disabled={busy} className={PRIMARY}>
