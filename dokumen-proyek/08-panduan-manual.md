@@ -42,7 +42,7 @@ Kode fondasi ada di branch `setup/fondasi-nextjs`. Vercel menerbitkan `main`, ja
 7. Salin alamat produksi `https://….vercel.app` dan kirim ke asisten.
 
 ### 2.3 Cek
-- `<alamat>/` menampilkan "AI Penguji" dan 6 jenis acara (cek juga di HP).
+- `<alamat>/` menampilkan "Nalara" dan 6 jenis acara (cek juga di HP).
 - `<alamat>/api/v1/health` menampilkan `"status":"ok"`.
 
 Bila build gagal: **Deployments → klik yang gagal → Build Logs**, salin pesan errornya (periksa tidak ada secret di dalamnya).
@@ -54,18 +54,18 @@ Nama `seventx`, region Singapura, URL `https://rfwukpywfyirbdmmafnt.supabase.co`
 Dashboard: https://supabase.com/dashboard/project/rfwukpywfyirbdmmafnt (organisasi ini terhubung lewat Vercel; bila diminta login, masuk lewat akun Vercel).
 
 ### 3.2 OAuth client di Google Cloud
-Buka https://console.cloud.google.com → pilih/buat project (mis. "AI Penguji") → menu **Google Auth Platform**. Bila muncul **Get started**, isi nama, email, pilih **External**, lalu selesaikan.
+Buka https://console.cloud.google.com → pilih/buat project (mis. "Nalara") → menu **Google Auth Platform**. Bila muncul **Get started**, isi nama, email, pilih **External**, lalu selesaikan.
 
 **Branding**
 | Kolom | Isi |
 |---|---|
-| App name | `AI Penguji` |
+| App name | `Nalara` |
 | User support email | email Anda (pilih dari daftar) |
 | App logo | **kosongkan** (logo memicu proses verifikasi) |
-| Application home page | `https://pitchlab-ai-two.vercel.app` |
-| Application privacy policy link | `https://pitchlab-ai-two.vercel.app/kebijakan-privasi` |
+| Application home page | `https://nalara-ai.vercel.app` |
+| Application privacy policy link | `https://nalara-ai.vercel.app/kebijakan-privasi` |
 | Application terms of service link | kosongkan |
-| Authorized domains | `pitchlab-ai-two.vercel.app` dan `rfwukpywfyirbdmmafnt.supabase.co` (tanpa `https://`) |
+| Authorized domains | `nalara-ai.vercel.app` dan `rfwukpywfyirbdmmafnt.supabase.co` (tanpa `https://`) |
 | Developer contact information | email Anda |
 
 Klik **Save**. Jangan klik pengajuan verifikasi (*Verify branding*); tidak wajib.
@@ -78,8 +78,8 @@ Klik **Save**. Jangan klik pengajuan verifikasi (*Verify branding*); tidak wajib
 | Kolom | Isi |
 |---|---|
 | Application type | Web application |
-| Name | `AI Penguji web` |
-| Authorized JavaScript origins | `http://localhost:3000` dan `https://pitchlab-ai-two.vercel.app` (tanpa `/` di akhir) |
+| Name | `Nalara web` |
+| Authorized JavaScript origins | `http://localhost:3000` dan `https://nalara-ai.vercel.app` (tanpa `/` di akhir) |
 | Authorized redirect URIs | `https://rfwukpywfyirbdmmafnt.supabase.co/auth/v1/callback` |
 
 **Create** → salin **Client ID** dan **Client Secret** saat itu juga (secret mungkin tidak bisa dilihat lagi).
@@ -89,7 +89,7 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 ### 3.3 Aktifkan di Supabase
 1. [Dashboard](https://supabase.com/dashboard/project/rfwukpywfyirbdmmafnt) → **Authentication → Sign In / Providers → Google** → aktifkan, isi **Client IDs** dan **Client Secret (for OAuth)** → **Save**. Biarkan opsi lain.
 2. Di halaman Sign In / Providers, matikan provider **Email**. **Biarkan "Allow new users to sign up" tetap aktif**, kalau mati pengguna Google baru tidak bisa masuk.
-3. **Authentication → URL Configuration**: *Site URL* = `https://pitchlab-ai-two.vercel.app`; *Redirect URLs* → **Add URL**: `http://localhost:3000/**` dan `https://pitchlab-ai-two.vercel.app/**` → **Save**.
+3. **Authentication → URL Configuration**: *Site URL* = `https://nalara-ai.vercel.app`; *Redirect URLs* → **Add URL**: `http://localhost:3000/**` dan `https://nalara-ai.vercel.app/**` → **Save**.
 
 ### 3.4 Environment variable
 1. Dashboard → **Project Settings → API Keys**. Salin **Publishable key** (`sb_publishable_…`) dan **Secret key** (`sb_secret_…`). Bila belum ada, buat dulu di halaman itu.
@@ -120,7 +120,7 @@ Layar persetujuan Google akan menampilkan domain `…supabase.co`, bukan nama ap
 ### 4.1 Gemini
 1. Buka https://aistudio.google.com dan masuk dengan akun Google (usia 18+). Setujui ketentuan bila diminta.
 2. Klik **Get API key** (menu samping atau kanan atas) → **Create API key**.
-3. Pilih project Google Cloud yang ada (mis. "AI Penguji") atau buat baru → buat → **Copy**.
+3. Pilih project Google Cloud yang ada (mis. "Nalara") atau buat baru → buat → **Copy**.
 4. **Jangan klik "Set up billing"**: kita memakai tier gratis.
 5. Buka https://aistudio.google.com/rate-limit, pilih project itu, catat RPM, TPM, RPD untuk `gemini-3.5-flash-lite`.
 

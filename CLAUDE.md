@@ -1,4 +1,4 @@
-# CLAUDE.md — AI Penguji
+# CLAUDE.md — Nalara
 
 ## Proyek
 Simulator penguji berbasis AI untuk mahasiswa (18+): unggah deck PDF, presentasi dengan suara, tanya jawab lisan dengan penguji AI, laporan skor per aspek beserta bukti. **Kode menghitung semua angka; LLM hanya untuk makna.** Lomba SEVENT X, kategori website, tenggat submit 30 November 2026.

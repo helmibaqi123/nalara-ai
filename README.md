@@ -1,8 +1,8 @@
-# AI Penguji
+# Nalara
 
 Simulator penguji berbasis AI untuk mahasiswa (18+): unggah deck PDF, presentasi dengan suara, jawab pertanyaan lisan dari penguji AI, lalu terima skor per aspek beserta bukti dan saran. Sub-tema SDG 4 (Quality Education).
 
-Situs: https://pitchlab-ai-two.vercel.app · Alat latihan, bukan penilaian resmi. Tampilan masih sementara.
+Situs: https://nalara-ai.vercel.app · Alat latihan, bukan penilaian resmi. Tampilan masih sementara.
 
 ## Fitur
 - Masuk dengan Google; persetujuan 18+ dan pemrosesan data sebelum sesi pertama.

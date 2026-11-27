@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Penguji",
+  title: "Nalara — Latihan presentasi dan tanya jawab dengan penguji AI",
   description: "Latihan presentasi dan tanya jawab dengan penguji AI.",
 };
 

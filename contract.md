@@ -1,8 +1,13 @@
-# Kontrak Frontend ↔ Backend — AI Penguji
+# Kontrak Frontend ↔ Backend — Nalara
 
 Brief tampilan, diperbarui **27 November 2026**. Tenggat submit lomba: **30 November 2026**.
 
 Alur dan logika aplikasi sudah **final** di `main` dengan tampilan sederhana. **Tugasmu hanya desain tampilannya.** Kirim PR bertahap (satu atau beberapa komponen), jangan tunggu semuanya selesai.
+
+> **Nama aplikasi sekarang Nalara** (sebelumnya "AI Penguji"), situs `https://nalara-ai.vercel.app`. Di desainmu:
+> - Ganti semua tulisan "AI Penguji" (wordmark navbar, footer, halaman masuk, `aria-label`) menjadi "Nalara".
+> - Judul tab di `layout.tsx` persis: `Nalara — Latihan presentasi dan tanya jawab dengan penguji AI`.
+> - Frasa "penguji AI" sebagai penjelasan tetap boleh. Logo `public/logo.png` ("n.") tidak berubah.
 
 ## 0. Aturan emas
 1. **Yang boleh berubah hanya desain**, dengan batas kelonggaran di §0a. Acuannya tampilan sementara sekarang (kolom "Contoh sekarang" di §4). Pengecualian hanya landing page (§6).

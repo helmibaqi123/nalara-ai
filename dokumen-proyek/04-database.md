@@ -1,4 +1,4 @@
-# Struktur Database — AI Penguji
+# Struktur Database — Nalara
 
 > Supabase Postgres. Migration SQL di `supabase/migrations`. Konvensi: `snake_case`, PK `uuid`, waktu `timestamptz`, `created_at`/`updated_at`. Data pengguna selalu punya `user_id`.
 

@@ -1,4 +1,4 @@
-# Rencana Pengerjaan — AI Penguji
+# Rencana Pengerjaan — Nalara
 
 > Enam langkah. Satu langkah selesai dan dilaporkan dulu sebelum lanjut. Bagian manual: [08-panduan-manual.md](08-panduan-manual.md).
 
@@ -20,7 +20,7 @@
 - [x] `lib/env`, `lib/errors`, `lib/logger`
 - [x] Loader `modul-penilaian/` dengan validasi zod + test (bobot berjumlah 1)
 - [x] `GET /api/v1/health`, `GET /api/v1/modules`, halaman beranda sederhana
-- [x] Deploy Vercel (manual) — https://pitchlab-ai-two.vercel.app
+- [x] Deploy Vercel (manual) — https://nalara-ai.vercel.app
 
 Selesai jika lint, typecheck, test, build hijau dan link publik bisa dibuka.
 

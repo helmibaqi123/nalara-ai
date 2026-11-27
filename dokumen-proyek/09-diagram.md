@@ -12,7 +12,7 @@ actor "Google (login)" as Google <<system>>
 actor "Groq (STT)" as STT <<system>>
 actor "Gemini (LLM)" as LLM <<system>>
 
-rectangle "AI Penguji" {
+rectangle "Nalara" {
   usecase "Masuk dengan Google" as UC1
   usecase "Setuju 18+ dan pemrosesan data" as UC2
   usecase "Isi form sesi\n(acara, role, tema, durasi, deck)" as UC3

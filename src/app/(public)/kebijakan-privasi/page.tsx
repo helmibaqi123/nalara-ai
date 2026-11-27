@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Kebijakan Privasi — AI Penguji" };
+export const metadata: Metadata = { title: "Kebijakan Privasi — Nalara" };
 
 // Alamat kontak diatur lewat environment variable agar tidak tersimpan di repo publik.
 const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
@@ -20,9 +20,9 @@ export default function KebijakanPrivasiPage() {
     <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-12 text-neutral-800">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold">Kebijakan Privasi</h1>
-        <p className="text-neutral-600">AI Penguji · berlaku sejak 27 November 2026</p>
+        <p className="text-neutral-600">Nalara · berlaku sejak 27 November 2026</p>
         <p>
-          AI Penguji adalah aplikasi latihan presentasi dan tanya jawab untuk pengguna berusia 18 tahun
+          Nalara adalah aplikasi latihan presentasi dan tanya jawab untuk pengguna berusia 18 tahun
           atau lebih.
         </p>
       </header>

@@ -1,4 +1,4 @@
-# Kebutuhan Produk (PRD) — AI Penguji
+# Kebutuhan Produk (PRD) — Nalara
 
 > Versi 0.3 · 27 Nov 2026. Dasar penilaian: [02-landasan-penilaian.md](02-landasan-penilaian.md).
 

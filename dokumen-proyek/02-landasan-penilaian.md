@@ -1,4 +1,4 @@
-# Landasan Penilaian — AI Penguji
+# Landasan Penilaian — Nalara
 
 > Apa yang dinilai, mengapa, dan dari mana angkanya. Angka resmi dipakai kode: `modul-penilaian/rubrik-dan-bobot.json`. Diperbarui 26 Nov 2026.
 

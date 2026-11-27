@@ -1,4 +1,4 @@
-# Keamanan dan Privasi — AI Penguji
+# Keamanan dan Privasi — Nalara
 
 > **[REVIEW]** = wajib dibaca manusia sebelum digabung.
 

@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-12 sm:py-20">
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold sm:text-4xl">AI Penguji</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Nalara</h1>
         <p className="text-lg text-neutral-700">
           Latihan presentasi dan tanya jawab dengan penguji AI, lengkap dengan skor per aspek
           beserta buktinya.

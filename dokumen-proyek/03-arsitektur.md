@@ -1,4 +1,4 @@
-# Arsitektur dan Teknologi — AI Penguji
+# Arsitektur dan Teknologi — Nalara
 
 > Disetujui 26 Nov 2026. Satu aplikasi Next.js.
 
