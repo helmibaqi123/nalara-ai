@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AuthWaveBackdrop } from "@/components/auth-wave-backdrop";
 
 const EXAMINERS = ["Dosen", "Juri", "Profesional", "Teman sebaya"] as const;
 
@@ -18,15 +17,12 @@ export function AuthSplitLayout({
 }: AuthSplitLayoutProps) {
   return (
     <div className="flex min-h-dvh w-full flex-col overflow-x-hidden bg-cream lg:flex-row">
-      {/* Panel kiri — Identitas & pengalaman merek (~43% desktop) */}
+      {/* Panel kiri: identitas merek */}
       <aside
-        aria-label="Informasi AI Penguji"
-        className="relative flex shrink-0 flex-col justify-center overflow-hidden bg-navy px-6 pt-8 pb-16 text-white sm:px-10 sm:pt-10 sm:pb-16 lg:min-h-dvh lg:w-[43%] lg:px-12 lg:py-12 xl:px-16"
+        aria-label="Tentang nalara"
+        className="flex shrink-0 flex-col justify-center bg-navy px-6 py-10 text-white sm:px-10 lg:min-h-dvh lg:w-[43%] lg:px-14 xl:px-16"
       >
-        <AuthWaveBackdrop />
-
-        <div className="relative z-10 mx-auto flex w-full max-w-md flex-col gap-4 lg:mx-0 lg:gap-5">
-          {/* Wordmark produk dengan aksen butter yellow */}
+        <div className="mx-auto flex w-full max-w-lg flex-col gap-6 lg:mx-0">
           <Link
             href="/"
             className="inline-flex w-fit items-center gap-1.5 rounded-md font-display text-lg font-extrabold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter sm:text-xl"
@@ -34,24 +30,12 @@ export function AuthSplitLayout({
             <span>AI Penguji</span>
             <span aria-hidden="true" className="inline-block size-2 translate-y-0.5 rounded-full bg-butter" />
           </Link>
-
-          <h2 className="font-display text-2xl leading-[1.14] font-extrabold tracking-tight text-white sm:text-3xl lg:text-[2.15rem] xl:text-[2.4rem]">
-            Satu langkah lagi{" "}
-            <span className="block sm:inline lg:block">
-              sebelum <span className="font-serif font-medium italic text-butter">disidang.</span>
-            </span>
+          <h2 className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            Satu langkah lagi sebelum disidang.
           </h2>
-
-          {/* Empat label penguji */}
-          <ul
-            aria-label="Pilihan penguji AI"
-            className="flex flex-wrap items-center gap-2 pt-0.5 lg:gap-2.5 lg:pt-1"
-          >
+          <ul aria-label="Pilihan penguji AI" className="flex flex-wrap gap-3">
             {EXAMINERS.map((role) => (
-              <li
-                key={role}
-                className="rounded-full bg-butter px-3.5 py-1 text-xs font-bold tracking-tight text-ink shadow-xs sm:text-[13px]"
-              >
+              <li key={role} className="rounded-full bg-butter px-5 py-2 text-base font-semibold text-ink">
                 {role}
               </li>
             ))}
@@ -84,12 +68,26 @@ export function AuthSplitLayout({
           </Link>
         </div>
 
-        <div className="animate-fade-up mx-auto my-auto flex w-full max-w-[460px] flex-col py-6 sm:py-8">
+        <div className="animate-fade-up mx-auto my-auto flex w-full max-w-[520px] flex-col py-6 sm:py-8">
           {children}
         </div>
 
         <div aria-hidden="true" className="hidden h-6 lg:block" />
       </main>
     </div>
+  );
+}
+
+/** "Langkah 2 dari 3" + tiga garis. */
+export function StepIndicator({ step, total = 3 }: { step: number; total?: number }) {
+  return (
+    <p className="flex items-center gap-3 text-sm font-semibold text-muted">
+      Langkah {step} dari {total}
+      <span aria-hidden="true" className="flex gap-1.5">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={`h-1.5 w-7 rounded-full ${i < step ? "bg-navy" : "bg-warm-border"}`} />
+        ))}
+      </span>
+    </p>
   );
 }

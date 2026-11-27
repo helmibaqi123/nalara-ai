@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useId, type FormEvent } from "react";
 
+import { StepIndicator } from "@/components/auth-split-layout";
+
 export type EmailLoginViewProps = {
   email: string;
   sentTo: string | null;
@@ -49,11 +51,12 @@ export function EmailLoginView({
   if (sentTo) {
     return (
       <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-[2.15rem]">
+        <header className="flex flex-col gap-3">
+          <StepIndicator step={1} />
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
             Cek email kamu.
           </h1>
-          <p className="text-[15px] leading-relaxed text-muted">
+          <p className="text-base leading-relaxed text-muted sm:text-lg">
             Link masuk sudah dikirim ke{" "}
             <span className="font-semibold break-all text-ink">{sentTo}</span>. Berlaku 1 jam.
           </p>
@@ -105,11 +108,12 @@ export function EmailLoginView({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-[2.15rem]">
+      <header className="flex flex-col gap-3">
+          <StepIndicator step={1} />
+        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
           Masuk dulu, yuk.
         </h1>
-        <p className="text-[15px] leading-relaxed text-muted">
+        <p className="text-base leading-relaxed text-muted sm:text-lg">
           Kami kirim link ke email kamu, nggak perlu kata sandi.
         </p>
       </header>
@@ -128,7 +132,7 @@ export function EmailLoginView({
           onChange={(e) => onEmailChange(e.target.value)}
           disabled={busy}
           placeholder="nama@kampus.ac.id"
-          className="min-h-12 w-full rounded-xl border border-warm-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted/60 shadow-[0_2px_8px_rgba(26,34,56,0.02)] transition focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-navy/20 disabled:opacity-60"
+          className="min-h-14 w-full rounded-2xl border-[1.5px] border-warm-border bg-white px-5 py-3 text-base text-ink placeholder:text-muted/60 shadow-[0_2px_8px_rgba(26,34,56,0.02)] transition focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-navy/20 disabled:opacity-60"
         />
       </div>
 
@@ -157,7 +161,7 @@ export function EmailLoginView({
         type="submit"
         disabled={busy}
         aria-busy={busy}
-        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-6 py-3 text-[15px] font-semibold text-white shadow-[0_6px_18px_rgba(51,70,116,0.2)] transition duration-150 hover:bg-navy-dark active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-6 py-3 text-base font-semibold text-white shadow-[0_6px_18px_rgba(51,70,116,0.2)] transition duration-150 hover:bg-navy-dark active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-wait disabled:opacity-70"
       >
         {busy ? (
           <>
