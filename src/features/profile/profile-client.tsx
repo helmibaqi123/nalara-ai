@@ -5,6 +5,7 @@ import { useCallback } from "react";
 
 import { ProfileView } from "@/components/profile/profile-view";
 import type { ProfileData } from "@/components/profile/types";
+import { useToast } from "@/components/toast";
 import { createClient } from "@/lib/supabase/browser";
 
 type ProfileClientProps = {
@@ -14,6 +15,7 @@ type ProfileClientProps = {
 
 export function ProfileClient({ profile, error = null }: ProfileClientProps) {
   const router = useRouter();
+  const toast = useToast();
 
   const handleDeleteAccount = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
     try {
@@ -29,6 +31,7 @@ export function ProfileClient({ profile, error = null }: ProfileClientProps) {
         } catch {
           // Sesi di server sudah terhapus; tetap alihkan ke beranda.
         }
+        toast.info("Akun berhasil dihapus.");
         router.replace("/");
         router.refresh();
         return { ok: true };
@@ -54,7 +57,7 @@ export function ProfileClient({ profile, error = null }: ProfileClientProps) {
         error: "Koneksi terputus. Akun tidak dapat dihapus saat ini.",
       };
     }
-  }, [router]);
+  }, [router, toast]);
 
   return (
     <ProfileView

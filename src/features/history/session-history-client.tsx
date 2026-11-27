@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 
 import { SessionHistoryView } from "@/components/history/session-history-view";
 import type { HistorySessionItem } from "@/components/history/types";
+import { useToast } from "@/components/toast";
 import type { SessionStatus } from "@/components/types";
 
 type ApiSession = {
@@ -40,6 +41,7 @@ export function SessionHistoryClient({
   labels,
 }: SessionHistoryClientProps) {
   const router = useRouter();
+  const toast = useToast();
   const [items, setItems] = useState<HistorySessionItem[]>(initialItems);
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -96,6 +98,7 @@ export function SessionHistoryClient({
 
         if (response.ok) {
           setItems((prev) => prev.filter((item) => item.id !== sessionId));
+          toast.info("Sesi dihapus.");
           router.refresh();
           return { ok: true };
         }
@@ -117,7 +120,7 @@ export function SessionHistoryClient({
         return { ok: false, error: "Koneksi terputus. Sesi tidak dapat dihapus." };
       }
     },
-    [router],
+    [router, toast],
   );
 
   return (

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { EmailLoginView } from "@/components/email-login-view";
+import { useToast } from "@/components/toast";
 import { createClient } from "@/lib/supabase/browser";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +15,7 @@ export function EmailLoginForm({
   initialError?: string | null;
   configured?: boolean;
 }) {
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,6 +46,9 @@ export function EmailLoginForm({
         setError("Gagal mengirim link masuk. Periksa emailmu lalu coba lagi.");
       } else {
         setSentTo(trimmed);
+        toast.success("Link masuk dikirim.", {
+          description: "Periksa kotak masuk atau folder spam emailmu.",
+        });
       }
     } catch {
       setError("Koneksi terputus. Periksa internetmu lalu coba lagi.");

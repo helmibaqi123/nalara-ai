@@ -13,6 +13,9 @@
   --color-muted: #626b80;
   --color-border: #e3ddd0;
   --color-navy-tint: #e8ecf5;
+  --color-success: #246a3b;
+  --color-warning: #b45309;
+  --color-danger: #b42318;
   --color-wave-particle: #aab8ce;
   --radius-card: 1.5rem;
   --radius-panel: 2rem;
@@ -35,6 +38,8 @@
   --color-navy: var(--color-navy);
   --color-navy-dark: var(--color-navy-hover);
   --color-navy-deep: var(--color-navy-deep);
+  --color-navy-tint: var(--color-navy-tint);
+  --color-surface: var(--color-surface);
   --color-ink: var(--color-ink);
   --color-butter: var(--color-butter);
   --color-cream: var(--color-cream);
@@ -43,9 +48,12 @@
   --color-warm-border: var(--color-border);
   --color-muted: var(--color-muted);
   --color-disabled: #b8c0cc;
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 6.25rem; }
 
 body {
   min-width: 20rem;
