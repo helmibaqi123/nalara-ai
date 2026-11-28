@@ -104,8 +104,8 @@ export function AppNavbar() {
                 href="/akun"
                 aria-label="Akun"
                 title="Akun"
-                aria-current={isActive(currentPath, "/akun") ? "page" : undefined}
-                className={`${styles.profileButton} ${isActive(currentPath, "/akun") ? styles.profileActive : ""}`}
+                aria-current={isActive(pathname, "/akun") ? "page" : undefined}
+                className={`${styles.profileButton} ${isActive(pathname, "/akun") ? styles.profileActive : ""}`}
               >
                 <LandingIcon name="user" size={20} />
               </Link>
@@ -149,8 +149,8 @@ export function AppNavbar() {
               })}
               <Link
                 href="/akun"
-                aria-current={isActive(currentPath, "/akun") ? "page" : undefined}
-                className={`${styles.mobileProfileLink} ${isActive(currentPath, "/akun") ? styles.mobileActive : ""}`}
+                aria-current={isActive(pathname, "/akun") ? "page" : undefined}
+                className={`${styles.mobileProfileLink} ${isActive(pathname, "/akun") ? styles.mobileActive : ""}`}
                 onClick={() => setOpen(false)}
               >
                 <LandingIcon name="user" size={18} />
