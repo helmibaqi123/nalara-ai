@@ -33,9 +33,9 @@ export function addOrUpdateToast(
   const duration = resolveToastDuration(variant, options.duration);
   const dedupeKey = buildDedupeKey(variant, options.title, options.dedupeKey);
 
-  // 1. Jika id eksplisit cocok dengan toast aktif, perbarui langsung di tempat.
+  // 1. Jika id eksplisit cocok dengan toast yang masih ada (termasuk saat closing), perbarui di tempat.
   if (options.id) {
-    const existingById = current.find((item) => item.id === options.id && !item.closing);
+    const existingById = current.find((item) => item.id === options.id);
     if (existingById) {
       return {
         id: existingById.id,
@@ -47,10 +47,12 @@ export function addOrUpdateToast(
                 description: options.description,
                 variant,
                 duration,
-                dismissible: options.dismissible ?? item.dismissible,
-                actions: options.actions ?? item.actions,
+                dismissible: options.dismissible ?? true,
+                actions: options.actions ?? [],
                 dedupeKey,
-                appearance: options.appearance ?? item.appearance,
+                appearance: options.appearance ?? "auto",
+                closing: false,
+                createdAt: now,
                 timerResetKey: item.timerResetKey + 1,
               }
             : item,
@@ -121,14 +123,28 @@ export function patchToast(
           : item.duration;
     const nextTitle = options.title ?? item.title;
 
+    const variantChanged = options.variant !== undefined && options.variant !== item.variant;
+    const nextDescription =
+      options.description !== undefined
+        ? options.description
+        : variantChanged
+          ? undefined
+          : item.description;
+    const nextActions =
+      options.actions !== undefined
+        ? options.actions
+        : variantChanged
+          ? []
+          : item.actions;
+
     return {
       ...item,
       title: nextTitle,
-      description: options.description !== undefined ? options.description : item.description,
+      description: nextDescription,
       variant: nextVariant,
       duration: nextDuration,
       dismissible: options.dismissible ?? item.dismissible,
-      actions: options.actions ?? item.actions,
+      actions: nextActions,
       dedupeKey: buildDedupeKey(nextVariant, nextTitle, options.dedupeKey),
       appearance: options.appearance ?? item.appearance,
       closing: false,

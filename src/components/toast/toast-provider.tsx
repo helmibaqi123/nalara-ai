@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -10,6 +11,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+
+import { consumeClientFlashToast } from "@/lib/toast-flash";
 
 import { ToastItem } from "./toast-item";
 import { addOrUpdateToast, markToastClosing, patchToast, removeToastById } from "./toast-store";
@@ -37,7 +40,9 @@ function parseRgbaLuminance(color: string): { luminance: number; alpha: number }
 }
 
 function detectViewportSurfaceTheme(viewport: HTMLElement | null): "light" | "navy" {
-  if (!viewport || typeof document === "undefined") return "light";
+  if (!viewport || typeof document === "undefined" || typeof document.elementsFromPoint !== "function") {
+    return "light";
+  }
   const rect = viewport.getBoundingClientRect();
   const probeX = Math.min(window.innerWidth - 24, Math.max(24, rect.left + rect.width / 2));
   const probeY = Math.min(window.innerHeight - 24, Math.max(20, rect.top + 24));
@@ -72,6 +77,7 @@ const ToastContext = createContext<ToastApi | null>(null);
  * Dipasang di root layout agar notifikasi tetap terjaga saat perpindahan halaman client-side.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
   const [surfaceTheme, setSurfaceTheme] = useState<"light" | "navy">("light");
   const counterRef = useRef(0);
@@ -82,6 +88,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (exitTimersRef.current.has(id)) return;
     const exitDelay =
       typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? 0
         : EXIT_DURATION_MS;
@@ -151,6 +158,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const show = useCallback((options: ToastOptions): string => {
+    if (options.id) {
+      const existingExitTimer = exitTimersRef.current.get(options.id);
+      if (existingExitTimer !== undefined) {
+        window.clearTimeout(existingExitTimer);
+        exitTimersRef.current.delete(options.id);
+      }
+    }
+
     counterRef.current += 1;
     const generatedId = `nalara-toast-${counterRef.current}`;
     let resolvedId = options.id ?? generatedId;
@@ -174,6 +189,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => patchToast(prev, id, options, Date.now()));
   }, []);
 
+  // Konsumsi notifikasi flash satu-kali yang dibawa redirect penuh (login, logout, hapus akun).
+  useEffect(() => {
+    const frameId = window.requestAnimationFrame(() => {
+      const flash = consumeClientFlashToast();
+      if (flash) show(flash);
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [pathname, show]);
+
   const api = useMemo<ToastApi>(
     () => ({
       show,
@@ -195,7 +219,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         ref={viewportRef}
         data-toast-viewport="true"
         aria-label="Notifikasi aplikasi"
-        className="pointer-events-none fixed inset-x-3 top-3 z-[60] flex flex-col items-end gap-2.5 sm:inset-x-auto sm:top-5 sm:right-5 sm:w-[min(25rem,calc(100vw-2.5rem))]"
+        className="pointer-events-none fixed inset-x-3 top-3 z-[70] flex flex-col items-end gap-2.5 sm:inset-x-auto sm:top-5 sm:right-5 sm:w-[min(25rem,calc(100vw-2.5rem))]"
       >
         {toasts.length > 0 && (
           <ul className="flex w-full flex-col gap-2.5">

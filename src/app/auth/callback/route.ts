@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { log } from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
+import { buildFlashCookieOptions, FLASH_TOAST_COOKIE } from "@/lib/toast-flash";
 
 // Google mengembalikan pengguna ke sini. Tujuan pengalihan tetap, tidak diambil dari URL.
 export async function GET(request: Request) {
@@ -12,7 +13,11 @@ export async function GET(request: Request) {
     try {
       const supabase = await createClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) return NextResponse.redirect(`${origin}/latihan`);
+      if (!error) {
+        const response = NextResponse.redirect(`${origin}/latihan`);
+        response.cookies.set(FLASH_TOAST_COOKIE, "login_success", buildFlashCookieOptions(request));
+        return response;
+      }
       log("warn", "gagal menukar kode masuk", { route: "GET /auth/callback", error_name: error.name });
     } catch (error) {
       log("error", "gagal menukar kode masuk", {
@@ -22,5 +27,8 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/masuk?gagal=1`);
+  const flashKey = searchParams.get("error") === "access_denied" ? "login_cancelled" : "login_error";
+  const response = NextResponse.redirect(`${origin}/masuk?gagal=1`);
+  response.cookies.set(FLASH_TOAST_COOKIE, flashKey, buildFlashCookieOptions(request));
+  return response;
 }

@@ -18,7 +18,15 @@ async function request<T>(url: string, init: RequestInit): Promise<T> {
 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ApiError(data?.error?.message ?? "Permintaan gagal. Coba lagi.", data?.error?.code ?? null);
+    const statusFallback =
+      response.status === 413
+        ? "Ukuran data terlalu besar untuk dikirim."
+        : response.status === 429
+          ? "Terlalu banyak permintaan saat ini. Coba lagi sebentar lagi."
+          : response.status >= 500
+            ? "Layanan sedang mengalami kendala. Coba lagi sebentar lagi."
+            : "Permintaan gagal. Coba lagi.";
+    throw new ApiError(data?.error?.message ?? statusFallback, data?.error?.code ?? null);
   }
   return data as T;
 }
@@ -36,5 +44,57 @@ export const postJson = <T>(url: string, body: unknown, idempotencyKey?: string,
     body: JSON.stringify(body),
   });
 
-export const toApiError = (cause: unknown, fallback = "Terjadi kesalahan.") =>
-  cause instanceof ApiError ? cause : new ApiError(cause instanceof Error ? cause.message : fallback);
+function normalizeClientErrorMessage(error: Error, fallback: string): string {
+  if (error.name === "DeckError") return error.message;
+
+  const raw = error.message.trim();
+  if (!raw) return fallback;
+
+  const lower = raw.toLowerCase();
+  if (
+    lower.includes("failed to fetch") ||
+    lower.includes("networkerror") ||
+    lower.includes("load failed") ||
+    lower.includes("network request failed")
+  ) {
+    return "Koneksi internet terputus atau tidak stabil. Periksa jaringanmu lalu coba lagi.";
+  }
+
+  if (lower.includes("abort") || lower.includes("timeout") || lower.includes("timed out")) {
+    return "Permintaan memakan waktu terlalu lama. Coba lagi sebentar lagi.";
+  }
+
+  if (lower.includes("unexpected token") || lower.includes("json")) {
+    return fallback;
+  }
+
+  return raw;
+}
+
+export const toApiError = (cause: unknown, fallback = "Terjadi kesalahan. Coba lagi.") => {
+  if (cause instanceof ApiError) return cause;
+  if (cause instanceof Error) return new ApiError(normalizeClientErrorMessage(cause, fallback));
+  return new ApiError(fallback);
+};
+
+/** Menyusun judul dan detail toast error dari penyebab aktual tanpa pengulangan kalimat. */
+export function formatErrorToast(
+  headline: string,
+  cause: unknown,
+  fallback = "Terjadi kesalahan.",
+): { title: string; description?: string } {
+  const message = toApiError(cause, fallback).message.trim();
+  const cleanHeadline = headline.trim();
+  const stem = cleanHeadline.replace(/\.+$/, "").toLowerCase();
+  const lowerMessage = message.toLowerCase();
+
+  if (!message || message === "Terjadi kesalahan." || lowerMessage.startsWith(stem)) {
+    return {
+      title: message && message !== "Terjadi kesalahan." ? message : cleanHeadline,
+    };
+  }
+
+  return {
+    title: `${cleanHeadline.replace(/\.+$/, "")}: ${message}`,
+  };
+}

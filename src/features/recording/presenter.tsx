@@ -4,6 +4,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PresenterView } from "@/components/presenter-view";
+import { useToast } from "@/components/toast";
 import { pickMimeType, type AudioMime } from "@/features/recording/media";
 
 const GRACE_SEC = 180;
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function Presenter({ pdf, targetSec, stream, onFinish, onBack }: Props) {
+  const toast = useToast();
   const [slide, setSlide] = useState(1);
   const [elapsed, setElapsed] = useState(0);
   const [recording, setRecording] = useState(false);
@@ -50,23 +52,49 @@ export function Presenter({ pdf, targetSec, stream, onFinish, onBack }: Props) {
 
   function start() {
     const mime = pickMimeType();
-    if (!mime) return;
-    const chunks: Blob[] = [];
-    const instance = new MediaRecorder(stream, { mimeType: mime.full, audioBitsPerSecond: 32_000 });
-    instance.ondataavailable = (event) => chunks.push(event.data);
-    instance.onstop = () => {
-      // Henti otomatis bisa melewati batas beberapa ratus milidetik.
-      const durationMs = Math.min(Math.round(performance.now() - startedAt.current), MAX_DURATION_MS);
-      stream.getTracks().forEach((track) => track.stop());
-      onFinish({ blob: new Blob(chunks, { type: mime.base }), mime: mime.base, durationMs, slideEvents: events.current });
-    };
-    recorder.current = instance;
-    startedAt.current = performance.now();
-    // Rekaman selalu dimulai dari slide pertama, walau pengguna sempat melihat-lihat slide lain.
-    setSlide(1);
-    events.current = [{ slide_no: 1, offset_ms: 0 }];
-    instance.start(1000);
-    setRecording(true);
+    if (!mime) {
+      toast.error("Browser ini tidak mendukung perekaman audio.", {
+        id: "presenter-rec",
+        description: "Gunakan Chrome, Edge, atau Safari versi terbaru.",
+        dedupeKey: "presenter-unsupported",
+      });
+      return;
+    }
+
+    try {
+      const chunks: Blob[] = [];
+      const instance = new MediaRecorder(stream, { mimeType: mime.full, audioBitsPerSecond: 32_000 });
+      instance.ondataavailable = (event) => chunks.push(event.data);
+      instance.onerror = () => {
+        recorder.current = null;
+        setRecording(false);
+        toast.error("Perekaman presentasi terhenti.", {
+          id: "presenter-rec",
+          description: "Terjadi gangguan pada perangkat mikrofon. Kembali ke tes mikrofon lalu coba lagi.",
+          dedupeKey: "presenter-rec-error",
+        });
+      };
+      instance.onstop = () => {
+        // Henti otomatis bisa melewati batas beberapa ratus milidetik.
+        const durationMs = Math.min(Math.round(performance.now() - startedAt.current), MAX_DURATION_MS);
+        stream.getTracks().forEach((track) => track.stop());
+        onFinish({ blob: new Blob(chunks, { type: mime.base }), mime: mime.base, durationMs, slideEvents: events.current });
+      };
+      recorder.current = instance;
+      startedAt.current = performance.now();
+      // Rekaman selalu dimulai dari slide pertama, walau pengguna sempat melihat-lihat slide lain.
+      setSlide(1);
+      events.current = [{ slide_no: 1, offset_ms: 0 }];
+      instance.start(1000);
+      setRecording(true);
+    } catch {
+      setRecording(false);
+      toast.error("Gagal memulai rekaman presentasi.", {
+        id: "presenter-rec",
+        description: "Periksa akses mikrofon lalu coba kembali.",
+        dedupeKey: "presenter-start-error",
+      });
+    }
   }
 
   // Timer dan henti paksa pada target + 3 menit.
