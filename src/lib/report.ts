@@ -13,7 +13,7 @@ import { content, readabilityThresholds } from "@/lib/modules";
 import { getOwnedSession } from "@/lib/sessions";
 import type { AdminClient } from "@/lib/supabase/admin";
 import type { Json, SessionRow } from "@/lib/supabase/types";
-import { assertAiBudget, usageRecorder } from "@/lib/usage";
+import { hasAiBudget, usageRecorder } from "@/lib/usage";
 
 export const DISCLAIMER =
   "Skor ini umpan balik latihan, bukan penilaian resmi. Yang dinilai penyampaian, jawaban, dan bentuk slide, " +
@@ -177,24 +177,28 @@ export async function generateReport(db: AdminClient, userId: string, sessionId:
     .slice(0, MAX_PRIORITIES)
     .map((aspect) => aspect.aspect_id);
 
+  // Skor tidak bergantung pada AI. Gangguan layanan bisa dicoba lagi selama percobaan masih ada; bila sudah habis
+  // atau jawaban AI tidak terbaca, laporan tetap jadi dengan ringkasan kode agar latihan yang sudah selesai tidak buntu.
   let advice: AdviceResult | null = null;
-  await assertAiBudget(db, userId, sessionId, "advice");
-  try {
-    advice = await runAdvice({
-      modules,
-      total,
-      priority,
-      aspects: aspects.map((aspect) => aspectLine(aspect, evidence.get(aspect.aspect_id)!)).join("\n"),
-      examples: material.answered.flatMap((turn) => {
-        const example = (turn.evaluation as AnswerEvaluation | null)?.better_answer_example;
-        return example ? [{ question: turn.question_text, example }] : [];
-      }),
-      record: usageRecorder(db, userId, sessionId),
-    });
-  } catch (error) {
-    // Skor tidak bergantung pada AI; hanya jawaban yang tidak terbaca yang diganti ringkasan kode.
-    if (!(error instanceof InvalidOutputError)) throw error;
-    log("warn", "saran laporan gagal", { session_id: sessionId, code: error.code });
+  if (await hasAiBudget(db, userId, sessionId, "advice")) {
+    try {
+      advice = await runAdvice({
+        modules,
+        total,
+        priority,
+        aspects: aspects.map((aspect) => aspectLine(aspect, evidence.get(aspect.aspect_id)!)).join("\n"),
+        examples: material.answered.flatMap((turn) => {
+          const example = (turn.evaluation as AnswerEvaluation | null)?.better_answer_example;
+          return example ? [{ question: turn.question_text, example }] : [];
+        }),
+        record: usageRecorder(db, userId, sessionId),
+      });
+    } catch (error) {
+      if (!(error instanceof InvalidOutputError)) throw error;
+      log("warn", "saran laporan gagal", { session_id: sessionId, code: error.code });
+    }
+  } else {
+    log("warn", "batas saran laporan habis", { session_id: sessionId, code: "QUOTA_EXCEEDED" });
   }
 
   const owner = { session_id: sessionId, user_id: userId };

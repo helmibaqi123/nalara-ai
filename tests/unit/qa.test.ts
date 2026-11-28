@@ -9,10 +9,12 @@ import { GET as getReportRoute, POST as postReportRoute } from "@/app/api/v1/ses
 import { GET as practicesRoute } from "@/app/api/v1/practices/route";
 import { InvalidOutputError } from "@/lib/ai/llm";
 import { transcribe } from "@/lib/ai/stt";
+import { runAdvice } from "@/lib/ai/tasks/advice";
 import { runAnswerEval } from "@/lib/ai/tasks/answer-eval";
 import { requireUser } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { AI_BUDGET } from "@/lib/usage";
 
 import { memoryDb } from "../stubs/memory-db";
 
@@ -25,6 +27,10 @@ vi.mock("@/lib/ai/stt", async (original) => {
 vi.mock("@/lib/ai/tasks/answer-eval", async (original) => {
   const actual = await original<typeof import("@/lib/ai/tasks/answer-eval")>();
   return { ...actual, runAnswerEval: vi.fn(actual.runAnswerEval) };
+});
+vi.mock("@/lib/ai/tasks/advice", async (original) => {
+  const actual = await original<typeof import("@/lib/ai/tasks/advice")>();
+  return { ...actual, runAdvice: vi.fn(actual.runAdvice) };
 });
 
 const SESSION = "11111111-1111-4111-8111-111111111111";
@@ -159,6 +165,33 @@ describe("satu sesi utuh", () => {
 
     const again = await getReportRoute(request("GET"), context);
     expect(await again.json()).toEqual(report);
+  });
+
+  it("tetap membuat laporan dengan ringkasan kode bila percobaan saran sudah habis", async () => {
+    const state = await startQa();
+    await answer(state.current_turn.id);
+    expect((await endRoute(request("POST"), context)).status).toBe(200);
+
+    // Selama percobaan masih ada, gangguan layanan tetap bisa dicoba lagi.
+    vi.mocked(runAdvice).mockRejectedValueOnce(new AppError("UPSTREAM_FAILED", "gangguan"));
+    expect((await postReportRoute(request("POST"), context)).status).toBe(502);
+    expect(memory.tables.sessions[0].status).toBe("scoring");
+
+    memory.tables.api_usage = Array.from({ length: AI_BUDGET.advice }, () => ({
+      ...owned,
+      kind: "llm",
+      prompt_id: "advice",
+    }));
+    const response = await postReportRoute(request("POST"), context);
+    const report = await response.json();
+
+    expect(response.status).toBe(200);
+    // Batasnya tetap berlaku: layanan AI tidak dipanggil lagi.
+    expect(runAdvice).toHaveBeenCalledTimes(1);
+    expect(report.advice).toEqual([]);
+    expect(report.summary).toContain("Bagian terkuatmu");
+    expect(report.total_score).toBeGreaterThan(0);
+    expect(memory.tables.sessions[0].status).toBe("completed");
   });
 });
 
