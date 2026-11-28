@@ -1,6 +1,6 @@
 // Kontrak antara komponen tampilan (src/components) dan logika (src/features, src/lib).
 // Kedua sisi mengimpor tipe dari sini.
-import type { ReactNode, RefObject } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 
 import type { SlideMetric } from "@/lib/analysis/deck-metrics";
 import type { Enums } from "@/lib/supabase/types";
@@ -63,6 +63,8 @@ export type SessionFormViewProps = {
   onChange: (field: keyof SessionFormValues, value: string) => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
+  /** true = menekan tombol akan membuat latihan di server dan memakai 1 jatah. */
+  chargesQuota?: boolean;
 };
 
 export type Relevance = "sesuai" | "sebagian" | "tidak";
@@ -217,7 +219,12 @@ export type Practice = {
 export type PreviousAdvice = { attempt_number: number; total_score: number; items: { label: string; advice: string }[] };
 
 /** Tampil di atas form dan tes mikrofon saat mengulang latihan. previous null = belum ada laporan. */
-export type RepeatNoticeViewProps = { name: string; previous: PreviousAdvice | null };
+export type RepeatNoticeViewProps = {
+  name: string;
+  previous: PreviousAdvice | null;
+  /** Dipanggil saat tautan "Buat latihan baru" diklik, agar bisa meminta konfirmasi lebih dulu. */
+  onNewPractice?: (event: MouseEvent<HTMLAnchorElement>) => void;
+};
 
 export type HistoryViewProps = {
   /** Sudah disaring dan diurutkan (terakhir dilatih paling atas). */

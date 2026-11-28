@@ -3,12 +3,12 @@ import Link from "next/link";
 
 import type { RepeatNoticeViewProps } from "@/components/types";
 
-export function RepeatNoticeView({ name, previous }: RepeatNoticeViewProps) {
+export function RepeatNoticeView({ name, previous, onNewPractice }: RepeatNoticeViewProps) {
   return (
     <section aria-label="Mengulang latihan" className="flex flex-col gap-4">
       <p className="text-base text-ink">
         Mengulang <strong className="font-semibold break-words">{name}</strong>. Pengaturannya sama; unggah deck (boleh yang sudah diperbaiki).{" "}
-        <Link href="/latihan" className="font-semibold text-navy underline underline-offset-4">
+        <Link href="/latihan" onClick={onNewPractice} className="font-semibold text-navy underline underline-offset-4">
           Buat latihan baru
         </Link>{" "}
         bila ingin pengaturan lain.

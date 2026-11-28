@@ -92,6 +92,7 @@ export function SessionFormView({
   onChange,
   onFileChange,
   onSubmit,
+  chargesQuota = false,
 }: SessionFormViewProps) {
   const [dragging, setDragging] = useState(false);
   const allowed = eventTypes.find((e) => e.id === values.eventType)?.allowed_roles ?? [];
@@ -264,6 +265,9 @@ export function SessionFormView({
         {/* Di HP tombol menempel di bawah layar, dengan jumlah bagian yang sudah terisi. */}
         <div className="sticky bottom-0 z-10 -mx-(--page-gutter) flex flex-col gap-2 border-t border-warm-border bg-cream/95 px-(--page-gutter) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
           <p className="text-center text-sm font-semibold text-muted lg:hidden">{filled} dari 5 bagian terisi</p>
+          {chargesQuota && (
+            <p className="text-center text-sm font-medium text-balance text-ink">Menekan tombol ini memulai latihan dan memakai 1 jatahmu.</p>
+          )}
           <button
             type="submit"
             disabled={!canSubmit || busy}

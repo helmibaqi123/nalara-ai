@@ -7,7 +7,7 @@ import { MicTestView } from "@/components/mic-test-view";
 import { PracticeStepsView } from "@/components/practice-steps-view";
 import { PresenterView } from "@/components/presenter-view";
 import { SessionFormView } from "@/components/session-form-view";
-import { deckStaysLocked } from "@/features/practice/practice-flow";
+import { deckStaysLocked, leaveDescription } from "@/features/practice/practice-flow";
 import { micWarning } from "@/features/recording/mic-test";
 
 const noop = () => {};
@@ -74,25 +74,37 @@ describe("navigasi kembali antar tahapan latihan baru", () => {
   });
 
   it("memberikan keterangan singkat ketika form terkunci setelah sesi dibuat", () => {
-    const html = renderToStaticMarkup(
-      createElement(SessionFormView, {
-        eventTypes: [{ id: "lomba", label: "Lomba", allowed_roles: ["juri"] }],
-        roles: [{ id: "juri", label: "Juri lomba" }],
-        themes: [{ id: "teknik", label: "Teknik" }],
-        values: { eventType: "lomba", role: "juri", theme: "teknik", minutes: "5" },
-        locked: true,
-        busy: false,
-        canSubmit: true,
-        error: null,
-        fileName: "deck.pdf",
-        sampleHref: "/contoh-deck.pdf",
-        onUseSample: noop,
-        onChange: noop,
-        onFileChange: noop,
-        onSubmit: noop,
-      }),
-    );
+    const render = (chargesQuota: boolean) =>
+      renderToStaticMarkup(
+        createElement(SessionFormView, {
+          eventTypes: [{ id: "lomba", label: "Lomba", allowed_roles: ["juri"] }],
+          roles: [{ id: "juri", label: "Juri lomba" }],
+          themes: [{ id: "teknik", label: "Teknik" }],
+          values: { eventType: "lomba", role: "juri", theme: "teknik", minutes: "5" },
+          locked: true,
+          busy: false,
+          canSubmit: true,
+          error: null,
+          fileName: "deck.pdf",
+          sampleHref: "/contoh-deck.pdf",
+          onUseSample: noop,
+          onChange: noop,
+          onFileChange: noop,
+          onSubmit: noop,
+          chargesQuota,
+        }),
+      );
+    const html = render(false);
     expect(html).toContain("Pengaturan acara dan durasi sudah dikunci untuk sesi ini");
+
+    // Keterangan jatah hanya tampil sebelum latihan dibuat di server.
+    expect(html).not.toContain("memakai 1 jatahmu");
+    expect(render(true)).toContain("Menekan tombol ini memulai latihan dan memakai 1 jatahmu.");
+
+    // Dialog keluar menyebut jatah hanya bila jatah memang sudah terpakai.
+    expect(leaveDescription(false, false)).not.toMatch(/jatah/i);
+    expect(leaveDescription(true, false)).toBe("Jatahmu yang sudah terpakai tidak kembali, dan latihan ini tidak bisa dilanjutkan.");
+    expect(leaveDescription(true, true)).toBe("Latihan ini bisa hilang beserta jatahnya.");
   });
 
   it("menampilkan tombol aksi utama di DeckReviewView tanpa teks petunjuk tambahan", () => {

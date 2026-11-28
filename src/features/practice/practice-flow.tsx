@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 
 import { AnalyzingView } from "@/components/analyzing-view";
-import { useConfirm, useRegisterLeaveGuard } from "@/components/confirm/confirm-provider";
+import { useConfirm, useConfirmNavigation, useRegisterLeaveGuard } from "@/components/confirm/confirm-provider";
 import { DeckReviewView } from "@/components/deck-review-view";
 import { startNavigationProgress } from "@/components/loading";
 import { PracticeStepsView } from "@/components/practice-steps-view";
@@ -64,6 +64,16 @@ const SAMPLE_DECK = "contoh-deck.pdf";
  */
 export function deckStaysLocked(sessionStatus: string | null): boolean {
   return sessionStatus !== "deck_checked";
+}
+
+/**
+ * Isi dialog saat meninggalkan latihan. `started` = latihan sudah dibuat di server, jadi jatah sudah terpakai.
+ * Saat analisis berjalan, server mungkin tetap menyelesaikannya, sehingga kalimatnya tidak memastikan.
+ */
+export function leaveDescription(started: boolean, analyzing: boolean): string {
+  if (!started) return "Proses yang sedang berjalan tidak disimpan jika kamu keluar sekarang.";
+  if (analyzing) return "Latihan ini bisa hilang beserta jatahnya.";
+  return "Jatahmu yang sudah terpakai tidak kembali, dan latihan ini tidak bisa dilanjutkan.";
 }
 
 const BackArrow = () => (
@@ -138,29 +148,33 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     !navigatingToSession &&
     (busy || step === "present" || recording !== null || uploaded !== null || sessionId !== null || hasCheckedDeck);
 
+  // Tanya jawab ada di halaman sesi dan bisa dilanjutkan; semua tahap di halaman ini tidak bisa.
   const practiceLeaveGuard = useMemo(() => {
     if (!hasUnsavedProgress) return null;
-    if (step === "present" || recording !== null || uploaded !== null || busy) {
-      return {
-        title: "Tinggalkan sesi latihan?",
-        description:
-          "Rekaman presentasi atau proses yang sedang berjalan tidak disimpan jika kamu keluar sekarang.",
-        confirmLabel: "Tinggalkan halaman",
-        cancelLabel: "Tetap di sini",
-        tone: "danger" as const,
-      };
-    }
+    const active = step === "present" || recording !== null || uploaded !== null || busy;
     return {
-      title: "Tinggalkan persiapan latihan?",
-      description: sessionId
-        ? "Sesi latihan yang sudah dimulai beserta file deck PDF dan hasil pemeriksaannya tidak disimpan jika kamu keluar sebelum tanya jawab."
-        : "Hasil pemeriksaan deck PDF tidak disimpan jika kamu meninggalkan halaman ini.",
+      title: active ? "Tinggalkan sesi latihan?" : "Tinggalkan persiapan latihan?",
+      description: leaveDescription(sessionId !== null, busy && step === "analyze"),
       confirmLabel: "Tinggalkan halaman",
       cancelLabel: "Tetap di sini",
       tone: "danger" as const,
     };
   }, [busy, hasUnsavedProgress, recording, sessionId, step, uploaded]);
   useRegisterLeaveGuard(practiceLeaveGuard);
+  const { hasActiveLeaveGuard, confirmLeave } = useConfirmNavigation();
+
+  // Tautan "Buat latihan baru" juga meninggalkan latihan yang sedang berjalan, sama seperti menu navbar.
+  function openNewPractice(event: MouseEvent<HTMLAnchorElement>) {
+    // Klik dengan tombol pengubah membuka tab baru, sehingga halaman ini tidak ditinggalkan.
+    const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+    if (newTab || !hasActiveLeaveGuard()) return;
+    event.preventDefault();
+    void confirmLeave().then((ok) => {
+      if (!ok) return;
+      startNavigationProgress();
+      router.push("/latihan");
+    });
+  }
 
   useEffect(() => {
     if (!hasUnsavedProgress) return;
@@ -613,7 +627,9 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
         </div>
       )}
 
-      {repeat && (step === "form" || step === "mic") && <RepeatNoticeView name={repeat.name} previous={repeat.previous} />}
+      {repeat && (step === "form" || step === "mic") && (
+        <RepeatNoticeView name={repeat.name} previous={repeat.previous} onNewPractice={openNewPractice} />
+      )}
 
       {step === "form" && (
         <SessionFormView
@@ -631,6 +647,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
           onChange={changeField}
           onFileChange={(nextFile) => void changeFile(nextFile)}
           onSubmit={() => void checkDeck()}
+          chargesQuota={sessionId === null}
         />
       )}
 
