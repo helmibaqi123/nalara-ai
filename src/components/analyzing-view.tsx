@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/loading";
 import { IndeterminateBar } from "@/components/progress-bar";
 import type { AnalyzingViewProps } from "@/components/types";
 
@@ -14,10 +15,7 @@ export function AnalyzingView({ busy, error, canRetry, onRetry, onRecordAgain }:
     return (
       <section aria-labelledby="transisi-heading" className={CARD}>
         <span aria-hidden="true" className="grid size-20 place-items-center rounded-full bg-[#E8ECF5] text-navy">
-          <svg viewBox="0 0 24 24" className="size-9 animate-spin motion-reduce:animate-none">
-            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
-            <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+          <Spinner size="lg" />
         </span>
         <h1 id="transisi-heading" className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Presentasi selesai.

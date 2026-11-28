@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Spinner } from "@/components/loading";
 import type { DeckReviewViewProps, Relevance } from "@/components/types";
 
 type Props = DeckReviewViewProps & {
@@ -92,13 +93,15 @@ export function DeckReviewView({
         <button type="button" onClick={onReplaceDeck} disabled={busy} className={PRIMARY}>
           Ganti deck
         </button>
-        <button type="button" onClick={onContinue} disabled={busy} className={SECONDARY}>
-          Tetap lanjut
+        <button type="button" onClick={onContinue} disabled={busy} aria-busy={busy} className={`${SECONDARY} gap-2`}>
+          {busy && <Spinner size="sm" />}
+          <span>{busy ? "Memproses..." : "Tetap lanjut"}</span>
         </button>
       </>
     ) : (
       <>
-        <button type="button" onClick={onContinue} disabled={busy} className={PRIMARY}>
+        <button type="button" onClick={onContinue} disabled={busy} aria-busy={busy} className={PRIMARY}>
+          {busy && <Spinner size="sm" />}
           <span>{busy ? "Memproses..." : "Lanjut tes mikrofon"}</span>
           {!busy && <ArrowRight />}
         </button>

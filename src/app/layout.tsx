@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
 
 import { ConfirmProvider } from "@/components/confirm/confirm-provider";
+import { TopProgressBar } from "@/components/loading";
 import { ToastProvider } from "@/components/toast";
 
 import "./globals.css";
@@ -35,6 +37,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="id" className={`${bricolage.variable} ${jakarta.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh antialiased">
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
         <ToastProvider>
           <ConfirmProvider>{children}</ConfirmProvider>
         </ToastProvider>

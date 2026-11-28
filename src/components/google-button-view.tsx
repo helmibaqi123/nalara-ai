@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/loading";
 import type { GoogleButtonViewProps } from "@/components/types";
 
 function GoogleIcon() {
@@ -25,20 +26,6 @@ function GoogleIcon() {
   );
 }
 
-function Spinner() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5 shrink-0 animate-spin">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
-      <path
-        d="M21 12a9 9 0 0 0-9-9"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function GoogleButtonView({ busy, failed, onSignIn }: GoogleButtonViewProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -51,7 +38,7 @@ export function GoogleButtonView({ busy, failed, onSignIn }: GoogleButtonViewPro
       >
         {busy ? (
           <>
-            <Spinner />
+            <Spinner size="md" />
             <span>Menghubungkan...</span>
           </>
         ) : (
