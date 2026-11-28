@@ -41,7 +41,6 @@ export function LandingNavbar() {
 
           const darkTargets = [
             "[aria-labelledby='judul-hero']",
-            "#yang-diukur > div > div",
           ];
 
           const overDark = darkTargets.some((selector) => {
