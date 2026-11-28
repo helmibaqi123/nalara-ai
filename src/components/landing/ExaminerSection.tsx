@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 
 import { LandingIcon } from "./LandingIcon";
 import { ScrollReveal } from "./ScrollReveal";
@@ -14,8 +14,18 @@ const examiners = [
 ] as const;
 
 const ORBIT_DURATION_MS = 560;
+const AUTOPLAY_INTERVAL_MS = 4000;
 const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 3.6);
 const fix4 = (n: number) => Number(n.toFixed(4));
+
+function subscribeReducedMotion(onStoreChange: () => void) {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+const getReducedMotionSnapshot = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const getReducedMotionServerSnapshot = () => false;
 
 /** Bungkus sudut ke rentang [-π, π] agar interpolasi selalu lewat lintasan terdekat. */
 function wrapAngle(rad: number): number {
@@ -29,15 +39,50 @@ export function ExaminerSection() {
   const [targetStep, setTargetStep] = useState(0);
   const [orbit, setOrbit] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [inViewport, setInViewport] = useState(false);
+
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
 
   const orbitRef = useRef(0);
   const dragOriginX = useRef<number | null>(null);
   const dragOriginOrbit = useRef(0);
   const dragDeltaX = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const total = examiners.length;
   const activeIndex = ((targetStep % total) + total) % total;
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof window.IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setInViewport(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInViewport(entry.isIntersecting),
+      { threshold: 0.15 },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const isAutoplayPaused = hoveredCard !== null || dragging || !inViewport || prefersReducedMotion;
+
+  useEffect(() => {
+    if (isAutoplayPaused) return;
+    const timer = window.setTimeout(() => {
+      setTargetStep((prev) => prev + 1);
+    }, AUTOPLAY_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [targetStep, isAutoplayPaused]);
 
   useEffect(() => {
     if (dragging) return;
@@ -133,6 +178,7 @@ export function ExaminerSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="pilih-penguji"
       className={`${styles.container} ${styles.section} ${styles.examinerSection}`}
       aria-labelledby="judul-penguji"
@@ -201,6 +247,8 @@ export function ExaminerSection() {
                       aria-roledescription="slide"
                       aria-label={`${index + 1} dari ${total}: ${examiner.title}`}
                       aria-hidden={!isFront && opacity < 0.2 ? true : undefined}
+                      onMouseEnter={() => setHoveredCard(index)}
+                      onMouseLeave={() => setHoveredCard((prev) => (prev === index ? null : prev))}
                       onClick={
                         sideClickable
                           ? () => {
