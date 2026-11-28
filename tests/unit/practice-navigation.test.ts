@@ -7,12 +7,19 @@ import { MicTestView } from "@/components/mic-test-view";
 import { PracticeStepsView } from "@/components/practice-steps-view";
 import { PresenterView } from "@/components/presenter-view";
 import { SessionFormView } from "@/components/session-form-view";
+import { deckStaysLocked } from "@/features/practice/practice-flow";
 import { micWarning } from "@/features/recording/mic-test";
 
 const noop = () => {};
 
 describe("navigasi kembali antar tahapan latihan baru", () => {
-  it("tidak menawarkan langkah di bawah batas setelah deck terkunci", () => {
+  it("mengunci deck hanya bila server menolak ganti deck, dan tidak menawarkan langkah di bawah batas", () => {
+    // Rekaman tidak terbaca: server mengembalikan sesi ke deck_checked, jadi deck boleh diganti.
+    expect(deckStaysLocked("deck_checked")).toBe(false);
+    expect(deckStaysLocked("failed")).toBe(true);
+    expect(deckStaysLocked("analyzing_presentation")).toBe(true);
+    expect(deckStaysLocked(null)).toBe(true);
+
     const html = renderToStaticMarkup(
       createElement(PracticeStepsView, { current: 4, reachable: 2, minReachable: 2, onSelect: noop }),
     );

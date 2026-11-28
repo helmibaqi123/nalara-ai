@@ -14,7 +14,7 @@ import { useToast } from "@/components/toast";
 import type { PreviousAdvice, SessionFormValues } from "@/components/types";
 import { UploadView } from "@/components/upload-view";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
-import { ApiError, formatErrorToast, postJson, toApiError } from "@/features/practice/api";
+import { ApiError, formatErrorToast, getJson, postJson, toApiError } from "@/features/practice/api";
 import { MicTest } from "@/features/recording/mic-test";
 import { Presenter, type Recording, type SlideEvent } from "@/features/recording/presenter";
 import type { SlideMetric } from "@/lib/analysis/deck-metrics";
@@ -57,6 +57,14 @@ type DeckReview = {
 
 // Dibuat oleh scripts/buat-deck-contoh.mjs.
 const SAMPLE_DECK = "contoh-deck.pdf";
+
+/**
+ * Setelah analisis gagal, server hanya menerima ganti deck bila sesi dikembalikan ke "deck_checked"
+ * (mis. suara rekaman tidak terbaca). Status lain, atau status yang tidak diketahui, membuat deck tetap terkunci.
+ */
+export function deckStaysLocked(sessionStatus: string | null): boolean {
+  return sessionStatus !== "deck_checked";
+}
 
 const BackArrow = () => (
   <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
@@ -398,6 +406,9 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
         id: "practice-upload",
         dismissible: true,
       });
+      // Tanyakan ke server, jangan menebak dari jenis galatnya.
+      const session = await getJson<{ status: string }>(`/api/v1/sessions/${sessionId}`).catch(() => null);
+      setDeckLocked(deckStaysLocked(session?.status ?? null));
     }
     busyRef.current = false;
     setBusy(false);
