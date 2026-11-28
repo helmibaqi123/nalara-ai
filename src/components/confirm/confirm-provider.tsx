@@ -3,7 +3,17 @@
 // Modal konfirmasi berdesain (pengganti window.confirm). Gaya dari dialog desain frontend
 // (DeleteSessionDialog / FinishPresentationDialog); di HP tampil sebagai lembar dari bawah.
 // Pemakaian: const confirm = useConfirm(); if (!(await confirm({ ... }))) return;
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type ConfirmOptions = {
   title: string;
@@ -14,14 +24,63 @@ export type ConfirmOptions = {
   tone?: "default" | "danger";
 };
 
-type Pending = ConfirmOptions & { resolve: (value: boolean) => void };
+export type LeaveGuardPrompt = {
+  title: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  tone?: "default" | "danger";
+};
+
+type Pending = ConfirmOptions;
+
+type LeaveGuardApi = {
+  setGuard: (id: string, prompt: LeaveGuardPrompt | null) => void;
+  hasActiveGuard: () => boolean;
+  confirmLeave: () => Promise<boolean>;
+};
 
 const ConfirmContext = createContext<((options: ConfirmOptions) => Promise<boolean>) | null>(null);
+const LeaveGuardContext = createContext<LeaveGuardApi | null>(null);
 
 export function useConfirm() {
   const confirm = useContext(ConfirmContext);
   if (!confirm) throw new Error("useConfirm harus dipakai di dalam ConfirmProvider.");
   return confirm;
+}
+
+/** Mendaftarkan dialog konfirmasi saat pengguna hendak meninggalkan halaman dengan progres yang belum selesai. */
+export function useRegisterLeaveGuard(prompt: LeaveGuardPrompt | null) {
+  const api = useContext(LeaveGuardContext);
+  const id = useId();
+
+  useEffect(() => {
+    if (!api) return;
+    api.setGuard(id, prompt);
+    return () => {
+      api.setGuard(id, null);
+    };
+  }, [api, id, prompt]);
+}
+
+const NOOP_LEAVE_NAVIGATION = {
+  hasActiveLeaveGuard: () => false,
+  confirmLeave: async () => true,
+};
+
+/** Memeriksa dan meminta konfirmasi jika ada progres aktif sebelum navigasi antarrute. */
+export function useConfirmNavigation() {
+  const api = useContext(LeaveGuardContext);
+  return useMemo(
+    () =>
+      api
+        ? {
+            hasActiveLeaveGuard: api.hasActiveGuard,
+            confirmLeave: api.confirmLeave,
+          }
+        : NOOP_LEAVE_NAVIGATION,
+    [api],
+  );
 }
 
 function ConfirmDialog({ pending, onClose }: { pending: Pending; onClose: (value: boolean) => void }) {
@@ -132,29 +191,56 @@ function ConfirmDialog({ pending, onClose }: { pending: Pending; onClose: (value
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
+  const resolverRef = useRef<((value: boolean) => void) | null>(null);
+  const guardsRef = useRef<Map<string, LeaveGuardPrompt>>(new Map());
 
   const confirm = useCallback(
     (options: ConfirmOptions) =>
       new Promise<boolean>((resolve) => {
-        setPending((current) => {
-          current?.resolve(false);
-          return { ...options, resolve };
-        });
+        const previous = resolverRef.current;
+        resolverRef.current = resolve;
+        previous?.(false);
+        setPending(options);
       }),
     [],
   );
 
   const close = useCallback((value: boolean) => {
-    setPending((current) => {
-      current?.resolve(value);
-      return null;
-    });
+    const resolve = resolverRef.current;
+    resolverRef.current = null;
+    setPending(null);
+    resolve?.(value);
   }, []);
+
+  const leaveGuardApi = useMemo<LeaveGuardApi>(
+    () => ({
+      setGuard: (id, prompt) => {
+        if (prompt) guardsRef.current.set(id, prompt);
+        else guardsRef.current.delete(id);
+      },
+      hasActiveGuard: () => guardsRef.current.size > 0,
+      confirmLeave: async () => {
+        const entries = Array.from(guardsRef.current.values());
+        const active = entries[entries.length - 1];
+        if (!active) return true;
+        return confirm({
+          title: active.title,
+          description: active.description,
+          confirmLabel: active.confirmLabel ?? "Tinggalkan halaman",
+          cancelLabel: active.cancelLabel ?? "Tetap di sini",
+          tone: active.tone ?? "danger",
+        });
+      },
+    }),
+    [confirm],
+  );
 
   return (
     <ConfirmContext.Provider value={confirm}>
-      {children}
-      {pending && <ConfirmDialog pending={pending} onClose={close} />}
+      <LeaveGuardContext.Provider value={leaveGuardApi}>
+        {children}
+        {pending && <ConfirmDialog pending={pending} onClose={close} />}
+      </LeaveGuardContext.Provider>
     </ConfirmContext.Provider>
   );
 }

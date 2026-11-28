@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AnalyzingView } from "@/components/analyzing-view";
+import { useConfirm, useRegisterLeaveGuard } from "@/components/confirm/confirm-provider";
 import { DeckReviewView } from "@/components/deck-review-view";
+import { startNavigationProgress } from "@/components/loading";
 import { PracticeStepsView } from "@/components/practice-steps-view";
 import { RepeatNoticeView } from "@/components/repeat-notice-view";
 import { SessionFormView } from "@/components/session-form-view";
@@ -12,7 +14,7 @@ import { useToast } from "@/components/toast";
 import type { PreviousAdvice, SessionFormValues } from "@/components/types";
 import { UploadView } from "@/components/upload-view";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
-import { ApiError, postJson } from "@/features/practice/api";
+import { ApiError, formatErrorToast, postJson, toApiError } from "@/features/practice/api";
 import { MicTest } from "@/features/recording/mic-test";
 import { Presenter, type Recording, type SlideEvent } from "@/features/recording/presenter";
 import type { SlideMetric } from "@/lib/analysis/deck-metrics";
@@ -73,6 +75,7 @@ const NAV_LINK =
 
 export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, readability, repeat }: Props) {
   const router = useRouter();
+  const confirm = useConfirm();
   const toast = useToast();
   const [step, setStep] = useState<Step>("form");
   const [furthestStep, setFurthestStep] = useState(0);
@@ -99,15 +102,69 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
   const [recording, setRecording] = useState<Recording | null>(null);
   const [uploaded, setUploaded] = useState<{ id: string; events: SlideEvent[]; key: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [navigatingToSession, setNavigatingToSession] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const busyRef = useRef(false);
+  const dialogLockRef = useRef(false);
   const deckRequest = useRef<{ hash: string; key: string } | null>(null);
+  const loadingToastId = useRef<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (loadingToastId.current) {
+        toast.dismiss(loadingToastId.current);
+      }
+    },
+    [toast],
+  );
 
   const duration = Number(minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
   const ready = Boolean(eventType && role && theme && durationValid && file);
 
-  const fail = (cause: unknown, fallback = "Terjadi kesalahan.") =>
-    setError(cause instanceof ApiError ? cause : new ApiError(cause instanceof Error ? cause.message : fallback));
+  const hasCheckedDeck = Boolean(deck && review);
+  const hasUnsavedProgress =
+    !navigatingToSession &&
+    (busy || step === "present" || recording !== null || uploaded !== null || sessionId !== null || hasCheckedDeck);
+
+  const practiceLeaveGuard = useMemo(() => {
+    if (!hasUnsavedProgress) return null;
+    if (step === "present" || recording !== null || uploaded !== null || busy) {
+      return {
+        title: "Tinggalkan sesi latihan?",
+        description:
+          "Rekaman presentasi atau proses yang sedang berjalan tidak disimpan jika kamu keluar sekarang.",
+        confirmLabel: "Tinggalkan halaman",
+        cancelLabel: "Tetap di sini",
+        tone: "danger" as const,
+      };
+    }
+    return {
+      title: "Tinggalkan persiapan latihan?",
+      description: sessionId
+        ? "Sesi latihan yang sudah dimulai beserta file deck PDF dan hasil pemeriksaannya tidak disimpan jika kamu keluar sebelum tanya jawab."
+        : "Hasil pemeriksaan deck PDF tidak disimpan jika kamu meninggalkan halaman ini.",
+      confirmLabel: "Tinggalkan halaman",
+      cancelLabel: "Tetap di sini",
+      tone: "danger" as const,
+    };
+  }, [busy, hasUnsavedProgress, recording, sessionId, step, uploaded]);
+  useRegisterLeaveGuard(practiceLeaveGuard);
+
+  useEffect(() => {
+    if (!hasUnsavedProgress) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsavedProgress]);
+
+  const fail = (cause: unknown, fallback = "Terjadi kesalahan.") => {
+    const apiError = toApiError(cause, fallback);
+    setError(apiError);
+    return apiError;
+  };
 
   function chooseEventType(id: string) {
     setEventType(id);
@@ -122,7 +179,36 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     else setMinutes(value);
   }
 
-  function changeFile(nextFile: File | null) {
+  async function confirmReplaceCheckedDeck(): Promise<boolean> {
+    if (!deck && !review) return true;
+    if (dialogLockRef.current) return false;
+    dialogLockRef.current = true;
+    try {
+      return await confirm({
+        title: "Ganti deck PDF?",
+        description:
+          "Hasil pemeriksaan deck sebelumnya akan dihapus dan file baru perlu diperiksa ulang. Pengaturan sesi tetap dipertahankan.",
+        confirmLabel: "Ganti deck",
+        cancelLabel: "Pertahankan deck",
+      });
+    } finally {
+      dialogLockRef.current = false;
+    }
+  }
+
+  async function changeFile(nextFile: File | null) {
+    if (busyRef.current) return;
+    if (!nextFile) {
+      if (!(await confirmReplaceCheckedDeck())) return;
+      setError(null);
+      setFile(null);
+      setDeck(null);
+      setReview(null);
+      setFurthestStep(0);
+      return;
+    }
+
+    if (!(await confirmReplaceCheckedDeck())) return;
     setError(null);
     setFile(nextFile);
     setDeck(null);
@@ -131,6 +217,11 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
   }
 
   async function loadSampleDeck() {
+    if (busyRef.current) return;
+    if (!(await confirmReplaceCheckedDeck())) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     setError(null);
     try {
       const response = await fetch(`/${SAMPLE_DECK}`);
@@ -139,16 +230,37 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       setDeck(null);
       setReview(null);
       setFurthestStep(0);
-      toast.success("Deck contoh dipilih.", { duration: 3500, dedupeKey: "deck-contoh" });
+      toast.success("Deck contoh dipilih.", {
+        id: "sample-deck",
+        description: "File contoh-deck.pdf siap diperiksa.",
+        duration: 3500,
+        dedupeKey: "deck-contoh",
+      });
     } catch (cause) {
-      fail(cause, "Deck contoh tidak bisa dimuat.");
+      const apiError = fail(cause, "Deck contoh tidak bisa dimuat.");
+      toast.error(formatErrorToast("Deck contoh tidak bisa dimuat.", apiError).title, {
+        id: "sample-deck",
+        dedupeKey: "deck-contoh-error",
+      });
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
   }
 
   async function checkDeck() {
-    if (!ready || !file) return;
+    if (busyRef.current || !ready || !file) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
+    loadingToastId.current = "deck-check";
+    toast.info("Memeriksa deck PDF...", {
+      id: "deck-check",
+      description: "Membaca slide dan menyiapkan pemeriksaan awal.",
+      duration: null,
+      dismissible: false,
+    });
+
     try {
       // PDF diperiksa dulu di browser agar file yang salah tidak memakai kuota sesi.
       const extracted = await extractDeck(file, referenceHeight);
@@ -173,37 +285,90 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       );
       // Pemeriksaan berikutnya (termasuk setelah AI gagal) dihitung sebagai permintaan baru.
       deckRequest.current = null;
+      loadingToastId.current = null;
       setDeck(extracted);
       setReview(result);
       setFurthestStep((prev) => Math.max(prev, 1));
       setStep("review");
+
+      if (result.status === "failed") {
+        toast.warning("Penilaian AI untuk deck belum tersedia.", {
+          id: "deck-check",
+          description: "Metrik keterbacaan slide tetap dianalisis dan kamu bisa lanjut latihan.",
+          duration: 7000,
+          dismissible: true,
+        });
+      } else if (result.relevance === "tidak") {
+        toast.warning("Deck kurang sesuai dengan pilihanmu.", {
+          id: "deck-check",
+          description: result.relevance_reason ?? "Periksa hasil cek deck sebelum lanjut atau ganti deck.",
+          duration: 7000,
+          dismissible: true,
+        });
+      } else {
+        toast.success("Pemeriksaan deck selesai.", {
+          id: "deck-check",
+          description:
+            result.relevance === "sebagian"
+              ? "Deck cukup sesuai. Cek ringkasan kesiapan slide."
+              : "Deck siap digunakan untuk sesi latihan.",
+          duration: 5000,
+          dismissible: true,
+        });
+      }
     } catch (cause) {
-      fail(cause);
+      loadingToastId.current = null;
+      const apiError = fail(cause);
+      toast.error(formatErrorToast("Pemeriksaan deck gagal.", apiError).title, {
+        id: "deck-check",
+        dismissible: true,
+      });
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function continueFromReview() {
+    if (busyRef.current) return;
     setError(null);
     if (review?.relevance === "tidak") {
+      busyRef.current = true;
       setBusy(true);
       try {
         await postJson(`/api/v1/sessions/${sessionId}/deck/override`, {});
       } catch (cause) {
-        fail(cause);
+        const apiError = fail(cause);
+        toast.error(formatErrorToast("Gagal melanjutkan ke tes mikrofon.", apiError).title, {
+          id: "deck-override",
+          dedupeKey: "deck-override-error",
+        });
+        busyRef.current = false;
         setBusy(false);
         return;
       }
+      busyRef.current = false;
       setBusy(false);
     }
     setFurthestStep((prev) => Math.max(prev, 2));
     setStep("mic");
   }
 
-  async function analyze(target: { id: string; events: SlideEvent[]; key: string }) {
+  async function analyze(target: { id: string; events: SlideEvent[]; key: string }, fromUpload = false) {
+    if (!fromUpload) {
+      if (busyRef.current) return;
+      busyRef.current = true;
+    }
     setStep("analyze");
     setBusy(true);
     setError(null);
+    loadingToastId.current = "practice-upload";
+    toast.info("Menganalisis rekaman presentasi...", {
+      id: "practice-upload",
+      description: "Menyusun transkrip dan menyiapkan pertanyaan penguji.",
+      duration: null,
+      dismissible: false,
+    });
     try {
       await postJson(
         `/api/v1/sessions/${sessionId}/presentation`,
@@ -211,18 +376,41 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
         target.key,
       );
       // Tanya jawab dan laporan ada di halaman sesi; tetap "sibuk" sampai berpindah.
-      toast.success("Analisis selesai. Saatnya tanya jawab.", { duration: 5000 });
+      loadingToastId.current = null;
+      toast.success("Analisis selesai. Saatnya tanya jawab.", {
+        id: "practice-upload",
+        description: "Rekaman berhasil diproses.",
+        duration: 5000,
+        dismissible: true,
+      });
+      setNavigatingToSession(true);
+      startNavigationProgress();
       router.push(`/sesi/${sessionId}`);
       return;
     } catch (cause) {
-      fail(cause);
+      loadingToastId.current = null;
+      const apiError = fail(cause);
+      toast.error(formatErrorToast("Analisis presentasi gagal.", apiError).title, {
+        id: "practice-upload",
+        dismissible: true,
+      });
     }
+    busyRef.current = false;
     setBusy(false);
   }
 
   async function upload(result: Recording) {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
+    loadingToastId.current = "practice-upload";
+    toast.info("Mengunggah rekaman presentasi...", {
+      id: "practice-upload",
+      description: "Mohon tunggu sampai unggahan ke server selesai.",
+      duration: null,
+      dismissible: false,
+    });
     try {
       const target = await postJson<{ recording_id: string; path: string; token: string }>(
         `/api/v1/sessions/${sessionId}/recordings`,
@@ -231,15 +419,28 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       const { error: uploadError } = await createClient()
         .storage.from("audio")
         .uploadToSignedUrl(target.path, target.token, result.blob, { contentType: result.mime });
-      if (uploadError) throw new ApiError("Unggah rekaman gagal. Coba lagi.");
+      if (uploadError) {
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        throw new ApiError(
+          offline
+            ? "Koneksi terputus saat mengunggah rekaman. Periksa jaringan lalu coba unggah lagi."
+            : "Unggah rekaman gagal. Tekan Coba unggah lagi tanpa perlu merekam ulang.",
+        );
+      }
 
       const next = { id: target.recording_id, events: result.slideEvents, key: crypto.randomUUID() };
       setUploaded(next);
-      await analyze(next);
+      await analyze(next, true);
       return;
     } catch (cause) {
-      fail(cause, "Unggah rekaman gagal.");
+      loadingToastId.current = null;
+      const apiError = fail(cause, "Unggah rekaman gagal.");
+      toast.error(formatErrorToast("Unggah rekaman gagal.", apiError).title, {
+        id: "practice-upload",
+        dismissible: true,
+      });
     }
+    busyRef.current = false;
     setBusy(false);
   }
 
@@ -247,6 +448,11 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     setStream(null);
     if (result.durationMs < 1000) {
       setError(new ApiError("Rekaman terlalu singkat. Rekam ulang."));
+      toast.warning("Rekaman terlalu singkat.", {
+        id: "practice-upload",
+        description: "Rekaman presentasi minimal 1 detik. Silakan rekam ulang.",
+        dedupeKey: "recording-too-short",
+      });
       setStep("mic");
       return;
     }
@@ -262,7 +468,24 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     setStep("mic");
   }
 
-  function recordAgain() {
+  async function recordAgain() {
+    if (busyRef.current || dialogLockRef.current) return;
+    if (recording !== null || uploaded !== null) {
+      dialogLockRef.current = true;
+      let confirmed = false;
+      try {
+        confirmed = await confirm({
+          title: "Rekam ulang presentasi?",
+          description: "Rekaman presentasi yang sudah ada akan dihapus dan kamu harus memulai rekaman dari awal.",
+          confirmLabel: "Ya, rekam ulang",
+          cancelLabel: "Pertahankan rekaman",
+          tone: "danger",
+        });
+      } finally {
+        dialogLockRef.current = false;
+      }
+      if (!confirmed) return;
+    }
     setError(null);
     setRecording(null);
     setUploaded(null);
@@ -274,7 +497,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     setError(null);
 
     if (step === "upload" || step === "analyze") {
-      if (index === 2) recordAgain();
+      if (index === 2) void recordAgain();
       return;
     }
 
@@ -342,7 +565,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
               )}
 
               {(step === "upload" || step === "analyze") && !busy && (
-                <button type="button" onClick={recordAgain} className={`${NAV_LINK} -ml-3`}>
+                <button type="button" onClick={() => void recordAgain()} className={`${NAV_LINK} -ml-3`}>
                   <BackArrow />
                   <span>Kembali ke tes mikrofon</span>
                 </button>
@@ -383,7 +606,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
           sampleHref={`/${SAMPLE_DECK}`}
           onUseSample={() => void loadSampleDeck()}
           onChange={changeField}
-          onFileChange={changeFile}
+          onFileChange={(nextFile) => void changeFile(nextFile)}
           onSubmit={() => void checkDeck()}
         />
       )}
@@ -436,7 +659,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
           error={message}
           canRetry={uploaded !== null && error?.code !== "AUDIO_MISSING"}
           onRetry={() => uploaded && void analyze(uploaded)}
-          onRecordAgain={recordAgain}
+          onRecordAgain={() => void recordAgain()}
         />
       )}
     </div>

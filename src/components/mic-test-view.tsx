@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "@/components/loading";
 import { ExaminerOrb, type OrbMood } from "@/components/qa/examiner-orb";
 import type { MicTestViewProps } from "@/components/types";
 
@@ -37,7 +38,7 @@ function ErrorBanner({ children }: { children: string }) {
   );
 }
 
-export function MicTestView({ status, level, error, onStart, onContinue }: MicTestViewProps) {
+export function MicTestView({ status, level, starting = false, error, onStart, onContinue }: MicTestViewProps) {
   const category: AudioLevelCategory =
     status === "detected" ? (level < 0.22 ? "low" : level > 0.85 ? "high" : "ok") : "none";
 
@@ -108,8 +109,15 @@ export function MicTestView({ status, level, error, onStart, onContinue }: MicTe
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-6">
         {idle ? (
-          <button type="button" onClick={onStart} className={PRIMARY}>
-            Aktifkan mikrofon
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={starting}
+            aria-busy={starting}
+            className={`${PRIMARY} gap-2`}
+          >
+            {starting && <Spinner size="sm" />}
+            <span>{starting ? "Menyiapkan mikrofon..." : "Aktifkan mikrofon"}</span>
           </button>
         ) : (
           <button type="button" onClick={onContinue} disabled={status !== "detected"} className={PRIMARY}>

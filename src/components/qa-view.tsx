@@ -34,6 +34,7 @@ export function QaView({
   questionText,
   isFollowup,
   phase,
+  busy = false,
   elapsedMs,
   maxMs,
   error,
@@ -48,6 +49,7 @@ export function QaView({
 }: Props) {
   const isThinking = phase === "thinking";
   const isRecording = phase === "recording";
+  const isLocked = isThinking || busy;
   const idle = phase === "speaking" || phase === "ready";
   const minutes = Math.round(maxMs / 60_000);
   const warning = isRecording && maxMs - elapsedMs <= warningMs;
@@ -91,7 +93,12 @@ export function QaView({
           </h1>
 
           {idle && (
-            <button type="button" onClick={onReplay} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-navy transition hover:bg-warm-border/40">
+            <button
+              type="button"
+              onClick={onReplay}
+              disabled={isLocked}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-navy transition hover:bg-warm-border/40 disabled:cursor-not-allowed disabled:opacity-50"
+            >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
                 <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
                 <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -131,13 +138,14 @@ export function QaView({
                 <button
                   type="button"
                   onClick={onStartAnswer}
-                  disabled={isThinking}
+                  disabled={isLocked}
+                  aria-busy={isLocked}
                   aria-label="Mulai jawab"
-                  className="flex size-20 items-center justify-center rounded-full bg-navy text-white shadow-[0_10px_26px_rgba(59,81,131,0.28)] transition duration-150 hover:scale-105 hover:bg-navy-dark active:scale-[0.97] disabled:bg-[#C5CAD6] disabled:shadow-none sm:size-[4.5rem]"
+                  className="flex size-20 items-center justify-center rounded-full bg-navy text-white shadow-[0_10px_26px_rgba(59,81,131,0.28)] transition duration-150 hover:scale-105 hover:bg-navy-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#C5CAD6] disabled:shadow-none sm:size-[4.5rem]"
                 >
                   <MicIcon />
                 </button>
-                <span className={`text-base font-semibold ${isThinking ? "text-muted" : "text-ink"}`}>Mulai jawab</span>
+                <span className={`text-base font-semibold ${isLocked ? "text-muted" : "text-ink"}`}>Mulai jawab</span>
               </>
             )}
           </div>
@@ -151,12 +159,12 @@ export function QaView({
           {idle && (canResend || answeredCount > 0 || isFollowup) && (
             <div className="flex flex-wrap items-center justify-center gap-3">
               {canResend && (
-                <button type="button" onClick={onResend} className={SECONDARY}>
+                <button type="button" onClick={onResend} disabled={isLocked} className={SECONDARY}>
                   Kirim ulang jawaban terakhir
                 </button>
               )}
               {(answeredCount > 0 || isFollowup) && (
-                <button type="button" onClick={onEnd} className={SECONDARY}>
+                <button type="button" onClick={onEnd} disabled={isLocked} className={SECONDARY}>
                   Akhiri tanya jawab
                 </button>
               )}

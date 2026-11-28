@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import { Spinner } from "@/components/loading";
 import { PageTitleView } from "@/components/page-title-view";
 import type { Option, SessionFormViewProps } from "@/components/types";
 
@@ -185,18 +186,18 @@ export function SessionFormView({
           <label
             onDragOver={(e) => {
               e.preventDefault();
-              if (!settingsComplete) return;
+              if (!settingsComplete || busy) return;
               setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
-              if (!settingsComplete) return;
+              if (!settingsComplete || busy) return;
               onFileChange(e.dataTransfer.files[0] ?? null);
             }}
             className={`flex flex-col items-center justify-center gap-1 rounded-[24px] border-[1.5px] px-6 py-6 text-center transition ${
-              !settingsComplete ? "min-h-32 cursor-not-allowed border-dashed border-warm-border/80 bg-cream/40 text-muted" : dragging ? "min-h-32 cursor-pointer border-navy bg-navy-tint" : fileName ? "cursor-pointer border-warm-border bg-cream" : "min-h-32 cursor-pointer border-dashed border-warm-border hover:bg-cream"
+              !settingsComplete ? "min-h-32 cursor-not-allowed border-dashed border-warm-border/80 bg-cream/40 text-muted" : busy ? "cursor-wait border-warm-border bg-cream/60" : dragging ? "min-h-32 cursor-pointer border-navy bg-navy-tint" : fileName ? "cursor-pointer border-warm-border bg-cream" : "min-h-32 cursor-pointer border-dashed border-warm-border hover:bg-cream"
             }`}
           >
             {fileName ? (
@@ -220,14 +221,20 @@ export function SessionFormView({
               id="f-deck"
               type="file"
               accept="application/pdf,.pdf"
+              disabled={busy}
               className="sr-only"
-              onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                onFileChange(e.target.files?.[0] ?? null);
+                // Kosongkan value agar file yang sama bisa dipilih ulang jika konfirmasi ganti deck dibatalkan.
+                e.currentTarget.value = "";
+              }}
             />
           </label>
 
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
+              disabled={busy}
               onClick={onUseSample}
               className="press inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy px-5 text-sm font-semibold text-navy hover:bg-navy-tint disabled:cursor-not-allowed disabled:border-warm-border disabled:text-muted disabled:hover:bg-transparent"
             >
@@ -263,12 +270,7 @@ export function SessionFormView({
             aria-busy={busy}
             className="press inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-navy text-base font-semibold text-white hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-[#E3DDD0] disabled:text-muted"
           >
-            {busy && (
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5 animate-spin">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" />
-                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
-            )}
+            {busy && <Spinner size="md" />}
             {busy ? "Memeriksa deck..." : "Periksa deck"}
           </button>
         </div>

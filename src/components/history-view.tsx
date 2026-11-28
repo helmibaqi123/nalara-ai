@@ -3,6 +3,7 @@
 // Riwayat per latihan. Gaya kartu dan isian dari desain frontend; isi dan aturan mengikuti main (PRD §4a).
 import Link from "next/link";
 
+import { HistoryListSkeleton } from "@/components/loading";
 import { PageTitleView } from "@/components/page-title-view";
 import type { HistoryViewProps, Option, Practice } from "@/components/types";
 import { formatDate, practiceName } from "@/lib/practice-name";
@@ -76,21 +77,23 @@ export function HistoryView(props: HistoryViewProps) {
         </label>
       </div>
 
-      {loading && (
-        <div className="flex flex-col gap-3" aria-hidden="true">
-          <div className="h-28 animate-pulse rounded-[24px] bg-white/70 motion-reduce:animate-none" />
-          <div className="h-28 animate-pulse rounded-[24px] bg-white/70 motion-reduce:animate-none" />
-        </div>
-      )}
-      {loading && (
-        <p role="status" className="text-base text-muted">
-          Memuat riwayat.
-        </p>
-      )}
+      {loading && <HistoryListSkeleton />}
       {error && (
-        <p role="alert" className="rounded-[20px] bg-[#F7E0DE] px-5 py-3 text-base text-[#7a1a14]">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-[20px] bg-[#F7E0DE] px-5 py-4 text-base text-[#7a1a14] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p>{error}</p>
+          {props.onRetry && (
+            <button
+              type="button"
+              onClick={props.onRetry}
+              className="press inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-white px-5 text-sm font-semibold text-[#7a1a14] shadow-2xs transition hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7a1a14]"
+            >
+              Coba lagi
+            </button>
+          )}
+        </div>
       )}
       {!loading && !error && items.length === 0 && (
         <div className="animate-fade-up flex flex-col items-center gap-4 rounded-[24px] bg-white px-6 py-12 text-center">

@@ -90,6 +90,7 @@ export type MicTestViewProps = {
   status: MicStatus;
   /** 0 sampai 1 */
   level: number;
+  starting?: boolean;
   error: string | null;
   onStart: () => void;
   onContinue: () => void;
@@ -129,6 +130,7 @@ export type QaViewProps = {
   questionText: string;
   isFollowup: boolean;
   phase: QaPhase;
+  busy?: boolean;
   elapsedMs: number;
   /** Batas panjang jawaban; tampilkan hitungan dan peringatan menjelang habis. */
   maxMs: number;
@@ -231,6 +233,7 @@ export type HistoryViewProps = {
   onQueryChange: (value: string) => void;
   onEventFilterChange: (value: string) => void;
   onOpen: (practiceId: string) => void;
+  onRetry?: () => void;
 };
 
 /** Halaman satu latihan. `children` = laporan (atau tombol lanjutkan) percobaan terpilih. */

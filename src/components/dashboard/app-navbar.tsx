@@ -5,10 +5,12 @@
 // Isi navigasi mengikuti main: logo ke beranda, Latihan baru, Riwayat, Akun. Lebih ramping dari landing, menu di kanan.
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
+import { useConfirmNavigation } from "@/components/confirm/confirm-provider";
 import { LandingIcon } from "@/components/landing/LandingIcon";
+import { startNavigationProgress } from "@/components/loading";
 import landing from "@/components/landing/landing.module.css";
 
 import styles from "./app-navbar.module.css";
@@ -27,10 +29,34 @@ function isActive(pathname: string, href: string) {
 
 export function AppNavbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { hasActiveLeaveGuard, confirmLeave } = useConfirmNavigation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const surfaceRef = useRef<HTMLDivElement>(null);
+
+  function handleNavClick(href: string, closeMobile = false) {
+    return (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+
+      if (!hasActiveLeaveGuard()) {
+        if (closeMobile) setOpen(false);
+        return;
+      }
+
+      event.preventDefault();
+      if (closeMobile) setOpen(false);
+      void confirmLeave().then((ok) => {
+        if (ok) {
+          startNavigationProgress();
+          router.push(href);
+        }
+      });
+    };
+  }
 
   // Logika sama dengan LandingNavbar: ambang 76 px untuk menyusut, 48 px untuk kembali (tidak berkedip di batas).
   useEffect(() => {
@@ -81,7 +107,12 @@ export function AppNavbar() {
       <header className={`${landing.headerBand} ${styles.bar}`} data-scrolled={scrolled ? "true" : "false"} data-theme={scrolled ? theme : "light"}>
         <div ref={surfaceRef} className={`${landing.headerSurface} ${styles.surface}`}>
           <div className={`${landing.header} ${styles.header}`}>
-            <Link href="/" className={`${landing.wordmark} ${styles.wordmark}`} aria-label="Nalara, beranda">
+            <Link
+              href="/"
+              onClick={handleNavClick("/")}
+              className={`${landing.wordmark} ${styles.wordmark}`}
+              aria-label="Nalara, beranda"
+            >
               <Image src="/logo.png" alt="" width={40} height={40} className={`${landing.logoImage} ${styles.logo}`} />
               <span className={landing.wordmarkText}>
                 nalara
@@ -95,13 +126,20 @@ export function AppNavbar() {
               {NAV_ITEMS.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
-                  <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? styles.active : undefined}>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={handleNavClick(item.href)}
+                    aria-current={active ? "page" : undefined}
+                    className={active ? styles.active : undefined}
+                  >
                     {item.label}
                   </Link>
                 );
               })}
               <Link
                 href="/akun"
+                onClick={handleNavClick("/akun")}
                 aria-label="Akun"
                 title="Akun"
                 aria-current={isActive(pathname, "/akun") ? "page" : undefined}
@@ -141,7 +179,7 @@ export function AppNavbar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={active ? styles.mobileActive : undefined}
-                    onClick={() => setOpen(false)}
+                    onClick={handleNavClick(item.href, true)}
                   >
                     {item.label}
                   </Link>
@@ -151,7 +189,7 @@ export function AppNavbar() {
                 href="/akun"
                 aria-current={isActive(pathname, "/akun") ? "page" : undefined}
                 className={`${styles.mobileProfileLink} ${isActive(pathname, "/akun") ? styles.mobileActive : ""}`}
-                onClick={() => setOpen(false)}
+                onClick={handleNavClick("/akun", true)}
               >
                 <LandingIcon name="user" size={18} />
                 <span>Akun</span>
