@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** Angka naik dari 0 ke `target` sekali saat tampil; langsung ke nilai akhir bila pengguna memilih gerak dikurangi. */
-export function useCountUp(target: number, durationMs = 900): number {
+export function useCountUp(target: number, durationMs = 700): number {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
