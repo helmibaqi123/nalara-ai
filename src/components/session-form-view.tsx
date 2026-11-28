@@ -67,7 +67,9 @@ function Section({
           </svg>
         )}
       </label>
-      <div className="col-span-2 flex min-w-0 flex-col gap-4 sm:col-span-1 sm:col-start-2">{children}</div>
+      <div className={`col-span-2 flex min-w-0 flex-col gap-4 transition-opacity duration-200 sm:col-span-1 sm:col-start-2 ${enabled ? "" : "opacity-45 select-none"}`}>
+        {children}
+      </div>
     </fieldset>
   );
 }
@@ -94,13 +96,17 @@ export function SessionFormView({
   const allowed = eventTypes.find((e) => e.id === values.eventType)?.allowed_roles ?? [];
   const duration = Number(values.minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
+  const eventComplete = eventTypes.some((item) => item.id === values.eventType);
+  const roleComplete = eventComplete && allowed.includes(values.role) && roles.some((item) => item.id === values.role);
+  const themeComplete = roleComplete && themes.some((item) => item.id === values.theme);
+  const settingsComplete = themeComplete && durationValid;
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (canSubmit && !busy) onSubmit();
   }
 
-  const filled = [values.eventType, values.role, values.theme, durationValid, fileName].filter(Boolean).length;
+  const filled = [eventComplete, roleComplete, themeComplete, settingsComplete, settingsComplete && fileName].filter(Boolean).length;
   const summary: [string, string | undefined][] = [
     ["Jenis acara", label(eventTypes, values.eventType)],
     ["Role penguji", label(roles, values.role)],
@@ -111,11 +117,18 @@ export function SessionFormView({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageTitleView title="Siapkan latihanmu." description="Isi berurutan, lima bagian." />
+      <div className="flex flex-col gap-2">
+        <PageTitleView title="Siapkan latihanmu." description="Isi berurutan, lima bagian." />
+        {locked && (
+          <p className="text-sm text-muted">
+            Pengaturan acara dan durasi sudah dikunci untuk sesi ini. Kamu masih bisa mengganti file deck PDF.
+          </p>
+        )}
+      </div>
 
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Section n="01" title="Jenis acara" htmlFor="f-acara" enabled={!locked} done={!!values.eventType}>
+        <Section n="01" title="Jenis acara" htmlFor="f-acara" enabled={!locked} done={eventComplete}>
           <Select id="f-acara" value={values.eventType} onChange={(e) => onChange("eventType", e.target.value)} required>
             <option value="">Pilih jenis acara</option>
             {eventTypes.map((o) => (
@@ -126,7 +139,7 @@ export function SessionFormView({
           </Select>
         </Section>
 
-        <Section n="02" title="Role penguji" htmlFor="f-role" enabled={!locked && !!values.eventType} done={!!values.role}>
+        <Section n="02" title="Role penguji" htmlFor="f-role" enabled={!locked && eventComplete} done={roleComplete}>
           <Select id="f-role" value={values.role} onChange={(e) => onChange("role", e.target.value)} required>
             <option value="">{values.eventType ? "Pilih role" : "Pilih jenis acara dulu"}</option>
             {roles
@@ -139,7 +152,7 @@ export function SessionFormView({
           </Select>
         </Section>
 
-        <Section n="03" title="Tema" htmlFor="f-tema" enabled={!locked} done={!!values.theme}>
+        <Section n="03" title="Tema" htmlFor="f-tema" enabled={!locked && roleComplete} done={themeComplete}>
           <Select id="f-tema" value={values.theme} onChange={(e) => onChange("theme", e.target.value)} required>
             <option value="">Pilih tema</option>
             {themes.map((o) => (
@@ -150,7 +163,7 @@ export function SessionFormView({
           </Select>
         </Section>
 
-        <Section n="04" title="Durasi latihan" htmlFor="f-durasi" enabled={!locked} done={durationValid}>
+        <Section n="04" title="Durasi latihan" htmlFor="f-durasi" enabled={!locked && themeComplete} done={settingsComplete}>
           <div className="flex items-center gap-4">
             <input
               id="f-durasi"
@@ -168,36 +181,38 @@ export function SessionFormView({
           </div>
         </Section>
 
-        <Section n="05" title="Deck" htmlFor="f-deck" enabled done={!!fileName}>
+        <Section n="05" title="Deck" htmlFor="f-deck" enabled={settingsComplete} done={settingsComplete && !!fileName}>
           <label
             onDragOver={(e) => {
               e.preventDefault();
+              if (!settingsComplete) return;
               setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
+              if (!settingsComplete) return;
               onFileChange(e.dataTransfer.files[0] ?? null);
             }}
-            className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[24px] border-[1.5px] px-6 py-6 text-center transition ${
-              dragging ? "min-h-32 border-navy bg-navy-tint" : fileName ? "border-warm-border bg-cream" : "min-h-32 border-dashed border-warm-border hover:bg-cream"
+            className={`flex flex-col items-center justify-center gap-1 rounded-[24px] border-[1.5px] px-6 py-6 text-center transition ${
+              !settingsComplete ? "min-h-32 cursor-not-allowed border-dashed border-warm-border/80 bg-cream/40 text-muted" : dragging ? "min-h-32 cursor-pointer border-navy bg-navy-tint" : fileName ? "cursor-pointer border-warm-border bg-cream" : "min-h-32 cursor-pointer border-dashed border-warm-border hover:bg-cream"
             }`}
           >
             {fileName ? (
               <>
                 <span className="flex max-w-full items-center gap-2">
-                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-rust text-[0.65rem] font-bold text-white">PDF</span>
-                  <span className="truncate text-base font-semibold text-ink">{fileName}</span>
+                  <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-xl text-[0.65rem] font-bold ${settingsComplete ? "bg-rust text-white" : "bg-warm-border text-muted"}`}>PDF</span>
+                  <span className={`truncate text-base font-semibold ${settingsComplete ? "text-ink" : "text-muted"}`}>{fileName}</span>
                 </span>
-                <span className="text-sm font-semibold text-navy underline underline-offset-4">Ganti file</span>
+                <span className={`text-sm font-semibold underline underline-offset-4 ${settingsComplete ? "text-navy" : "text-muted"}`}>Ganti file</span>
               </>
             ) : (
               <>
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7 text-muted">
                   <path d="M12 16V4m0 0l-5 5m5-5l5 5M5 20h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span className="text-base font-semibold text-ink">Tarik PDF ke sini atau pilih file</span>
+                <span className={`text-base font-semibold ${settingsComplete ? "text-ink" : "text-muted"}`}>Tarik PDF ke sini atau pilih file</span>
               </>
             )}
             <span className="text-sm text-muted">PDF, maksimal 20 MB dan 40 slide</span>
@@ -214,11 +229,11 @@ export function SessionFormView({
             <button
               type="button"
               onClick={onUseSample}
-              className="press inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy px-5 text-sm font-semibold text-navy hover:bg-navy-tint"
+              className="press inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy px-5 text-sm font-semibold text-navy hover:bg-navy-tint disabled:cursor-not-allowed disabled:border-warm-border disabled:text-muted disabled:hover:bg-transparent"
             >
               Pakai deck contoh
             </button>
-            <a href={sampleHref} download className="min-h-11 py-2.5 text-sm font-semibold text-navy underline underline-offset-4">
+            <a href={settingsComplete ? sampleHref : undefined} aria-disabled={!settingsComplete} tabIndex={settingsComplete ? undefined : -1} download className="min-h-11 py-2.5 text-sm font-semibold text-navy underline underline-offset-4 aria-disabled:cursor-not-allowed aria-disabled:text-muted">
               Unduh deck contoh
             </a>
           </div>
@@ -228,7 +243,9 @@ export function SessionFormView({
             </p>
           )}
 
-          <p className="rounded-2xl bg-butter px-5 py-3 text-sm font-semibold text-ink">Jangan unggah materi rahasia atau data pribadi.</p>
+          <p className={`rounded-2xl px-5 py-3 text-sm font-semibold ${settingsComplete ? "bg-butter text-ink" : "bg-butter/50 text-muted"}`}>
+            Jangan unggah materi rahasia atau data pribadi.
+          </p>
         </Section>
 
         {error && (

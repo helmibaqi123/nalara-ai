@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { AnalyzingView } from "@/components/analyzing-view";
 import { DeckReviewView } from "@/components/deck-review-view";
 import { PracticeStepsView } from "@/components/practice-steps-view";
-import { useToast } from "@/components/toast";
 import { RepeatNoticeView } from "@/components/repeat-notice-view";
 import { SessionFormView } from "@/components/session-form-view";
+import { useToast } from "@/components/toast";
 import type { PreviousAdvice, SessionFormValues } from "@/components/types";
 import { UploadView } from "@/components/upload-view";
 import { extractDeck, type ExtractedDeck } from "@/features/deck/extract";
@@ -56,10 +56,26 @@ type DeckReview = {
 // Dibuat oleh scripts/buat-deck-contoh.mjs.
 const SAMPLE_DECK = "contoh-deck.pdf";
 
+const BackArrow = () => (
+  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
+    <path d="M12.5 5 7.5 10l5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const ForwardArrow = () => (
+  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
+    <path d="M7.5 5 12.5 10l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const NAV_LINK =
+  "press inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted transition hover:bg-warm-border/45 hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy";
+
 export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, readability, repeat }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [step, setStep] = useState<Step>("form");
+  const [furthestStep, setFurthestStep] = useState(0);
   const firstStep = useRef(true);
 
   // Setiap pindah langkah, mulai dari atas halaman (form panjang membuat langkah berikutnya terbuka di tengah).
@@ -70,6 +86,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     }
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [step]);
+
   const [eventType, setEventType] = useState(repeat?.eventTypeId ?? "");
   const [role, setRole] = useState(repeat?.roleId ?? "");
   const [theme, setTheme] = useState(repeat?.themeId ?? "");
@@ -105,12 +122,23 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     else setMinutes(value);
   }
 
+  function changeFile(nextFile: File | null) {
+    setError(null);
+    setFile(nextFile);
+    setDeck(null);
+    setReview(null);
+    setFurthestStep(0);
+  }
+
   async function loadSampleDeck() {
     setError(null);
     try {
       const response = await fetch(`/${SAMPLE_DECK}`);
       if (!response.ok) throw new ApiError("Deck contoh tidak bisa dimuat.");
       setFile(new File([await response.blob()], SAMPLE_DECK, { type: "application/pdf" }));
+      setDeck(null);
+      setReview(null);
+      setFurthestStep(0);
       toast.success("Deck contoh dipilih.", { duration: 3500, dedupeKey: "deck-contoh" });
     } catch (cause) {
       fail(cause, "Deck contoh tidak bisa dimuat.");
@@ -147,6 +175,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       deckRequest.current = null;
       setDeck(extracted);
       setReview(result);
+      setFurthestStep((prev) => Math.max(prev, 1));
       setStep("review");
     } catch (cause) {
       fail(cause);
@@ -167,6 +196,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       }
       setBusy(false);
     }
+    setFurthestStep((prev) => Math.max(prev, 2));
     setStep("mic");
   }
 
@@ -225,10 +255,36 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     void upload(result);
   }
 
+  function backToMicFromPresent() {
+    stream?.getTracks().forEach((track) => track.stop());
+    setStream(null);
+    setError(null);
+    setStep("mic");
+  }
+
   function recordAgain() {
     setError(null);
+    setRecording(null);
     setUploaded(null);
     setStep("mic");
+  }
+
+  function selectStep(index: number) {
+    if (busy) return;
+    setError(null);
+
+    if (step === "upload" || step === "analyze") {
+      if (index === 2) recordAgain();
+      return;
+    }
+
+    if (index === 0) {
+      setStep("form");
+    } else if (index === 1 && deck && review) {
+      setStep("review");
+    } else if (index === 2 && deck && review && furthestStep >= 2) {
+      void continueFromReview();
+    }
   }
 
   const locked = sessionId !== null || repeat !== undefined;
@@ -238,9 +294,79 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
     .join(" · ");
   const message = error?.message ?? null;
 
+  const currentStepIdx = STEP_INDEX[step];
+  const hasDeckCheck = Boolean(deck && review);
+  const reachableStep = step === "upload" || step === "analyze" ? 2 : hasDeckCheck ? Math.min(2, furthestStep) : 0;
+
   return (
     <div className="flex flex-col gap-6 break-words">
-      {step !== "present" && <PracticeStepsView current={STEP_INDEX[step]} />}
+      {step !== "present" && (
+        <div className="flex flex-col gap-3">
+          <PracticeStepsView
+            current={currentStepIdx}
+            reachable={reachableStep}
+            onSelect={selectStep}
+            disabled={busy}
+          />
+
+          {(step !== "form" || hasDeckCheck) && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {step === "review" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep("form");
+                  }}
+                  disabled={busy}
+                  className={`${NAV_LINK} -ml-3 disabled:opacity-50`}
+                >
+                  <BackArrow />
+                  <span>Kembali ke form</span>
+                </button>
+              )}
+
+              {step === "mic" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep("review");
+                  }}
+                  disabled={busy}
+                  className={`${NAV_LINK} -ml-3 disabled:opacity-50`}
+                >
+                  <BackArrow />
+                  <span>Kembali ke cek deck</span>
+                </button>
+              )}
+
+              {(step === "upload" || step === "analyze") && !busy && (
+                <button type="button" onClick={recordAgain} className={`${NAV_LINK} -ml-3`}>
+                  <BackArrow />
+                  <span>Kembali ke tes mikrofon</span>
+                </button>
+              )}
+
+              {step === "form" && hasDeckCheck && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep("review");
+                  }}
+                  disabled={busy}
+                  className="press ml-auto -mr-3 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-navy transition hover:bg-navy-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50"
+                >
+                  <span>Kembali ke cek deck</span>
+                  <ForwardArrow />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {repeat && (step === "form" || step === "mic") && <RepeatNoticeView name={repeat.name} previous={repeat.previous} />}
 
       {step === "form" && (
@@ -257,7 +383,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
           sampleHref={`/${SAMPLE_DECK}`}
           onUseSample={() => void loadSampleDeck()}
           onChange={changeField}
-          onFileChange={setFile}
+          onFileChange={changeFile}
           onSubmit={() => void checkDeck()}
         />
       )}
@@ -284,13 +410,20 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
           onReady={(next) => {
             setError(null);
             setStream(next);
+            setFurthestStep((prev) => Math.max(prev, 3));
             setStep("present");
           }}
         />
       )}
 
       {step === "present" && deck && stream && (
-        <Presenter pdf={deck.pdf} targetSec={duration * 60} stream={stream} onFinish={finishPresentation} />
+        <Presenter
+          pdf={deck.pdf}
+          targetSec={duration * 60}
+          stream={stream}
+          onFinish={finishPresentation}
+          onBack={backToMicFromPresent}
+        />
       )}
 
       {step === "upload" && (

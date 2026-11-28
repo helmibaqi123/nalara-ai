@@ -23,20 +23,13 @@ const CARD =
 const PRIMARY =
   "press inline-flex min-h-12 items-center justify-center rounded-full bg-navy px-7 text-base font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:bg-disabled";
 
-function Banner({ tone, children }: { tone: "warn" | "danger"; children: string }) {
+function ErrorBanner({ children }: { children: string }) {
   return (
     <div
-      role="status"
-      className={`flex w-full items-center gap-3 rounded-[20px] px-4 py-3 text-left text-sm font-medium text-ink ${
-        tone === "warn" ? "bg-[#F8ECD6]" : "bg-[#F7E0DE]"
-      }`}
+      role="alert"
+      className="flex w-full items-center gap-3 rounded-[20px] bg-[#F7E0DE] px-4 py-3 text-left text-sm font-medium text-ink"
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        className={`size-5 shrink-0 ${tone === "warn" ? "text-[#8A5A00]" : "text-[#B3261E]"}`}
-      >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5 shrink-0 text-[#B3261E]">
         <path d="M12 4 3 20h18L12 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
       <span>{children}</span>
@@ -76,16 +69,7 @@ export function MicTestView({ status, level, error, onStart, onContinue }: MicTe
       {!idle && <p className="mt-4 text-base text-muted">Ucapkan satu kalimat. Batang di bawah harus bergerak.</p>}
 
       <div className="mt-4 flex w-full flex-col gap-4">
-        {hasVoice && category === "low" && (
-          <Banner tone="warn">Suaramu terlalu pelan. Dekatkan mic atau pakai headset.</Banner>
-        )}
-        {hasVoice && category === "high" && (
-          <Banner tone="danger">Suaramu terlalu keras. Coba jauhkan mic sedikit.</Banner>
-        )}
-        {error && <Banner tone="danger">{error}</Banner>}
-        {hasVoice && category === "ok" && !error && (
-          <span className="self-center rounded-full bg-[#E3EFE3] px-4 py-1.5 text-sm font-semibold text-[#2F6B3A]">Suaramu terdengar jelas.</span>
-        )}
+        {error && <ErrorBanner>{error}</ErrorBanner>}
 
         {idle ? null : (
           <div aria-hidden="true">
