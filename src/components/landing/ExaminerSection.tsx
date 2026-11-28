@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 
 import { LandingIcon } from "./LandingIcon";
 import { ScrollReveal } from "./ScrollReveal";
@@ -39,7 +48,8 @@ export function ExaminerSection() {
   const [targetStep, setTargetStep] = useState(0);
   const [orbit, setOrbit] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   const [inViewport, setInViewport] = useState(false);
 
   const prefersReducedMotion = useSyncExternalStore(
@@ -74,7 +84,32 @@ export function ExaminerSection() {
     return () => observer.disconnect();
   }, []);
 
-  const isAutoplayPaused = hoveredCard !== null || dragging || !inViewport || prefersReducedMotion;
+  const isAutoplayPaused = isHovered || hasFocus || dragging || !inViewport || prefersReducedMotion;
+
+  function handleFocusCapture(event: FocusEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    let isKeyboardFocus = true;
+    try {
+      isKeyboardFocus = target.matches(":focus-visible");
+    } catch {
+      isKeyboardFocus = true;
+    }
+    if (isKeyboardFocus) {
+      setHasFocus(true);
+    }
+  }
+
+  function handleBlurCapture(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setHasFocus(false);
+    }
+  }
+
+  function handleKeyDownCapture(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Shift" && event.key !== "Control" && event.key !== "Alt" && event.key !== "Meta") {
+      setHasFocus(true);
+    }
+  }
 
   useEffect(() => {
     if (isAutoplayPaused) return;
@@ -199,6 +234,11 @@ export function ExaminerSection() {
             role="region"
             aria-roledescription="carousel"
             aria-label="Pilihan penguji"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocusCapture={handleFocusCapture}
+            onBlurCapture={handleBlurCapture}
+            onKeyDownCapture={handleKeyDownCapture}
           >
             <div className={styles.examinerViewport}>
               <div
@@ -223,7 +263,9 @@ export function ExaminerSection() {
                   const drop = (1 - cos) / 2; // 0 = tengah atas, 0.5 = samping, 1 = belakang bawah
                   const scale = fix4(0.74 + 0.26 * depth);
                   const rotate = fix4(sin * 8.5);
-                  const opacity = fix4(depth < 0.12 ? 0 : Math.min(1, Math.pow(depth, 0.32)));
+                  // Kartu samping (±90°, depth = 0.5) tetap penuh opacity=1 agar kontras teks di atas putih tetap tajam;
+                  // pemudaran baru dimulai saat kartu bergerak ke bagian belakang orbit.
+                  const opacity = fix4(depth < 0.12 ? 0 : depth >= 0.45 ? 1 : Math.pow((depth - 0.12) / 0.33, 0.55));
                   const zIndex = Math.round(depth * 100);
                   const isFront = Math.abs(angle) < Math.PI / 4;
                   const sideClickable = !isFront && opacity > 0.25;
@@ -247,8 +289,6 @@ export function ExaminerSection() {
                       aria-roledescription="slide"
                       aria-label={`${index + 1} dari ${total}: ${examiner.title}`}
                       aria-hidden={!isFront && opacity < 0.2 ? true : undefined}
-                      onMouseEnter={() => setHoveredCard(index)}
-                      onMouseLeave={() => setHoveredCard((prev) => (prev === index ? null : prev))}
                       onClick={
                         sideClickable
                           ? () => {
