@@ -16,7 +16,6 @@ import styles from "./app-navbar.module.css";
 const NAV_ITEMS = [
   { href: "/latihan", label: "Latihan baru" },
   { href: "/riwayat", label: "Riwayat" },
-  { href: "/akun", label: "Akun" },
 ] as const;
 
 /** Bagian berlatar navy: navbar yang melintas di atasnya memakai tema gelap. */
@@ -101,6 +100,15 @@ export function AppNavbar() {
                   </Link>
                 );
               })}
+              <Link
+                href="/akun"
+                aria-label="Akun"
+                title="Akun"
+                aria-current={isActive(currentPath, "/akun") ? "page" : undefined}
+                className={`${styles.profileButton} ${isActive(currentPath, "/akun") ? styles.profileActive : ""}`}
+              >
+                <LandingIcon name="user" size={20} />
+              </Link>
             </nav>
 
             <div className={`${landing.navActions} ${styles.actions}`}>
@@ -139,6 +147,15 @@ export function AppNavbar() {
                   </Link>
                 );
               })}
+              <Link
+                href="/akun"
+                aria-current={isActive(currentPath, "/akun") ? "page" : undefined}
+                className={`${styles.mobileProfileLink} ${isActive(currentPath, "/akun") ? styles.mobileActive : ""}`}
+                onClick={() => setOpen(false)}
+              >
+                <LandingIcon name="user" size={18} />
+                <span>Akun</span>
+              </Link>
             </nav>
           </div>
         </div>

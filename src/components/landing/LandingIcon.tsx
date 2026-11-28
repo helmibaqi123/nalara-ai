@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type IconName = "file" | "mic" | "report" | "academic" | "award" | "briefcase" | "people" | "check" | "play" | "close" | "menu" | "chevron" | "wave";
+type IconName = "file" | "mic" | "report" | "academic" | "award" | "briefcase" | "people" | "user" | "check" | "play" | "close" | "menu" | "chevron" | "wave";
 
 const paths: Record<IconName, ReactNode> = {
   file: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></>,
@@ -10,6 +10,7 @@ const paths: Record<IconName, ReactNode> = {
   award: <><circle cx="12" cy="9" r="6" /><path d="m8 14-2 7 6-3 6 3-2-7m-6-5 1.5 1.5L14 8" /></>,
   briefcase: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12c5 4 13 4 18 0M10 13h4v3h-4Z" /></>,
   people: <><circle cx="9" cy="8" r="3" /><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2" /></>,
+  user: <><circle cx="12" cy="8.5" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></>,
   check: <path d="m5 12 4 4L19 6" />,
   play: <path d="m9 5 10 7-10 7Z" />,
   close: <path d="m6 6 12 12M6 18 18 6" />,
