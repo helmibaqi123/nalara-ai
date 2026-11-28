@@ -31,7 +31,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Instruksi untuk AI cukup satu file (CLAUDE.md); jangan buat AGENTS.md otomatis.
+  // Jangan buat file instruksi AI otomatis di repo.
   agentRules: false,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

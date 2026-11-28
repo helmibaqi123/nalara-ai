@@ -1,4 +1,4 @@
-// Penanda langkah latihan (kontrak §0a: penanda statis Form → Cek deck → Mikrofon → Presentasi → Analisis).
+// Penanda langkah latihan: Form → Cek deck → Mikrofon → Presentasi → Analisis. Langkah yang aman bisa dibuka lagi.
 const STEPS = ["Form", "Cek deck", "Mikrofon", "Presentasi", "Analisis"] as const;
 
 export type PracticeStepsViewProps = {

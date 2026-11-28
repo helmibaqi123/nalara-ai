@@ -1,4 +1,4 @@
-// Tampil di atas form dan tes mikrofon saat mengulang latihan. Gaya mengikuti kartu butter/navy desain frontend.
+// Tampil di atas form dan tes mikrofon saat mengulang latihan.
 import Link from "next/link";
 
 import type { RepeatNoticeViewProps } from "@/components/types";

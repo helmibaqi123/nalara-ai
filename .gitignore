@@ -29,6 +29,9 @@ calibration-data/
 *.webm
 *.m4a
 
+# instruksi asisten AI (lokal)
+CLAUDE.md
+
 # OS / editor
 .DS_Store
 .vscode/*

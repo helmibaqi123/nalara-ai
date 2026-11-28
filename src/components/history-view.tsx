@@ -1,6 +1,6 @@
 "use client";
 
-// Riwayat per latihan. Gaya kartu dan isian dari desain frontend; isi dan aturan mengikuti main (PRD §4a).
+// Riwayat per latihan (PRD §4a).
 import Link from "next/link";
 
 import { HistoryListSkeleton } from "@/components/loading";
@@ -11,7 +11,7 @@ import { formatDate, practiceName } from "@/lib/practice-name";
 const FIELD =
   "min-h-12 w-full rounded-2xl border-[1.5px] border-warm-border bg-white px-5 text-base text-ink focus:border-navy focus:outline-3 focus:outline-navy/20";
 
-// Skor besar + lencana status seperti kartu riwayat desain frontend; teks status dari main.
+// Skor besar dan lencana status.
 function LatestState({ practice }: { practice: Practice }) {
   const latest = practice.attempts[0];
   if (latest.status === "completed") {

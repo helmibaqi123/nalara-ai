@@ -1,4 +1,4 @@
-// Kerangka semua halaman setelah login: navigasi lalu isi halaman. Lebar isi sama dengan halaman desain frontend.
+// Kerangka semua halaman setelah login: navigasi lalu isi halaman.
 import type { AppShellViewProps } from "@/components/types";
 import { AppNavbar } from "@/components/dashboard/app-navbar";
 

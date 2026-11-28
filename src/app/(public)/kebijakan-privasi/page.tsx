@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Kebijakan Privasi — Nalara" };
 // Alamat kontak diatur lewat environment variable agar tidak tersimpan di repo publik.
 const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
-// Gaya mengikuti desain frontend (logo, kartu putih); teks kebijakan tidak diubah.
+// Tata letak: logo lalu kartu putih per bagian.
 function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="flex flex-col gap-3 rounded-[28px] bg-white p-6 leading-relaxed sm:p-8 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">

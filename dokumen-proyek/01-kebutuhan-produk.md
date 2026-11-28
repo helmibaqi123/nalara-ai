@@ -122,7 +122,7 @@ Jenis acara magang/KP tidak disediakan (pakai "presentasi proyek" atau "lainnya"
 - AC-26 Pengguna A tidak bisa mengulangi, mengganti nama, atau menghapus latihan pengguna B (404).
 
 ## 7. Batas dan risiko
-- Kuota gratis dibagi semua pengguna: Gemini 500 permintaan per hari, sekitar 40–60 sesi utuh per hari.
+- Kuota gratis dibagi semua pengguna: Gemini 500 permintaan per hari dan Groq 28.800 detik audio per hari. Batas Groq lebih ketat: sekitar 30 sesi utuh per hari.
 - Transkripsi dan kata penambal baru diuji pada beberapa rekaman satu pembicara (kata penambal 4 dari 4 dengan pancingan); belum diuji pada banyak pembicara.
 - Ambang belum dikalibrasi.
 - Menghapus akun lalu masuk lagi memulai kuota baru (diterima).

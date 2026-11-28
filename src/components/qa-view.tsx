@@ -4,7 +4,7 @@ import { ExaminerHeader } from "@/components/qa/examiner-header";
 import { ExaminerOrb, type OrbMood } from "@/components/qa/examiner-orb";
 import type { QaViewProps } from "@/components/types";
 
-// Desain dari tim frontend (orb penguji); teks, tombol, dan batas waktu mengikuti main.
+// Layar tanya jawab dengan orb penguji.
 type Props = QaViewProps & {
   /** Nama role sesi, mis. "Dosen penguji". */
   roleLabel?: string;

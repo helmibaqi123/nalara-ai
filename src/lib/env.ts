@@ -11,7 +11,6 @@ const envSchema = z.object({
   LLM_MODEL: z.string().default("gemini-3.5-flash-lite"),
   STT_MODEL: z.string().default("whisper-large-v3"),
   SUPABASE_AUDIO_BUCKET: z.string().default("audio"),
-  DAILY_SESSION_QUOTA_DEFAULT: z.coerce.number().int().positive().default(3),
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   STT_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
   AI_MOCK: z.enum(["0", "1"]).default("0"),

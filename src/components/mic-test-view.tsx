@@ -4,7 +4,7 @@ import { Spinner } from "@/components/loading";
 import { ExaminerOrb, type OrbMood } from "@/components/qa/examiner-orb";
 import type { MicTestViewProps } from "@/components/types";
 
-// Kategori level dihitung dari `level` (kontrak §4); pesan error datang dari props `error`.
+// Kategori meter dihitung dari `level`; peringatan dan pesan error datang dari props.
 type AudioLevelCategory = "none" | "low" | "ok" | "high";
 
 const METER = [

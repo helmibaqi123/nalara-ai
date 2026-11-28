@@ -1,6 +1,6 @@
 "use client";
 
-// Halaman 404 dan error. Desain dari tim frontend; teks dan tombol mengikuti main.
+// Halaman 404 dan error.
 import Link from "next/link";
 import type { ReactNode } from "react";
 

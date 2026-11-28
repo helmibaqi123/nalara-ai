@@ -2,7 +2,7 @@
 
 // Navbar aplikasi setelah login. Bentuk, efek gulir, dan menu HP sama dengan navbar landing
 // (LandingNavbar + landing.module.css): di atas berupa pita navy, setelah digulir menjadi kapsul kaca.
-// Isi navigasi mengikuti main: logo ke beranda, Latihan baru, Riwayat, Akun. Lebih ramping dari landing, menu di kanan.
+// Isi navigasi: logo ke beranda, Latihan baru, Riwayat, Akun. Lebih ramping dari landing, menu di kanan.
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";

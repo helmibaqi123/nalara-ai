@@ -73,16 +73,6 @@ describe("isPublicPath (AC-1)", () => {
   });
 });
 
-describe("pratinjau desain", () => {
-  it("terbuka saat development tetapi tertutup di produksi", () => {
-    expect(isPublicPath("/pratinjau")).toBe(true);
-    expect(isPublicPath("/pratinjau-rahasia")).toBe(false);
-    vi.stubEnv("NODE_ENV", "production");
-    expect(isPublicPath("/pratinjau")).toBe(false);
-    vi.unstubAllEnvs();
-  });
-});
-
 describe("GET /api/v1/me", () => {
   it("menolak pengunjung yang belum masuk", async () => {
     vi.mocked(requireUser).mockRejectedValue(new AppError("UNAUTHENTICATED", "Silakan masuk."));

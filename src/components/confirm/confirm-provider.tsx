@@ -1,7 +1,6 @@
 "use client";
 
-// Modal konfirmasi berdesain (pengganti window.confirm). Gaya dari dialog desain frontend
-// (DeleteSessionDialog / FinishPresentationDialog); di HP tampil sebagai lembar dari bawah.
+// Modal konfirmasi (pengganti window.confirm); di HP tampil sebagai lembar dari bawah.
 // Pemakaian: const confirm = useConfirm(); if (!(await confirm({ ... }))) return;
 import {
   createContext,

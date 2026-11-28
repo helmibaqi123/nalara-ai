@@ -45,8 +45,8 @@ flowchart LR
 |:--:|---|---|
 | 🧑‍🏫 | **4 gaya penguji** | Dosen, juri lomba, profesional, teman sebaya. Masing-masing punya gaya bertanya sendiri. |
 | 📄 | **Cek deck** | Kepadatan teks, ukuran huruf, alur, dan kesesuaian tema. Format PDF (PPT/PPTX diekspor ke PDF dulu). Teks diambil di browser, jadi filenya tidak diunggah. |
-| 🎙️ | **Presentasi & tanya jawab lisan** | Rekam presentasi, lalu jawab pertanyaan (maks. 2 menit per jawaban), termasuk pertanyaan lanjutan. |
-| 📊 | **Laporan lengkap** | Skor total & per aspek, bukti berupa kutipan + menit + nomor slide, saran, dan transkrip. |
+| 🎙️ | **Presentasi & tanya jawab lisan** | Tes mikrofon dengan peringatan suara terlalu pelan atau keras, rekam presentasi, lalu jawab pertanyaan (maks. 2 menit per jawaban), termasuk pertanyaan lanjutan. |
+| 📊 | **Laporan lengkap** | Skor total & per aspek, dasar bobot, bukti berupa kutipan + menit + nomor slide, saran, dan transkrip. |
 | 🗂️ | **Riwayat** | Ulangi latihan dengan saran sebelumnya, ganti nama, cari, hapus latihan atau akun. |
 | 🧪 | **Deck contoh** | Bisa langsung mencoba tanpa menyiapkan deck sendiri. |
 
@@ -55,7 +55,7 @@ flowchart LR
 > [!IMPORTANT]
 > **Kode menghitung semua angka. AI hanya menangani makna.**
 
-- 🔢 Bobot dan ambang ada di [`modul-penilaian/`](modul-penilaian/), tidak ditulis di kode.
+- 🔢 Skor dihitung dari bobot dan ambang di [`modul-penilaian/`](modul-penilaian/). Dasar tiap bobot dijelaskan di [landasan penilaian](dokumen-proyek/02-landasan-penilaian.md).
 - 🔎 Kutipan dari AI dicocokkan dengan transkrip. Kalau tidak ada di transkrip, kutipannya dibuang.
 - 🛡️ Isi deck dan ucapan diperlakukan sebagai data, bukan instruksi.
 
@@ -76,11 +76,25 @@ npm run dev                  # buka http://localhost:3000
 
 <br/>
 
-1. Terapkan semua file di `supabase/migrations/` secara berurutan (SQL Editor atau Supabase CLI).
-2. Aktifkan login Google: [panduan manual](dokumen-proyek/08-panduan-manual.md) bagian 3.
-3. Isi key Gemini dan Groq: panduan manual bagian 4.
-4. Mau mencoba tanpa key AI? Pasang `AI_MOCK=1` di `.env.local`.
-5. Pembersihan data sementara berjalan sekali sehari lewat Vercel Cron (`vercel.json`) dan memerlukan `CRON_SECRET`.
+**Database**
+
+1. Terapkan semua file di `supabase/migrations/` secara berurutan (SQL Editor atau Supabase CLI). Bucket audio privat ikut dibuat.
+2. Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, dan `SUPABASE_SECRET_KEY` (Project Settings → API Keys).
+
+**Login Google**
+
+1. Di Google Cloud buat OAuth client bertipe *Web application*. *Redirect URI*: `https://<project-ref>.supabase.co/auth/v1/callback`. Lalu *Publish app* agar akun di luar daftar uji bisa masuk.
+2. Di Supabase → Authentication, aktifkan provider Google (isi Client ID dan Secret) dan matikan provider Email.
+3. Di *URL Configuration*, daftarkan `http://localhost:3000/**` dan alamat produksi.
+
+**AI dan pembersihan data**
+
+1. Isi `GEMINI_API_KEY` dan `GROQ_API_KEY`, lalu cek tanpa menampilkannya: `node --env-file=.env.local scripts/cek-kunci-ai.mjs`.
+2. Mau mencoba tanpa key AI? Pasang `AI_MOCK=1`.
+3. Pembersihan data sementara berjalan sekali sehari lewat Vercel Cron (`vercel.json`) dan memerlukan `CRON_SECRET`.
+4. Kuota latihan per akun ada di kolom `profiles.daily_session_quota` (bawaan 3 per 24 jam).
+
+Cek hasil pemasangan: `/api/v1/health` harus menampilkan `"db":"ok"`.
 
 </details>
 
@@ -93,7 +107,11 @@ npm run dev                  # buka http://localhost:3000
 | `npm run typecheck` | Cek tipe TypeScript |
 | `npm run test` | Test (selalu memakai AI tiruan) |
 | `npm run build` | Build produksi |
-| `npm run coba-ai` | Coba prompt asli dengan data karangan (memakai kuota) |
+| `npm run coba-ai` | Coba prompt asli dengan data karangan, termasuk perintah tersembunyi pada deck (memakai kuota) |
+
+## ✅ Standar mutu
+
+Setiap perubahan dianggap selesai bila lint, pemeriksaan tipe, dan test lulus; perilaku baru disertai test; tidak ada `console.log` atau secret; dan dokumen diperbarui bila kontrak antarbagian berubah. Kepemilikan data diuji lewat [`supabase/tests/rls.sql`](supabase/tests/rls.sql).
 
 ---
 
@@ -111,9 +129,8 @@ supabase/            migration SQL dan uji kepemilikan
 modul-penilaian/     bobot, ambang, jenis acara, tema, role
 prompt-ai/           instruksi LLM sesuai urutan sesi
 scripts/             cek key AI, uji coba prompt, pembuat deck contoh
-dokumen-proyek/      dokumen perencanaan (lihat di bawah)
-contract.md          aturan kerja frontend
-CLAUDE.md            aturan untuk AI coding
+dokumen-proyek/      dokumen perancangan (lihat di bawah)
+public/              logo, huruf (berlisensi OFL), deck contoh
 .env.example         daftar environment variable
 ```
 
@@ -129,8 +146,6 @@ CLAUDE.md            aturan untuk AI coding
 | 04 | [Database](dokumen-proyek/04-database.md) | Tabel dan RLS |
 | 05 | [Kontrak API](dokumen-proyek/05-kontrak-api.yaml) | Semua endpoint (OpenAPI) |
 | 06 | [Keamanan & privasi](dokumen-proyek/06-keamanan-dan-privasi.md) | Perlindungan data |
-| 07 | [Rencana pengerjaan](dokumen-proyek/07-rencana-pengerjaan.md) | Daftar tugas |
-| 08 | [Panduan manual](dokumen-proyek/08-panduan-manual.md) | Hal yang dikerjakan pemilik |
 | 09 | [Diagram](dokumen-proyek/09-diagram.md) | Use case dan activity |
 
 ---

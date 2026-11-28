@@ -1,4 +1,4 @@
-// Pesan satu baris untuk memuat, gagal, atau keadaan khusus. Gaya mengikuti kartu putih desain frontend.
+// Pesan satu baris untuk memuat, gagal, atau keadaan khusus.
 import Link from "next/link";
 
 import { Spinner } from "@/components/loading";

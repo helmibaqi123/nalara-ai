@@ -1,4 +1,4 @@
-// Memastikan kutipan dari LLM benar-benar ada di data (CLAUDE.md: verifyEvidence). Fungsi murni.
+// Memastikan kutipan dari LLM benar-benar ada di data. Fungsi murni.
 import { normalizeNumbers } from "@/lib/analysis/numbers";
 
 export type EvidenceLine = { text: string; start_ms: number };

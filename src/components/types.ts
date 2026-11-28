@@ -1,5 +1,5 @@
-// KONTRAK antara tampilan (frontend) dan logika (backend). Lihat contract.md.
-// Ubah hanya setelah disepakati berdua: kedua sisi mengimpor tipe dari sini.
+// Kontrak antara komponen tampilan (src/components) dan logika (src/features, src/lib).
+// Kedua sisi mengimpor tipe dari sini.
 import type { ReactNode, RefObject } from "react";
 
 import type { SlideMetric } from "@/lib/analysis/deck-metrics";

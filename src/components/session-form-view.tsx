@@ -6,7 +6,7 @@ import { Spinner } from "@/components/loading";
 import { PageTitleView } from "@/components/page-title-view";
 import type { Option, SessionFormViewProps } from "@/components/types";
 
-// Desain dari tim frontend (form bernomor + ringkasan); isi dan aturan isian mengikuti main.
+// Form bernomor dengan ringkasan di samping.
 const SAMPLE_NAME = "contoh-deck.pdf";
 
 const INPUT =
