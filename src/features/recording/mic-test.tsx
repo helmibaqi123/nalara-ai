@@ -8,12 +8,24 @@ import { canRecord } from "@/features/recording/media";
 
 const SPEECH_LEVEL = 0.02;
 const FRAMES_NEEDED = 15;
+// Peringatan volume dinilai dari suara terkeras dalam beberapa detik terakhir, bukan tiap saat,
+// agar jeda bicara tidak memunculkannya dan tampilannya tidak berkedip.
+const PEAK_WINDOW_MS = 2500;
+// Di bawah ini dianggap hening, bukan suara yang terlalu pelan.
+const NOISE_FLOOR = 0.1;
+
+/** `peak` = level tertinggi (0 sampai 1) pada jendela waktu. Batasnya sama dengan meter di MicTestView. */
+export function micWarning(peak: number): "low" | "high" | null {
+  if (peak > 0.85) return "high";
+  return peak >= NOISE_FLOOR && peak < 0.22 ? "low" : null;
+}
 
 /** `error` = pesan dari alur latihan (mis. rekaman terlalu singkat); ditampilkan bila tes ini sendiri tidak punya pesan. */
 export function MicTest({ onReady, error: flowError = null }: { onReady: (stream: MediaStream) => void; error?: string | null }) {
   const toast = useToast();
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [level, setLevel] = useState(0);
+  const [warning, setWarning] = useState<"low" | "high" | null>(null);
   const [detected, setDetected] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,11 +72,17 @@ export function MicTest({ onReady, error: flowError = null }: { onReady: (stream
     const samples = new Float32Array(analyser.fftSize);
     let frame = 0;
     let loud = 0;
+    const recent: { at: number; level: number }[] = [];
 
     const tick = () => {
       analyser.getFloatTimeDomainData(samples);
       const rms = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
-      setLevel(Math.min(rms * 8, 1));
+      const current = Math.min(rms * 8, 1);
+      setLevel(current);
+      const now = performance.now();
+      recent.push({ at: now, level: current });
+      while (recent[0].at < now - PEAK_WINDOW_MS) recent.shift();
+      setWarning(micWarning(Math.max(...recent.map((item) => item.level))));
       if (rms > SPEECH_LEVEL && ++loud >= FRAMES_NEEDED) setDetected(true);
       frame = requestAnimationFrame(tick);
     };
@@ -83,6 +101,7 @@ export function MicTest({ onReady, error: flowError = null }: { onReady: (stream
       <MicTestView
         status={!stream ? "idle" : detected ? "detected" : "listening"}
         level={level}
+        warning={warning}
         starting={starting}
         error={error ?? flowError}
         onStart={() => void start()}

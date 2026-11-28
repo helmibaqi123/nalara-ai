@@ -91,6 +91,8 @@ export type MicTestViewProps = {
   /** 0 sampai 1 */
   level: number;
   starting?: boolean;
+  /** Peringatan volume yang sudah distabilkan beberapa detik (bukan dari level sesaat). */
+  warning?: "low" | "high" | null;
   error: string | null;
   onStart: () => void;
   onContinue: () => void;

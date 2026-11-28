@@ -6,13 +6,15 @@ export type PracticeStepsViewProps = {
   current: number;
   /** Batas indeks langkah tertinggi yang sudah dicapai dan aman dikunjungi ulang. */
   reachable?: number;
+  /** Langkah di bawah indeks ini tidak bisa dibuka lagi (mis. deck terkunci setelah presentasi dikirim). */
+  minReachable?: number;
   /** Callback saat pengguna memilih langkah yang dapat diklik. */
   onSelect?: (index: number) => void;
   /** Nonaktifkan perpindahan langkah saat proses jaringan/analisis berjalan. */
   disabled?: boolean;
 };
 
-export function PracticeStepsView({ current, reachable, onSelect, disabled = false }: PracticeStepsViewProps) {
+export function PracticeStepsView({ current, reachable, minReachable = 0, onSelect, disabled = false }: PracticeStepsViewProps) {
   const maxReachable = reachable ?? current;
 
   return (
@@ -21,7 +23,8 @@ export function PracticeStepsView({ current, reachable, onSelect, disabled = fal
         {STEPS.map((label, index) => {
           const done = index < current;
           const active = index === current;
-          const interactive = Boolean(onSelect) && !disabled && index <= maxReachable && index !== current;
+          const interactive =
+            Boolean(onSelect) && !disabled && index >= minReachable && index <= maxReachable && index !== current;
           const actionHint = index < current ? `Kembali ke ${label}` : `Buka kembali ${label}`;
 
           const content = (

@@ -103,6 +103,9 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
   const [uploaded, setUploaded] = useState<{ id: string; events: SlideEvent[]; key: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [navigatingToSession, setNavigatingToSession] = useState(false);
+  // Setelah presentasi dikirim untuk dianalisis, server tidak lagi menerima ganti deck atau konfirmasi deck
+  // (lib/sessions.ts). Tanpa kunci ini pengguna bisa mundur ke langkah yang pasti ditolak dan tidak bisa maju lagi.
+  const [deckLocked, setDeckLocked] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const busyRef = useRef(false);
   const dialogLockRef = useRef(false);
@@ -359,6 +362,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       if (busyRef.current) return;
       busyRef.current = true;
     }
+    setDeckLocked(true);
     setStep("analyze");
     setBusy(true);
     setError(null);
@@ -500,6 +504,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
       if (index === 2) void recordAgain();
       return;
     }
+    if (deckLocked) return;
 
     if (index === 0) {
       setStep("form");
@@ -520,6 +525,8 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
   const currentStepIdx = STEP_INDEX[step];
   const hasDeckCheck = Boolean(deck && review);
   const reachableStep = step === "upload" || step === "analyze" ? 2 : hasDeckCheck ? Math.min(2, furthestStep) : 0;
+  // Saat unggah/analisis, atau setelah deck terkunci, hanya tes mikrofon yang bisa dibuka lagi.
+  const minReachableStep = step === "upload" || step === "analyze" || deckLocked ? 2 : 0;
 
   return (
     <div className="flex flex-col gap-6 break-words">
@@ -528,6 +535,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
           <PracticeStepsView
             current={currentStepIdx}
             reachable={reachableStep}
+            minReachable={minReachableStep}
             onSelect={selectStep}
             disabled={busy}
           />
@@ -549,7 +557,7 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
                 </button>
               )}
 
-              {step === "mic" && (
+              {step === "mic" && !deckLocked && (
                 <button
                   type="button"
                   onClick={() => {
@@ -562,6 +570,10 @@ export function PracticeFlow({ eventTypes, roles, themes, referenceHeight, reada
                   <BackArrow />
                   <span>Kembali ke cek deck</span>
                 </button>
+              )}
+
+              {step === "mic" && deckLocked && (
+                <p className="text-sm text-muted">Presentasi sudah pernah dikirim, jadi deck tidak bisa diganti lagi.</p>
               )}
 
               {(step === "upload" || step === "analyze") && !busy && (

@@ -38,7 +38,12 @@ function ErrorBanner({ children }: { children: string }) {
   );
 }
 
-export function MicTestView({ status, level, starting = false, error, onStart, onContinue }: MicTestViewProps) {
+const WARNINGS = {
+  low: { text: "Suaramu terlalu pelan. Dekatkan mic atau pakai headset.", tone: "bg-[#F8ECD6]" },
+  high: { text: "Suaramu terlalu keras. Coba jauhkan mic sedikit.", tone: "bg-[#F7E0DE]" },
+} as const;
+
+export function MicTestView({ status, level, starting = false, warning = null, error, onStart, onContinue }: MicTestViewProps) {
   const category: AudioLevelCategory =
     status === "detected" ? (level < 0.22 ? "low" : level > 0.85 ? "high" : "ok") : "none";
 
@@ -105,6 +110,16 @@ export function MicTestView({ status, level, starting = false, error, onStart, o
           </div>
         )}
 
+        {/* Tinggi dicadangkan agar tombol tidak bergeser saat peringatan muncul. */}
+        {!idle && (
+          <div role="status" aria-live="polite" className="min-h-16">
+            {status === "detected" && warning && (
+              <p className={`rounded-[20px] px-4 py-3 text-sm font-medium text-ink ${WARNINGS[warning].tone}`}>
+                {WARNINGS[warning].text}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-6">

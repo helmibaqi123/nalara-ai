@@ -7,10 +7,34 @@ import { MicTestView } from "@/components/mic-test-view";
 import { PracticeStepsView } from "@/components/practice-steps-view";
 import { PresenterView } from "@/components/presenter-view";
 import { SessionFormView } from "@/components/session-form-view";
+import { micWarning } from "@/features/recording/mic-test";
 
 const noop = () => {};
 
 describe("navigasi kembali antar tahapan latihan baru", () => {
+  it("tidak menawarkan langkah di bawah batas setelah deck terkunci", () => {
+    const html = renderToStaticMarkup(
+      createElement(PracticeStepsView, { current: 4, reachable: 2, minReachable: 2, onSelect: noop }),
+    );
+    expect(html).toContain('aria-label="Kembali ke Mikrofon"');
+    expect(html).not.toContain('aria-label="Kembali ke Form"');
+    expect(html).not.toContain('aria-label="Kembali ke Cek deck"');
+  });
+
+  it("memperingatkan suara terlalu pelan atau keras, tetapi tidak saat hening", () => {
+    expect(micWarning(0.02)).toBeNull();
+    expect(micWarning(0.15)).toBe("low");
+    expect(micWarning(0.5)).toBeNull();
+    expect(micWarning(0.95)).toBe("high");
+
+    const html = (warning: "low" | "high") =>
+      renderToStaticMarkup(
+        createElement(MicTestView, { status: "detected", level: 0.5, warning, error: null, onStart: noop, onContinue: noop }),
+      );
+    expect(html("low")).toContain("Suaramu terlalu pelan");
+    expect(html("high")).toContain("Suaramu terlalu keras");
+  });
+
   it("menjadikan langkah sebelumnya pada PracticeStepsView dapat diklik saat diaktifkan", () => {
     const html = renderToStaticMarkup(
       createElement(PracticeStepsView, { current: 2, reachable: 2, onSelect: noop }),

@@ -24,7 +24,7 @@ export default function KebijakanPrivasiPage() {
       <BrandLogo />
       <header className="flex flex-col gap-3 py-4">
         <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Kebijakan Privasi</h1>
-        <p className="text-muted">Nalara · berlaku sejak 27 November 2026</p>
+        <p className="text-muted">Nalara · berlaku sejak 27 November 2026 · diperbarui 29 November 2026</p>
         <p className="text-lg">
           Nalara adalah aplikasi latihan presentasi dan tanya jawab untuk pengguna berusia 18 tahun
           atau lebih.
@@ -83,7 +83,11 @@ export default function KebijakanPrivasiPage() {
       </Section>
 
       <Section title="Cookie">
-        <p>Kami hanya memakai cookie yang diperlukan agar kamu tetap masuk.</p>
+        <p>
+          Kami hanya memakai cookie yang diperlukan agar aplikasi berjalan: cookie untuk menjaga kamu tetap masuk, dan
+          cookie singkat (hilang dalam sekitar satu menit) untuk menampilkan pemberitahuan setelah masuk, keluar, atau
+          menghapus akun. Tidak ada cookie iklan atau pelacak.
+        </p>
       </Section>
 
       <Section id="hak-dan-kontak" title="Hak dan kontak">

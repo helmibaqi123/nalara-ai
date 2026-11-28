@@ -124,6 +124,13 @@ describe("redesign laporan evaluasi", () => {
     expect(html).toContain(DISCLAIMER);
   });
 
+  it("menampilkan dasar bobot di luar bagian yang dilipat", () => {
+    const html = renderToStaticMarkup(createElement(ReportView, { report: SAMPLE_REPORT }));
+    const basis = html.indexOf(SAMPLE_REPORT.weights.source);
+    expect(basis).toBeGreaterThan(-1);
+    expect(basis).toBeLessThan(html.indexOf("Bagaimana skor dihitung?"));
+  });
+
   it("tidak mengulang kalimat mock generik dan memprioritaskan nama aspek, bukti, dan panduan umum", () => {
     const genericReport: Report = {
       ...SAMPLE_REPORT,

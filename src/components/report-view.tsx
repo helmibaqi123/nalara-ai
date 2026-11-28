@@ -275,16 +275,16 @@ export function ReportView({ report }: ReportViewProps) {
 
         {/* Akordeon ringkas perhitungan & bobot skor */}
         <div className="rounded-[18px] border border-warm-border/80 bg-white px-5 py-1 shadow-[0_2px_10px_rgba(30,36,51,0.03)]">
+          {/* Dasar bobot selalu terlihat; hanya rincian hitungannya yang dilipat. */}
+          <p className="pt-3 pb-1 text-sm text-muted">
+            Bobot {report.weights.basis === "rubrik" ? "dari rubrik" : "dari penalaran tim"}: {report.weights.source}
+          </p>
           <EditorialAccordion
             triggerClassName="py-2 text-sm font-semibold text-navy hover:text-navy-deep"
             summary={<span>Bagaimana skor dihitung?</span>}
             panelClassName="border-t border-warm-border/70 pb-4 pt-3.5"
           >
             <div className="flex flex-col gap-4">
-              <p className="text-sm text-muted">
-                Bobot {report.weights.basis === "rubrik" ? "dari rubrik" : "dari penalaran tim"}: {report.weights.source}
-              </p>
-
               {whyTable ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[26rem] text-left text-sm">

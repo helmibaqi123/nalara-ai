@@ -44,15 +44,15 @@ describe("pesan error yang mudah dipahami & pemulihan coba lagi", () => {
     expect(html).toContain('value="skripsi"');
   });
 
-  it("menghubungkan tombol Coba lagi pada halaman error global ke handler reset Next.js", () => {
-    const reset = vi.fn();
-    const element = ErrorPage({ error: new Error("boom"), reset });
+  it("menghubungkan tombol Coba lagi pada halaman error global ke retry Next.js yang mengambil ulang data", () => {
+    const retry = vi.fn();
+    const element = ErrorPage({ error: new Error("boom"), retry });
     const html = renderToStaticMarkup(element);
     expect(html).toContain("Coba lagi");
     expect(html).toContain("Ke beranda");
 
     element.props.onRetry();
-    expect(reset).toHaveBeenCalledTimes(1);
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 
   it("menolak file non-PDF pada extractDeck dengan pesan ramah berbahasa Indonesia", async () => {
