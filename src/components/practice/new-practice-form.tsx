@@ -95,11 +95,15 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
   const allowed = eventTypes.find((e) => e.id === values.eventType)?.allowed_roles ?? [];
   const duration = Number(values.minutes);
   const durationValid = Number.isInteger(duration) && duration >= 1 && duration <= 15;
-  const ready = Boolean(values.eventType && values.role && values.theme && durationValid && values.file);
+  const eventComplete = eventTypes.some((item) => item.id === values.eventType);
+  const roleComplete = eventComplete && allowed.includes(values.role) && roles.some((item) => item.id === values.role);
+  const themeComplete = roleComplete && themes.some((item) => item.id === values.theme);
+  const settingsComplete = themeComplete && durationValid;
+  const ready = settingsComplete && values.file !== null;
   const label = (list: Option[], id: string) => list.find((o) => o.id === id)?.label;
 
   function pickFile(file: File | undefined) {
-    if (!file) return;
+    if (!settingsComplete || !file) return;
     const message = deckFileError(file);
     setFileError(message ? { name: file.name, message } : null);
     onChange({ file: message ? null : file });
@@ -146,7 +150,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
             </Select>
           </Section>
 
-          <Section n="02" title="Penguji" enabled={!locked && !!values.eventType}>
+          <Section n="02" title="Penguji" enabled={!locked && eventComplete}>
             <Select aria-label="Penguji" value={values.role} onChange={(e) => onChange({ role: e.target.value })} required>
               <option value="">Pilih penguji</option>
               {roles
@@ -164,7 +168,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
             )}
           </Section>
 
-          <Section n="03" title="Tema" enabled={!locked && !!values.role}>
+          <Section n="03" title="Tema" enabled={!locked && roleComplete}>
             <Select aria-label="Tema" value={values.theme} onChange={(e) => onChange({ theme: e.target.value })} required>
               <option value="">Pilih tema</option>
               {themes.map((o) => (
@@ -175,7 +179,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
             </Select>
           </Section>
 
-          <Section n="04" title="Durasi presentasi" enabled={!locked && !!values.theme}>
+          <Section n="04" title="Durasi presentasi" enabled={!locked && themeComplete}>
             <label className="flex items-center gap-4">
               <input
                 aria-label="Durasi presentasi dalam menit"
@@ -195,7 +199,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
 
           </Section>
 
-          <Section n="05" title="Deck" enabled={(!locked && durationValid) || locked}>
+          <Section n="05" title="Deck" enabled={settingsComplete}>
             {readingProgress !== null && values.file ? (
               <div role="status" className="flex flex-col gap-3 rounded-[24px] border-[1.5px] border-dashed border-warm-border px-8 py-6">
                 <p className="text-base font-semibold text-ink">{values.file.name}</p>
@@ -218,6 +222,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
               <label
                 onDragOver={(e) => {
                   e.preventDefault();
+                  if (!settingsComplete) return;
                   setDragging(true);
                 }}
                 onDragLeave={() => setDragging(false)}
@@ -227,7 +232,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
                   pickFile(e.dataTransfer.files[0]);
                 }}
                 className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[24px] border-[1.5px] px-6 text-center transition has-[:disabled]:cursor-not-allowed ${
-                  dragging ? "min-h-32 border-navy bg-[#E8ECF5]" : "min-h-40 border-dashed border-warm-border hover:bg-cream"
+                  !settingsComplete ? "min-h-40 cursor-not-allowed border-dashed border-warm-border text-muted" : dragging ? "min-h-32 border-navy bg-[#E8ECF5]" : "min-h-40 border-dashed border-warm-border hover:bg-cream"
                 }`}
               >
                 {dragging ? (
@@ -261,7 +266,7 @@ export function NewPracticeForm({ eventTypes, roles, themes, values, onChange, o
               <div className="flex flex-col gap-2 text-sm text-muted">
                 <div className="flex flex-wrap gap-4">
                   <button type="button" disabled={busy} onClick={onUseSample} className="min-h-11 font-semibold text-navy underline disabled:opacity-50">Pakai deck contoh</button>
-                  <a href={sampleHref} download className="inline-flex min-h-11 items-center font-semibold text-navy underline">Unduh PDF contoh</a>
+                  <a href={settingsComplete ? sampleHref : undefined} aria-disabled={!settingsComplete} tabIndex={settingsComplete ? undefined : -1} download className="inline-flex min-h-11 items-center font-semibold text-navy underline aria-disabled:cursor-not-allowed aria-disabled:text-muted">Unduh PDF contoh</a>
                 </div>
                 <p>Deck contoh adalah materi fiktif untuk mencoba alur latihan. Nama file terpilih: {values.file?.name ?? "Belum dipilih"}.</p>
               </div>

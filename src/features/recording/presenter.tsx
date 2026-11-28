@@ -19,9 +19,10 @@ type Props = {
   targetSec: number;
   stream: MediaStream;
   onFinish: (recording: Recording) => void;
+  onBack?: () => void;
 };
 
-export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
+export function Presenter({ pdf, targetSec, stream, onFinish, onBack }: Props) {
   const [slide, setSlide] = useState(1);
   const [elapsed, setElapsed] = useState(0);
   const [recording, setRecording] = useState(false);
@@ -128,6 +129,7 @@ export function Presenter({ pdf, targetSec, stream, onFinish }: Props) {
       onStop={stop}
       onPrevious={() => go(slide - 1)}
       onNext={() => go(slide + 1)}
+      onBack={onBack}
     />
   );
 }
