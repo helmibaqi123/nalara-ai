@@ -2,11 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { Spinner } from "@/components/loading";
 import type { PracticeViewProps } from "@/components/types";
 import { formatDate } from "@/lib/practice-name";
 
 const PRIMARY =
-  "press inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-6 text-sm font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-navy px-6 text-sm font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
   "press inline-flex min-h-10 items-center justify-center rounded-full border border-warm-border bg-white px-4 text-sm font-semibold text-navy transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -63,10 +64,11 @@ export function PracticeView(props: PracticeViewProps) {
               required
             />
             <div className="flex flex-wrap gap-2.5">
-              <button type="submit" className={PRIMARY} disabled={saving || !props.nameDraft.trim()}>
-                Simpan nama
+              <button type="submit" aria-busy={saving} className={PRIMARY} disabled={saving || !props.nameDraft.trim()}>
+                {saving && <Spinner size="sm" />}
+                <span>{saving ? "Menyimpan..." : "Simpan nama"}</span>
               </button>
-              <button type="button" className={SECONDARY} onClick={props.onCancelEdit}>
+              <button type="button" className={SECONDARY} disabled={saving} onClick={props.onCancelEdit}>
                 Batal
               </button>
             </div>
@@ -92,13 +94,14 @@ export function PracticeView(props: PracticeViewProps) {
                 <button
                   ref={triggerRef}
                   type="button"
+                  disabled={saving}
                   aria-label="Opsi lainnya"
                   title="Opsi lainnya"
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
                   aria-controls={menuId}
                   onClick={() => setMenuOpen((prev) => !prev)}
-                  className="press inline-flex size-10 items-center justify-center rounded-xl text-muted transition hover:bg-navy-tint/55 hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                  className="press inline-flex size-10 items-center justify-center rounded-xl text-muted transition hover:bg-navy-tint/55 hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-current">
                     <circle cx="12" cy="5.5" r="1.6" />
@@ -117,11 +120,12 @@ export function PracticeView(props: PracticeViewProps) {
                     <button
                       type="button"
                       role="menuitem"
+                      disabled={saving}
                       onClick={() => {
                         setMenuOpen(false);
                         props.onEditName();
                       }}
-                      className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-ink transition hover:bg-cream focus-visible:outline-2 focus-visible:outline-navy"
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-ink transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-navy"
                     >
                       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 text-navy">
                         <path

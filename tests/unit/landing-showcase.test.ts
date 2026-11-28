@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { EvaluationSection } from "@/components/landing/EvaluationSection";
+import { ExaminerSection } from "@/components/landing/ExaminerSection";
+import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { StageShowcase } from "@/components/landing/StageShowcases";
 
@@ -63,5 +65,27 @@ describe("animated product showcase pada section Selangkah lebih siap", () => {
     expect(html).not.toContain("AI bisa keliru");
     expect(html).not.toContain("PAHAMI HASILNYA");
     expect(html).not.toContain("Umpan balik latihan");
+  });
+
+  it("merender section Beda penguji dengan keempat kartu penguji, kontras card samping penuh, dan kontrol geser", () => {
+    const html = renderToStaticMarkup(createElement(ExaminerSection));
+    expect(html).toContain("Beda penguji");
+    expect(html).toContain("Dosen penguji");
+    expect(html).toContain("Juri lomba");
+    expect(html).toContain("Profesional");
+    expect(html).toContain("Teman sebaya");
+    expect(html).toContain("Penguji berikutnya");
+    expect(html).toContain('data-side="true"');
+    expect(html).not.toContain("opacity:0.801");
+  });
+
+  it("merender hero section dengan deskripsi terbaru tanpa mengubah heading dan aksi", () => {
+    const html = renderToStaticMarkup(createElement(HeroSection));
+    expect(html).toContain("Latih bicara,");
+    expect(html).toContain("<em>sampaikan karya.</em>");
+    expect(html).toContain(
+      "Latihan presentasi dengan slide dan suaramu sendiri, lalu jawab pertanyaan dari AI yang berperan sebagai dosen, juri lomba, profesional, atau teman sebaya. Cocok untuk persiapan presentasi kelas hingga sidang.",
+    );
+    expect(html).toContain("Mulai latihan");
   });
 });

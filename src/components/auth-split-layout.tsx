@@ -1,8 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-
-
-const EXAMINERS = ["Dosen", "Juri", "Profesional", "Teman sebaya"] as const;
 
 type AuthSplitLayoutProps = {
   children: ReactNode;
@@ -20,28 +18,35 @@ export function AuthSplitLayout({
       {/* Panel kiri: identitas merek */}
       <aside
         aria-label="Tentang nalara"
-        className="flex shrink-0 flex-col justify-center bg-navy px-6 py-10 text-white sm:px-10 lg:min-h-dvh lg:w-[43%] lg:px-14 xl:px-16"
+        className="flex shrink-0 flex-col justify-between gap-8 bg-navy px-6 py-6 text-white sm:px-10 sm:py-8 lg:min-h-dvh lg:w-[43%] lg:px-14 lg:py-10 xl:px-16"
       >
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-6 lg:mx-0">
+        <div className="flex items-center">
           <Link
             href="/"
             aria-label="Nalara, beranda"
-            className="inline-flex w-fit items-center gap-1.5 rounded-md font-display text-lg font-extrabold tracking-tight text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter sm:text-xl"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md font-display text-[1.8rem] leading-none font-extrabold tracking-[-0.065em] text-cream transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-butter"
           >
-            <span>nalara</span>
-            <span aria-hidden="true" className="inline-block size-2 translate-y-0.5 rounded-full bg-butter" />
+            <Image src="/logo.png" alt="" width={40} height={40} className="size-10 rounded-[0.55rem]" />
+            <span className="inline-flex items-baseline">
+              nalara
+              <span aria-hidden="true" className="text-[1.4em] leading-[0.65] text-butter">
+                .
+              </span>
+            </span>
           </Link>
-          <p className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Satu langkah lagi sebelum mulai berlatih.
-          </p>
-          <ul aria-label="Pilihan penguji AI" className="flex flex-wrap gap-3">
-            {EXAMINERS.map((role) => (
-              <li key={role} className="rounded-full bg-butter px-5 py-2 text-base font-semibold text-ink">
-                {role}
-              </li>
-            ))}
-          </ul>
         </div>
+
+        <div className="mx-auto my-auto flex w-full max-w-lg flex-col gap-5 lg:mx-0">
+          <p className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            Satu langkah lagi sebelum mulai{" "}
+            <em className="font-serif font-semibold italic text-butter">berlatih.</em>
+          </p>
+          <p className="max-w-md text-base leading-relaxed text-[#d0d7e3] sm:text-lg">
+            Latih presentasimu dengan suara dan hadapi tanya jawab penguji AI.
+          </p>
+        </div>
+
+        <div aria-hidden="true" className="hidden h-11 lg:block" />
       </aside>
 
       {/* Panel kanan — Konten autentikasi & persetujuan */}

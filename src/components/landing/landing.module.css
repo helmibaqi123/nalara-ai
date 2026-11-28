@@ -1246,7 +1246,7 @@
 }
 .examinerCard h3 {
   margin: 0.95rem 0 0;
-  color: var(--color-navy);
+  color: var(--color-navy-deep);
   font-size: clamp(1.2rem, 1.8vw, 1.45rem);
   letter-spacing: -0.025em;
   transition: color 340ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1254,7 +1254,7 @@
 .examinerCard[data-active="true"] h3 { color: var(--color-cream); }
 .examinerDescription {
   margin: 0.35rem 0 1.05rem;
-  color: var(--color-muted);
+  color: #3a4358;
   font-size: 0.875rem;
   line-height: 1.5;
   transition: color 340ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1284,9 +1284,33 @@
 .examinerArrow:first-child svg { transform: rotate(90deg); }
 .examinerArrow:last-child svg { transform: rotate(-90deg); }
 .examinerIndicatorGroup { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 5rem; }
-.examinerDots { display: flex; align-items: center; gap: 0.375rem; }
-.examinerDot { width: 0.45rem; height: 0.45rem; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-navy) 24%, transparent); transition: width 260ms var(--motion-ease), background-color 260ms ease; }
-.examinerDot[data-active="true"] { width: 1.35rem; background: var(--color-navy); }
+.examinerDots { display: flex; align-items: center; gap: 0; margin-block: -0.95rem -0.65rem; }
+.examinerDot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem;
+  min-height: 2.35rem;
+  padding: 0 0.225rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.examinerDot::after {
+  content: "";
+  display: block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-navy) 24%, transparent);
+  transition: width 260ms var(--motion-ease), background-color 260ms ease;
+}
+.examinerDot[data-active="true"]::after { width: 1.35rem; background: var(--color-navy); }
+.examinerDot:hover::after { background: color-mix(in srgb, var(--color-navy) 46%, transparent); }
+.examinerDot[data-active="true"]:hover::after { background: var(--color-navy); }
+.examinerDot:focus-visible { outline: none; }
+.examinerDot:focus-visible::after { outline: 2px solid var(--color-navy); outline-offset: 4px; }
 .examinerPosition { margin: 0; color: var(--color-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; text-align: center; }
 .examinerPositionNumber { color: var(--color-navy); font-weight: 700; }
 .examinerSrOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1641,7 +1665,7 @@
   .evalRevealBlock, .evalListItem,
   .evaluationWrap[data-reveal="pending"] .evalRevealBlock,
   .evaluationWrap[data-reveal="pending"] .evalListItem { opacity: 1; transform: none; transition: none; }
-  .button, .stepCard, .examinerCard, .examinerIcon, .examinerCard h3, .examinerDescription, .exampleQuestion, .exampleQuestion blockquote, .examinerArrow, .examinerDot { transition: none; }
+  .button, .stepCard, .examinerCard, .examinerIcon, .examinerCard h3, .examinerDescription, .exampleQuestion, .exampleQuestion blockquote, .examinerArrow, .examinerDot, .examinerDot::after { transition: none; }
   .button:hover, .stepCard:hover, .examinerArrow:active { transform: none; }
 }
 @media print {

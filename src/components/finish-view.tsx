@@ -1,10 +1,11 @@
 "use client";
 
 // Tombol di bawah laporan setelah latihan.
+import { Spinner } from "@/components/loading";
 import type { FinishViewProps } from "@/components/types";
 
 const PRIMARY =
-  "press inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-7 text-sm font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
+  "press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-navy px-7 text-sm font-semibold text-white transition hover:bg-navy-dark disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
   "press inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-7 text-sm font-semibold text-navy transition hover:bg-navy-tint";
 
@@ -34,8 +35,9 @@ export function FinishView({ naming, name, saving, error, onNameChange, onRepeat
             autoFocus
             required
           />
-          <button type="submit" className={`max-sm:w-full sm:self-start ${PRIMARY}`} disabled={saving || !name.trim()}>
-            {saving ? "Menyimpan..." : "Simpan dan selesai"}
+          <button type="submit" aria-busy={saving} className={`max-sm:w-full sm:self-start ${PRIMARY}`} disabled={saving || !name.trim()}>
+            {saving && <Spinner size="sm" />}
+            <span>{saving ? "Menyimpan..." : "Simpan dan selesai"}</span>
           </button>
         </form>
       ) : (

@@ -13,13 +13,18 @@ import styles from "./toast.module.css";
 import type { ToastRecord, ToastVariant } from "./types";
 
 function subscribeReducedMotion(onStoreChange: () => void) {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   media.addEventListener("change", onStoreChange);
   return () => media.removeEventListener("change", onStoreChange);
 }
 
 const getReducedMotionSnapshot = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
 const getReducedMotionServerSnapshot = () => false;
 
 const VARIANT_STYLES: Record<
@@ -121,7 +126,10 @@ export function ToastItem({ toast, onDismiss, surfaceTheme = "light" }: ToastIte
   const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const actionBusyRef = useRef(false);
+  const [pausedResetKey, setPausedResetKey] = useState<number | null>(null);
+  const manuallyPaused = pausedResetKey === toast.timerResetKey;
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -276,7 +284,11 @@ export function ToastItem({ toast, onDismiss, surfaceTheme = "light" }: ToastIte
           {hasTimer && (
             <button
               type="button"
-              onClick={() => setManuallyPaused((prev) => !prev)}
+              onClick={() =>
+                setPausedResetKey((prev) =>
+                  prev === toast.timerResetKey ? null : toast.timerResetKey,
+                )
+              }
               aria-pressed={manuallyPaused}
               aria-label={
                 manuallyPaused
@@ -376,17 +388,27 @@ export function ToastItem({ toast, onDismiss, surfaceTheme = "light" }: ToastIte
                     <button
                       key={`${action.label}-${index}`}
                       type="button"
+                      disabled={actionBusy}
+                      aria-busy={actionBusy}
                       tabIndex={expanded ? 0 : -1}
                       onClick={async () => {
-                        await action.onClick();
-                        if (action.closeOnClick !== false) {
-                          onDismiss(toast.id);
+                        if (actionBusyRef.current) return;
+                        actionBusyRef.current = true;
+                        setActionBusy(true);
+                        try {
+                          await action.onClick();
+                        } finally {
+                          actionBusyRef.current = false;
+                          setActionBusy(false);
+                          if (action.closeOnClick !== false) {
+                            onDismiss(toast.id);
+                          }
                         }
                       }}
                       className={
                         isNavy
-                          ? "inline-flex min-h-8 cursor-pointer items-center rounded-full bg-butter px-3.5 py-1 text-xs font-bold text-navy-deep transition hover:bg-[#f9ebad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
-                          : "inline-flex min-h-8 cursor-pointer items-center rounded-full bg-navy px-3.5 py-1 text-xs font-semibold text-white transition hover:bg-navy-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                          ? "inline-flex min-h-8 cursor-pointer items-center rounded-full bg-butter px-3.5 py-1 text-xs font-bold text-navy-deep transition hover:bg-[#f9ebad] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
+                          : "inline-flex min-h-8 cursor-pointer items-center rounded-full bg-navy px-3.5 py-1 text-xs font-semibold text-white transition hover:bg-navy-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                       }
                     >
                       {action.label}

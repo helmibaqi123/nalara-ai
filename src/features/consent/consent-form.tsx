@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ConsentView } from "@/components/consent-view";
+import { startNavigationProgress } from "@/components/loading";
 import { useToast } from "@/components/toast";
+import { formatErrorToast } from "@/features/practice/api";
 
 export function ConsentForm({ version, text }: { version: string; text: string }) {
   const router = useRouter();
@@ -13,8 +15,11 @@ export function ConsentForm({ version, text }: { version: string; text: string }
   const [data, setData] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const busyRef = useRef(false);
 
   async function submit() {
+    if (busyRef.current || !age || !data) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -24,15 +29,32 @@ export function ConsentForm({ version, text }: { version: string; text: string }
         body: JSON.stringify({ age_18: age, data_processing: data, version }),
       });
       if (response.ok) {
-        toast.success("Persetujuan tersimpan. Selamat berlatih!");
+        toast.success("Persetujuan tersimpan.", {
+          id: "consent-submit",
+          description: "Selamat berlatih di Nalara!",
+          duration: 5000,
+          dedupeKey: "consent-saved",
+        });
+        startNavigationProgress();
         router.replace("/latihan");
         return;
       }
       const body = await response.json().catch(() => null);
-      setError(body?.error?.message ?? "Persetujuan gagal disimpan. Coba lagi.");
+      const message = body?.error?.message ?? "Persetujuan gagal disimpan. Coba lagi.";
+      setError(message);
+      toast.error(formatErrorToast("Persetujuan gagal disimpan.", message).title, {
+        id: "consent-submit",
+        dedupeKey: "consent-error",
+      });
     } catch {
-      setError("Koneksi terputus. Coba lagi.");
+      const message = "Koneksi terputus. Coba lagi.";
+      setError(message);
+      toast.error(formatErrorToast("Persetujuan gagal disimpan.", message).title, {
+        id: "consent-submit",
+        dedupeKey: "consent-network",
+      });
     }
+    busyRef.current = false;
     setBusy(false);
   }
 
